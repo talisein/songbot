@@ -38,9 +38,36 @@ import concerts;
 
 namespace
 {
+    /* A healthy shard is ACKed every ~41s; this allows for a reconnect or two */
+    constexpr auto max_heartbeat_ack_age = std::chrono::minutes{3};
+
+    /* Timers run on the cluster's event loop, as does the reconnect monitor
+     * that replaces shards, so the shard list is stable during this call. */
     void
-    on_healthcheck_timer(dpp::timer timer)
+    on_healthcheck_timer(dpp::cluster& bot)
     {
+        using namespace std::chrono;
+        static bool stale = false;
+        const auto now = system_clock::now();
+        for (const auto& [id, shard] : bot.get_shards()) {
+            if (!shard) {
+                continue;
+            }
+            const auto ack_age = duration_cast<seconds>(now - system_clock::from_time_t(shard->last_heartbeat_ack));
+            if (ack_age > max_heartbeat_ack_age) {
+                /* Withhold WATCHDOG=1 so systemd restarts us after WatchdogSec */
+                auto msg = std::format("shard {} has had no heartbeat ACK for {}", id, ack_age);
+                bot.log(dpp::ll_warning, "Watchdog: " + msg);
+                systemd::notify(0, ("STATUS=" + msg).c_str());
+                stale = true;
+                return;
+            }
+        }
+        if (stale) {
+            bot.log(dpp::ll_info, "Watchdog: heartbeat ACKs resumed");
+            systemd::notify(0, "STATUS=Mikumiku Setlists is ready for interaction");
+            stale = false;
+        }
         systemd::notify(0, "WATCHDOG=1");
     }
 
@@ -90,13 +117,13 @@ dpp::task<void> context::on_ready(const dpp::ready_t& event)
             uint64_t sec = usec / 1000 / 1000 / 2;
             if (sec > 5) {
                 log_info("Setting up watchdog timer with interval {}s", sec);
-                bot->start_timer(on_healthcheck_timer, sec /* Seconds */);
+                bot->start_timer([this](dpp::timer) { on_healthcheck_timer(*bot); }, sec /* Seconds */);
             } else {
                 log_info("Watchdog timer ignored for interval {}s", sec);
             }
         } else {
             log_info("Starting default watchdog timer for 15s");
-            bot->start_timer(on_healthcheck_timer, 15 /* Seconds */);
+            bot->start_timer([this](dpp::timer) { on_healthcheck_timer(*bot); }, 15 /* Seconds */);
         }
 
         if (config.public_key) {
