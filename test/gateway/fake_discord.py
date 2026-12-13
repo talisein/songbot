@@ -13,7 +13,9 @@ Behaviour knobs (all per gateway connection, counted from that connection's star
   --after-ack MODE     what to do once ACKs stop:
                          silent    keep the TCP+TLS session open, read and drop
                          freeze    stop reading entirely (socket buffers fill)
-                         close     close the TCP connection
+                         close     TLS close_notify, then FIN
+                         eof       FIN with no close_notify (a truncated TLS stream)
+                         rst       abort: RST, no close_notify
   --reconnect-at S     send op 7 RECONNECT at S seconds (-1: never)
   --resume MODE        answer RESUME with: resumed | invalid
   --apply-to N         apply --ack-for/--reconnect-at only to the first N
@@ -32,6 +34,7 @@ import base64
 import hashlib
 import json
 import os
+import socket
 import ssl
 import struct
 import sys
@@ -142,6 +145,14 @@ class Gateway:
                 if mode == "close":
                     self.writer.close()
                     return
+                if mode == "eof":
+                    # Shut the raw socket under the TLS layer, so no close_notify
+                    self.writer.get_extra_info("socket").shutdown(socket.SHUT_WR)
+                    await asyncio.sleep(3600 * 24)
+                    return
+                if mode == "rst":
+                    self.writer.transport.abort()
+                    return
                 if mode == "freeze":
                     await asyncio.sleep(3600 * 24)
                     return
@@ -246,7 +257,7 @@ async def main():
     p.add_argument("--port", type=int, default=443)
     p.add_argument("--hb-interval", type=int, default=41250)
     p.add_argument("--ack-for", type=float, default=-1)
-    p.add_argument("--after-ack", choices=["silent", "freeze", "close"], default="silent")
+    p.add_argument("--after-ack", choices=["silent", "freeze", "close", "eof", "rst"], default="silent")
     p.add_argument("--reconnect-at", type=float, default=-1)
     p.add_argument("--resume", choices=["resumed", "invalid"], default="resumed")
     p.add_argument("--apply-to", type=int, default=-1)

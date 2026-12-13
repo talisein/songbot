@@ -71,8 +71,12 @@ g++ -std=c++20 -g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer \
     -I "$DPP_SRC/include" "$here/client.cpp" -o "$OUT/client" \
     -L "$DPP_BUILD/library" -Wl,-rpath,"$DPP_BUILD/library" -ldpp
 
-echo "D++ tree: $(git -C "$DPP_SRC" describe --tags --always --dirty)"
-git -C "$DPP_SRC" --no-optional-locks diff --stat -- src/dpp/discordclient.cpp
+if git -C "$DPP_SRC" rev-parse --git-dir > /dev/null 2>&1; then
+    echo "D++ tree: $(git -C "$DPP_SRC" describe --tags --always --dirty)"
+    git -C "$DPP_SRC" --no-optional-locks diff --stat -- src/dpp/discordclient.cpp
+else
+    echo "D++ tree: $DPP_SRC, not a git checkout; library $(basename "$(readlink -f "$DPP_BUILD/library/libdpp.so")")"
+fi
 
 OUT=$OUT DPP_SRC=$DPP_SRC DPP_BUILD=$DPP_BUILD LO_MTU=${LO_MTU:-} NETEM=${NETEM:-} \
     unshare --map-root-user --net --mount "$0" "$secs" --inside "$@"
