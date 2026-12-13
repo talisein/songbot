@@ -22,6 +22,7 @@ import songs;
 import concerts;
 
 #include "sd_notify.hpp"
+#include "netstat.hpp"
 #include "context.hpp"
 #include "setlist_command.hpp"
 #include "setlistlast_command.hpp"
@@ -125,6 +126,9 @@ dpp::task<void> context::on_ready(const dpp::ready_t& event)
             log_info("Starting default watchdog timer for 15s");
             bot->start_timer([this](dpp::timer) { on_healthcheck_timer(*bot); }, 15 /* Seconds */);
         }
+
+        update_connection_metrics();
+        bot->start_timer([this](dpp::timer) { update_connection_metrics(); }, 5 /* Seconds */);
 
         if (config.public_key) {
             bot->enable_webhook_server(config.public_key.value(), "0.0.0.0", 3939);
@@ -303,4 +307,43 @@ context::setup_metrics()
                    .Help("autocomplete execution time in seconds")
                    .Register(*metric_registry);
 
+    /* Gauges set from absolute values: prometheus::Counter cannot be Set */
+    netns_snmp = &prometheus::BuildGauge()
+        .Name("songbot_netns_snmp")
+        .Help("Tcp, TcpExt and IpExt counters of the bot's network namespace, from /proc/net/snmp and /proc/net/netstat")
+        .Register(*metric_registry);
+
+    gateway_socket = &prometheus::BuildGauge()
+        .Name("songbot_gateway_socket")
+        .Help("D++ connection_diagnostics() per shard: heartbeat state, TCP_INFO, queue depths and OpenSSL state")
+        .Register(*metric_registry);
+}
+
+/* Runs on the cluster's event loop, as does every close and reconnect, so
+ * each shard's socket and SSL object stay valid for the whole call. */
+void
+context::update_connection_metrics()
+{
+    for (const auto& c : netstat::read_tcp_counters()) {
+        netns_snmp->Add({{"group", c.group}, {"field", c.field}}).Set(static_cast<double>(c.value));
+    }
+
+    decltype(gateway_socket_gauges) seen;
+    for (const auto& [id, shard] : bot->get_shards()) {
+        if (!shard) {
+            continue;
+        }
+        const auto shard_label = std::to_string(id);
+        for (const auto& [name, value] : shard->connection_diagnostics()) {
+            auto* g = &gateway_socket->Add({{"shard", shard_label}, {"field", name}});
+            g->Set(static_cast<double>(value));
+            seen.emplace(std::pair{shard_label, name}, g);
+        }
+    }
+    for (const auto& [key, g] : gateway_socket_gauges) {
+        if (!seen.contains(key)) {
+            gateway_socket->Remove(g);
+        }
+    }
+    gateway_socket_gauges = std::move(seen);
 }

@@ -63,6 +63,7 @@ public:
 private:
     void setup_metrics();
     void setup_bot();
+    void update_connection_metrics();
 
     dpp::task<void> on_ready(const dpp::ready_t& event);
     dpp::task<void> on_slashcommand(const dpp::slashcommand_t& event);
@@ -75,6 +76,12 @@ public:
     prometheus::Counter* ac_unknown_counter;
 
     prometheus::Family<prometheus::Histogram>* autocomplete_latency;
+
+    prometheus::Family<prometheus::Gauge>* netns_snmp;
+    prometheus::Family<prometheus::Gauge>* gateway_socket;
+    /* What gateway_socket held last time, keyed {shard, field}, so a field
+     * that disappears (the socket closed) is removed instead of going stale */
+    std::map<std::pair<std::string, std::string>, prometheus::Gauge*> gateway_socket_gauges;
 };
 
 template<auto severity, typename... Args>

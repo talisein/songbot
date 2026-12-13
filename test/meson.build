@@ -44,6 +44,12 @@ export_json_test = executable('export_json_test', ['export_json.cpp', '../src/ex
                               install: get_option('install_tests'))
 test('export_json', export_json_test, args: [ut_args])
 
+netstat_test = executable('netstat_test', ['netstat.cpp', '../src/netstat.cpp'], ut_module,
+                          dependencies: [boostut_dep],
+                          include_directories: include_directories('../src'),
+                          install: get_option('install_tests'))
+test('netstat', netstat_test, args: [ut_args])
+
 benchmark_exe = executable('lookup_benchmark', 'benchmark.cpp', data_modules_gcm, vocadb_gcm,
                            link_whole: [data_modules_lib],
                            link_with: [vocadb_lib],
