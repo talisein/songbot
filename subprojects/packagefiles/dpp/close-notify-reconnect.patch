@@ -1,0 +1,99 @@
+diff --git a/include/dpp/sslconnection.h b/include/dpp/sslconnection.h
+index 9b30e6a..c46f82b 100644
+--- a/include/dpp/sslconnection.h
++++ b/include/dpp/sslconnection.h
+@@ -266,6 +266,15 @@ protected:
+ 	 */
+ 	virtual void on_write_refused();
+ 
++	/**
++	 * @brief Whether a peer's TLS close_notify should close this connection.
++	 * False here, so REST and the HTTP server keep their old behaviour;
++	 * websocket_client returns true, so a shard or voice connection closes
++	 * and reconnects instead of writing into a dead session until the
++	 * missed heartbeat ACK check notices.
++	 */
++	virtual bool close_on_close_notify() const;
++
+ 	/**
+ 	 * @brief True once the peer's TLS close_notify has been read on this connection
+ 	 */
+diff --git a/include/dpp/wsclient.h b/include/dpp/wsclient.h
+index 18cb424..a76af20 100644
+--- a/include/dpp/wsclient.h
++++ b/include/dpp/wsclient.h
+@@ -215,6 +215,12 @@ public:
+ 	 */
+ 	virtual void close() override;
+ 
++	/**
++	 * @brief A peer's TLS close_notify ends the session, so close and let
++	 * on_disconnect() reconnect.
++	 */
++	virtual bool close_on_close_notify() const override;
++
+ 	/**
+ 	 * @brief Receives raw frame content only without headers
+ 	 *
+diff --git a/src/dpp/sslconnection.cpp b/src/dpp/sslconnection.cpp
+index db11cad..d2df77f 100644
+--- a/src/dpp/sslconnection.cpp
++++ b/src/dpp/sslconnection.cpp
+@@ -279,6 +279,10 @@ ssl_connection::ssl_connection(cluster* creator, socket fd, uint16_t port, bool
+ void ssl_connection::on_buffer_drained() {
+ }
+ 
++bool ssl_connection::close_on_close_notify() const {
++	return false;
++}
++
+ void ssl_connection::on_close_notify() {
+ }
+ 
+@@ -434,19 +438,26 @@ void ssl_connection::on_read(socket fd, const struct socket_events& ev) {
+ 				}
+ 				break;
+ 			case SSL_ERROR_ZERO_RETURN: {
+-				/* End of data. Nothing below closes or reconnects: logged so a
+-				 * peer's close_notify can be matched to a later missed-ACK wedge.
+-				 * Every later write wakes this path again; log only the first. */
++				/* End of data: the peer sent a TLS close_notify. Without a
++				 * close here every later SSL_write is refused and nothing
++				 * reconnects until the missed heartbeat ACK check. When the
++				 * connection stays open, later writes wake this path again;
++				 * log only the first. */
++				const bool closing = close_on_close_notify();
+ 				if (!(SSL_get_shutdown(ssl->ssl) & SSL_SENT_SHUTDOWN)) {
+ 					close_notify_received = true;
+ 					on_close_notify();
+-					std::string line = "TLS close_notify received from " + hostname + ", SSL_shutdown only, no reconnect:";
++					std::string line = "TLS close_notify received from " + hostname
++						+ (closing ? ", closing and reconnecting:" : ", SSL_shutdown only, no reconnect:");
+ 					for (const auto& [name, value] : get_socket_diagnostics()) {
+ 						line += " " + name + "=" + std::to_string(value);
+ 					}
+ 					log(ll_warning, line);
+ 				}
+ 				SSL_shutdown(ssl->ssl);
++				if (closing) {
++					this->close();
++				}
+ 				return;
+ 			}
+ 			case SSL_ERROR_WANT_READ: {
+diff --git a/src/dpp/wsclient.cpp b/src/dpp/wsclient.cpp
+index bf6f1d3..f54a255 100644
+--- a/src/dpp/wsclient.cpp
++++ b/src/dpp/wsclient.cpp
+@@ -360,6 +360,11 @@ void websocket_client::on_disconnect()
+ {
+ }
+ 
++bool websocket_client::close_on_close_notify() const
++{
++	return true;
++}
++
+ void websocket_client::close()
+ {
+ 	log(ll_trace, "websocket_client::close()");
