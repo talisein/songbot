@@ -315,7 +315,8 @@ context::setup_metrics()
 
     gateway_socket = &prometheus::BuildGauge()
         .Name("songbot_gateway_socket")
-        .Help("D++ connection_diagnostics() per shard: heartbeat state, TCP_INFO, queue depths and OpenSSL state")
+        .Help("D++ connection_diagnostics() per shard: heartbeat state, TCP_INFO, queue depths, OpenSSL state, "
+              "and peer close_notify and refused SSL_write counts (*_total fields: all shards since start)")
         .Register(*metric_registry);
 }
 

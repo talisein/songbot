@@ -9,36 +9,80 @@
  #include <dpp/timer.h>
  
  namespace dpp {
-@@ -288,6 +290,13 @@
+@@ -250,6 +252,30 @@ protected:
+ 
+ 	virtual void on_buffer_drained();
+ 
++	/**
++	 * @brief Called once per connection, when the peer's TLS close_notify is
++	 * first read. Does nothing here; discord_client counts it.
++	 */
++	virtual void on_close_notify();
++
++	/**
++	 * @brief Called for every SSL_write that OpenSSL refuses with an error
++	 * that is neither WANT_READ, WANT_WRITE nor SYSCALL, such as a write
++	 * after the peer's close_notify. Does nothing here; discord_client
++	 * counts it.
++	 */
++	virtual void on_write_refused();
++
++	/**
++	 * @brief True once the peer's TLS close_notify has been read on this connection
++	 */
++	bool close_notify_received{false};
++
++	/**
++	 * @brief SSL_write calls refused on this connection (see on_write_refused())
++	 */
++	uint64_t ssl_write_refused{0};
++
+ 	/**
+ 	 * @brief Start connecting to a TCP socket.
+ 	 * This simply calls connect() and checks for error return, as the timeout is now handled in the main
+@@ -287,6 +313,13 @@ public:
+ 	 */
  	uint64_t get_bytes_in();
  
- 	/**
++	/**
 +	 * @brief Kernel TCP state (TCP_INFO, queue depths) and OpenSSL state of
 +	 * this connection, as name/value pairs for logging and metrics.
 +	 * @return {"fd_valid", 0} alone when there is no socket
 +	 */
 +	std::vector<std::pair<std::string, int64_t>> get_socket_diagnostics();
 +
-+	/**
+ 	/**
  	 * @brief Every request made has a unique ID. This increments
  	 * for every request, starting at 1. You can use this for statistics,
- 	 * or to associate requests and replies in external event loops.
 --- a/include/dpp/discordclient.h
 +++ b/include/dpp/discordclient.h
-@@ -576,6 +576,13 @@
+@@ -575,6 +575,26 @@ public:
+ 	 */
  	uint64_t get_decompressed_bytes_in();
  
- 	/**
++	/**
 +	 * @brief Heartbeat state followed by ssl_connection::get_socket_diagnostics(),
 +	 * as name/value pairs for logging and metrics. Logged on every disconnect.
 +	 * @return Ordered name/value pairs
 +	 */
 +	std::vector<std::pair<std::string, int64_t>> connection_diagnostics();
 +
++protected:
 +	/**
++	 * @brief Counts close_notify_total, across all shards and reconnects
++	 */
++	void on_close_notify() override;
++
++	/**
++	 * @brief Counts ssl_write_refused_total, across all shards and reconnects
++	 */
++	void on_write_refused() override;
++
++public:
++
+ 	/**
  	 * @brief Handle JSON from the websocket.
  	 * @param buffer The entire buffer content from the websocket client
- 	 * @param opcode The type of frame, e.g. text or binary
 --- a/src/dpp/sslconnection.cpp
 +++ b/src/dpp/sslconnection.cpp
 @@ -31,6 +31,10 @@
@@ -52,7 +96,20 @@
  #endif
  #include <csignal>
  #include <sys/types.h>
-@@ -423,10 +427,20 @@
+@@ -275,6 +279,12 @@ ssl_connection::ssl_connection(cluster* creator, socket fd, uint16_t port, bool
+ void ssl_connection::on_buffer_drained() {
+ }
+ 
++void ssl_connection::on_close_notify() {
++}
++
++void ssl_connection::on_write_refused() {
++}
++
+ /* SSL Client constructor throws std::runtime_error if it can't allocate a socket or call connect() */
+ void ssl_connection::connect() {
+ 	/* Resolve hostname to IP */
+@@ -423,10 +433,22 @@ void ssl_connection::on_read(socket fd, const struct socket_events& ev) {
  					bytes_in += r;
  				}
  				break;
@@ -63,7 +120,9 @@
 +				 * peer's close_notify can be matched to a later missed-ACK wedge.
 +				 * Every later write wakes this path again; log only the first. */
 +				if (!(SSL_get_shutdown(ssl->ssl) & SSL_SENT_SHUTDOWN)) {
-+					std::string line = "TLS close_notify received, SSL_shutdown only, no reconnect:";
++					close_notify_received = true;
++					on_close_notify();
++					std::string line = "TLS close_notify received from " + hostname + ", SSL_shutdown only, no reconnect:";
 +					for (const auto& [name, value] : get_socket_diagnostics()) {
 +						line += " " + name + "=" + std::to_string(value);
 +					}
@@ -75,7 +134,28 @@
  			case SSL_ERROR_WANT_READ: {
  				socket_events se{ev};
  				se.flags = WANT_READ | WANT_ERROR;
-@@ -721,6 +735,78 @@
+@@ -644,6 +666,20 @@ void ssl_connection::on_write(socket fd, const struct socket_events& e) {
+ 					} else {
+ 						error_message = "SSL write exception";
+ 					}
++					/* Nothing here closes or retries: the bytes stay queued and every
++					 * later write is refused too. Logged (first per connection) and
++					 * counted so a refused heartbeat shows up as such, not as a quiet
++					 * peer. The diagnostics' tcpi_state says whether a FIN has arrived. */
++					ssl_write_refused++;
++					on_write_refused();
++					if (ssl_write_refused == 1) {
++						std::string line = "SSL write refused on " + hostname + ", nothing closes or reconnects: "
++							+ error_message + ": write_bytes=" + std::to_string(client_to_server_length);
++						for (const auto& [name, value] : get_socket_diagnostics()) {
++							line += " " + name + "=" + std::to_string(value);
++						}
++						log(ll_warning, line);
++					}
+ 					return;
+ 				}
+ 			}
+@@ -721,6 +757,86 @@ uint64_t ssl_connection::get_bytes_in() {
  	return bytes_in;
  }
  
@@ -89,6 +169,14 @@
 +	d.emplace_back("connected", connected ? 1 : 0);
 +	d.emplace_back("bytes_in", static_cast<int64_t>(bytes_in));
 +	d.emplace_back("bytes_out", static_cast<int64_t>(bytes_out));
++	d.emplace_back("close_notify_received", close_notify_received ? 1 : 0);
++	d.emplace_back("ssl_write_refused", static_cast<int64_t>(ssl_write_refused));
++	{
++		/* A refused write stays in client_to_server_buffer and is retried as is;
++		 * everything queued after it waits in obuffer */
++		std::lock_guard<std::mutex> lock(out_mutex);
++		d.emplace_back("ssl_write_pending_bytes", static_cast<int64_t>(client_to_server_length + obuffer.size()));
++	}
 +#ifdef __linux__
 +	/* SO_ERROR is deliberately not read: reading it clears it */
 +	struct tcp_info ti{};
@@ -156,7 +244,15 @@
  }
 --- a/src/dpp/discordclient.cpp
 +++ b/src/dpp/discordclient.cpp
-@@ -127,6 +127,12 @@
+@@ -19,6 +19,7 @@
+  * limitations under the License.
+  *
+  ************************************************************************************/
++#include <atomic>
+ #include <chrono>
+ #include <string>
+ #include <fstream>
+@@ -127,6 +128,12 @@ void discord_client::on_disconnect()
  	log(ll_trace, "discord_client::on_disconnect()");
  	set_resume_hostname();
  	if (sfd != INVALID_SOCKET) {
@@ -169,10 +265,26 @@
  		log(dpp::ll_debug, "Lost connection to websocket on shard " + std::to_string(shard_id) + ", reconnecting...");
  	}
  	ssl_connection::close();
-@@ -138,6 +144,21 @@
+@@ -138,6 +145,40 @@ uint64_t discord_client::get_decompressed_bytes_in()
  	return zlib ? zlib->decompressed_total : 0;
  }
  
++namespace {
++	/* Process-wide, so they survive the discord_client a reconnect replaces */
++	std::atomic<uint64_t> close_notify_total{0};
++	std::atomic<uint64_t> ssl_write_refused_total{0};
++}
++
++void discord_client::on_close_notify()
++{
++	close_notify_total++;
++}
++
++void discord_client::on_write_refused()
++{
++	ssl_write_refused_total++;
++}
++
 +std::vector<std::pair<std::string, int64_t>> discord_client::connection_diagnostics()
 +{
 +	const time_t now = time(nullptr);
@@ -182,6 +294,9 @@
 +	d.emplace_back("heartbeat_ack_age_s", last_heartbeat_ack ? static_cast<int64_t>(now - last_heartbeat_ack) : -1);
 +	d.emplace_back("heartbeat_sent_age_s", last_heartbeat ? static_cast<int64_t>(now - last_heartbeat) : -1);
 +	d.emplace_back("message_queue", static_cast<int64_t>(get_queue_size()));
++	/* All shards together: a peer close_notify, and SSL_write refusals, since start */
++	d.emplace_back("close_notify_total", static_cast<int64_t>(close_notify_total.load()));
++	d.emplace_back("ssl_write_refused_total", static_cast<int64_t>(ssl_write_refused_total.load()));
 +	for (auto& kv : get_socket_diagnostics()) {
 +		d.push_back(std::move(kv));
 +	}
