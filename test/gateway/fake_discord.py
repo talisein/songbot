@@ -17,9 +17,17 @@ Behaviour knobs (all per gateway connection, counted from that connection's star
                          eof       FIN with no close_notify (a truncated TLS stream)
                          rst       abort: RST, no close_notify
   --reconnect-at S     send op 7 RECONNECT at S seconds (-1: never)
+  --close-notify-at S  at S seconds send a TLS close_notify on the write side
+                       only: no FIN, the connection stays open and is still
+                       read. ACKing is unaffected (with the default --ack-for
+                       -1, every heartbeat that arrives is answered until the
+                       close). Heartbeats that arrive after it are logged; TLS
+                       forbids writing after close_notify, so they cannot be
+                       ACKed. Raw TCP bytes received after it are counted.
   --resume MODE        answer RESUME with: resumed | invalid
-  --apply-to N         apply --ack-for/--reconnect-at only to the first N
-                       gateway connections; later ones always ACK (-1: all)
+  --apply-to N         apply --ack-for/--reconnect-at/--close-notify-at only
+                       to the first N gateway connections; later ones always
+                       ACK (-1: all)
   --burst K            with each ACK, first send K dispatch frames
                        (t=FIXTURE_BURST), each its own TLS record, then the
                        ACK, all written before one drain so they leave as one
@@ -109,6 +117,9 @@ class Gateway:
         self.ack_for = args.ack_for if affected else -1
         self.reconnect_at = args.reconnect_at if affected else -1
         self.reconnect_sent = False
+        self.close_notify_at = args.close_notify_at if affected else -1
+        self.close_notify_sent = False
+        self.raw_in_after_close = 0
 
     def age(self):
         return time.monotonic() - self.start
@@ -133,6 +144,52 @@ class Gateway:
         self.writer.write(self.out(data))
         await self.writer.drain()
 
+    def send_close_notify(self):
+        """Close the TLS write side only: send close_notify, no FIN, keep reading.
+
+        asyncio has no public half-close for TLS, so this reaches into
+        asyncio.sslproto.SSLProtocol (CPython 3.11+). It also stops asyncio
+        from shutting the transport down (and sending a FIN) when the client's
+        own close_notify arrives, and counts every raw TCP byte that arrives
+        from then on, below the TLS layer.
+        """
+        proto = self.writer.transport._ssl_protocol
+        try:
+            proto._sslobj.unwrap()
+        except ssl.SSLWantReadError:
+            pass
+        proto._process_outgoing()
+        self.close_notify_sent = True
+
+        # Once our close_notify is out, OpenSSL reports the client's as a
+        # raised SSLZeroReturnError rather than an empty read, which asyncio
+        # treats as fatal and answers with a FIN. Report it once and present
+        # it as "no data yet" instead, so the TCP connection stays open.
+        sslobj = proto._sslobj
+        raw_read = sslobj.read
+        seen = []
+        def read_past_close_notify(*args):
+            try:
+                return raw_read(*args)
+            except ssl.SSLZeroReturnError:
+                if not seen:
+                    seen.append(True)
+                    log(f"{self.tag()} <- client close_notify; TCP left open, still reading")
+                raise ssl.SSLWantReadError()
+        sslobj.read = read_past_close_notify
+        proto._call_eof_received = lambda: None
+        proto._start_shutdown = lambda: None
+
+        raw_updated = proto.buffer_updated
+        def counting_buffer_updated(nbytes):
+            self.raw_in_after_close += nbytes
+            log(f"{self.tag()} <- {nbytes} raw TCP bytes after our close_notify"
+                f" ({self.raw_in_after_close} total)")
+            raw_updated(nbytes)
+        proto.buffer_updated = counting_buffer_updated
+        log(f"{self.tag()} -> TLS close_notify, write side only: no FIN, still reading;"
+            " a heartbeat that arrives now cannot be ACKed (TLS forbids writing after close_notify)")
+
     async def run(self):
         await self.send({"op": 10, "d": {"heartbeat_interval": self.args.hb_interval}})
         stopped_logged = False
@@ -156,6 +213,8 @@ class Gateway:
                 if mode == "freeze":
                     await asyncio.sleep(3600 * 24)
                     return
+            if self.close_notify_at >= 0 and not self.close_notify_sent and self.age() >= self.close_notify_at:
+                self.send_close_notify()
             if self.reconnect_at >= 0 and not self.reconnect_sent and self.age() >= self.reconnect_at:
                 self.reconnect_sent = True
                 await self.send({"op": 7, "d": None})
@@ -168,7 +227,9 @@ class Gateway:
                 self.writer.close()
                 return
             if opcode == 0x9:
-                if self.acking():
+                if self.close_notify_sent:
+                    log(f"{self.tag()} <- websocket ping after our close_notify, cannot pong")
+                elif self.acking():
                     self.writer.write(frame(0xA, payload))
                 continue
             if opcode == 0xA:
@@ -176,7 +237,9 @@ class Gateway:
             msg = json.loads(payload)
             op = msg.get("op")
             if op == 1:
-                if self.acking():
+                if self.close_notify_sent:
+                    log(f"{self.tag()} <- heartbeat d={msg.get('d')} after our close_notify, cannot ACK")
+                elif self.acking():
                     for _ in range(self.args.burst):
                         Gateway.burst_count += 1
                         self.seq += 1
@@ -259,6 +322,7 @@ async def main():
     p.add_argument("--ack-for", type=float, default=-1)
     p.add_argument("--after-ack", choices=["silent", "freeze", "close", "eof", "rst"], default="silent")
     p.add_argument("--reconnect-at", type=float, default=-1)
+    p.add_argument("--close-notify-at", type=float, default=-1)
     p.add_argument("--resume", choices=["resumed", "invalid"], default="resumed")
     p.add_argument("--apply-to", type=int, default=-1)
     p.add_argument("--burst", type=int, default=0)

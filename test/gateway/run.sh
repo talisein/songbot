@@ -24,6 +24,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 DPP_SRC=${DPP_SRC:-$HOME/git/DPP}
 DPP_BUILD=${DPP_BUILD:-$DPP_SRC/build-fixture}
 OUT=${OUT:-$(mktemp -d -t dpp-gateway-fixture.XXXXXX)}
+mkdir -p "$OUT"
 secs=${1:?usage: run.sh SECONDS [fake_discord.py options...]}
 shift
 
