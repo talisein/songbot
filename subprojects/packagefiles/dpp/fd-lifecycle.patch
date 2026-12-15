@@ -1,0 +1,200 @@
+diff --git a/include/dpp/socketengine.h b/include/dpp/socketengine.h
+index b7f831bb..d65b802f 100644
+--- a/include/dpp/socketengine.h
++++ b/include/dpp/socketengine.h
+@@ -24,6 +24,7 @@
+ #include <cstdint>
+ #include <unordered_map>
+ #include <memory>
++#include <vector>
+ #include <string_view>
+ #include <functional>
+ #include <shared_mutex>
+@@ -254,18 +255,21 @@ struct DPP_EXPORT socket_engine_base {
+ 
+ 	/**
+ 	 * @brief Delete a socket from the socket engine
+-	 * @note This will not remove the socket immediately. It will set the
+-	 * WANT_DELETION flag causing it to be removed as soon as is safe to do so
+-	 * (once all events associated with it are completed).
+-	 * @param e File descriptor
+-	 * @return true if socket was queued for deletion
++	 * @note Call this before closing the fd. It takes the socket out of the
++	 * engine's table and the kernel's interest list (remove_socket())
++	 * at once, while the fd number still belongs to this socket; once it is
++	 * closed, another thread may be handed the same number for a new socket.
++	 * The entry itself, which an event being dispatched may still be using, is
++	 * marked WANT_DELETION and freed by the next prune().
++	 * @param fd File descriptor
++	 * @return true if the socket was registered and is now removed
+ 	 */
+ 	bool delete_socket(dpp::socket fd);
+ 
+ 	/**
+-	 * @brief Iterate through the list of sockets and remove any
+-	 * with WANT_DELETION set. This will also call implementation-specific
+-	 * remove_socket() on each entry to be removed.
++	 * @brief Run timers and periodic cache maintenance, and free the entries
++	 * delete_socket() removed. Called by each engine between event batches,
++	 * when no event handler is running.
+ 	 */
+ 	void prune();
+ 
+@@ -294,6 +298,13 @@ protected:
+ 	 */
+ 	socket_container fds;
+ 
++	/**
++	 * @brief Entries taken out of fds by delete_socket(), or replaced by
++	 * register_socket(), that an event handler may still be running from.
++	 * Guarded by fds_mutex; freed by prune().
++	 */
++	std::vector<std::unique_ptr<socket_events>> doomed;
++
+ 	/**
+ 	 * @brief Socket engine statistics
+ 	 */
+diff --git a/src/dpp/socketengine.cpp b/src/dpp/socketengine.cpp
+index 7df4f654..a52c28af 100644
+--- a/src/dpp/socketengine.cpp
++++ b/src/dpp/socketengine.cpp
+@@ -79,6 +79,9 @@ bool socket_engine_base::register_socket(const socket_events &e) {
+ 	}
+ 	if (e.fd != INVALID_SOCKET && i != fds.end()) {
+ 		remove_socket(e.fd);
++		/* An event handler may still be running from the old entry: prune() frees it */
++		i->second->flags |= WANT_DELETION;
++		doomed.push_back(std::move(i->second));
+ 		fds.erase(i);
+ 		fds.emplace(e.fd, std::make_unique<socket_events>(e));
+ 		stats.updates++;
+@@ -152,6 +155,14 @@ void socket_engine_base::inplace_modify_fd(dpp::socket fd, uint8_t extra_flags)
+ }
+ 
+ void socket_engine_base::prune() {
++	{
++		/* No event handler runs during prune(), so nothing still uses these */
++		std::vector<std::unique_ptr<socket_events>> freeing;
++		{
++			std::unique_lock lock(fds_mutex);
++			freeing.swap(doomed);
++		}
++	}
+ 	if (time(nullptr) != last_time) {
+ 		try {
+ 			owner->tick_timers();
+@@ -173,16 +184,26 @@ void socket_engine_base::prune() {
+ }
+ 
+ bool socket_engine_base::delete_socket(dpp::socket fd) {
+-	std::unique_lock lock(fds_mutex);
+-	auto iter = fds.find(fd);
+-	if (iter == fds.end() || ((iter->second->flags & WANT_DELETION) != 0L)) {
+-		return false;
++	{
++		std::unique_lock lock(fds_mutex);
++		auto iter = fds.find(fd);
++		if (iter == fds.end() || ((iter->second->flags & WANT_DELETION) != 0L)) {
++			return false;
++		}
++		/* Out of the table now, while fd still names this socket: once the caller
++		 * closes it, another thread may be given the same number. An event handler
++		 * may still be running from the entry (often the one closing it), so it is
++		 * only marked here, with its other flags cleared, and prune() frees it. */
++		iter->second->flags &= ~(WANT_WRITE | WANT_READ | WANT_ERROR);
++		iter->second->flags |= WANT_DELETION;
++		doomed.push_back(std::move(iter->second));
++		fds.erase(iter);
++		stats.deletions++;
++		stats.active_fds--;
+ 	}
+-	/* Remove any other flag to let the engine delete it immediately */
+-	iter->second->flags &= ~(WANT_WRITE | WANT_READ | WANT_ERROR);
+-	iter->second->flags |= WANT_DELETION;
+-	stats.deletions++;
+-	stats.active_fds--;
++	/* The fd is still open: the engine's removal (EPOLL_CTL_DEL) and on_socket_close,
++	 * outside the lock as they were when the engine did this after the event */
++	remove_socket(fd);
+ 	return true;
+ }
+ 
+diff --git a/src/dpp/socketengines/epoll.cpp b/src/dpp/socketengines/epoll.cpp
+index 8ce3c17b..0cb63f01 100644
+--- a/src/dpp/socketengines/epoll.cpp
++++ b/src/dpp/socketengines/epoll.cpp
+@@ -136,7 +136,9 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 					}
+ 				}
+ 
+-				if ((ev.events & EPOLLIN) != 0U) {
++				/* The write handler may have closed the connection: its fd number
++				 * may already belong to someone else */
++				if ((ev.events & EPOLLIN) != 0U && (eh->flags & WANT_DELETION) == 0L) {
+ 					if (eh->on_read) {
+ 						stats.reads++;
+ 						eh->on_read(fd, *eh);
+@@ -148,13 +150,9 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 				stats.errors++;
+ 				eh->on_error(fd, *eh, 0);
+ 			}
+-
+-			if ((eh->flags & WANT_DELETION) != 0L) {
+-				remove_socket(fd);
+-				std::lock_guard<std::shared_mutex>	lg(this->fds_mutex);
+-				fds.erase(fd);
+-			}
+ 		}
++		/* delete_socket() has already taken any closed socket out of epoll and
++		 * fds; prune() frees the entries */
+ 		prune();
+ 	}
+ 
+diff --git a/src/dpp/sslconnection.cpp b/src/dpp/sslconnection.cpp
+index 73dae2d3..b0b1d76e 100644
+--- a/src/dpp/sslconnection.cpp
++++ b/src/dpp/sslconnection.cpp
+@@ -55,6 +55,7 @@
+ #include <string>
+ #include <iostream>
+ #include <chrono>
++#include <format>
+ #include <dpp/cluster.h>
+ #include <dpp/dns.h>
+ #include <dpp/ssl_context.h>
+@@ -753,16 +754,20 @@ void ssl_connection::read_loop() {
+ 			WANT_READ | WANT_WRITE | WANT_ERROR,
+ 			[this](socket fd, const struct socket_events &e) {
+ 				if (this->sfd == INVALID_SOCKET) {
+-					close_socket(fd);
+-					owner->socketengine->delete_socket(fd);
++					/* close() already closed this connection's fd and took it out of the
++					 * engine, so this event should not reach us. The number may now be
++					 * another socket's: do not close it. */
++					owner->log(ll_warning, std::format("Read event for closed connection to {} on fd={}, ignored", hostname, fd));
+ 					return;
+ 				}
+ 				on_read(fd, e);
+ 			},
+ 			[this](socket fd, const struct socket_events &e) {
+ 				if (this->sfd == INVALID_SOCKET) {
+-					close_socket(fd);
+-					owner->socketengine->delete_socket(fd);
++					/* close() already closed this connection's fd and took it out of the
++					 * engine, so this event should not reach us. The number may now be
++					 * another socket's: do not close it. */
++					owner->log(ll_warning, std::format("Write event for closed connection to {} on fd={}, ignored", hostname, fd));
+ 					return;
+ 				}
+ 				on_write(fd, e);
+@@ -788,8 +793,9 @@ void ssl_connection::read_loop() {
+ 				 * take the wheel (will likely end with an exception).
+ 				 */
+ 				do_raw_trace("(OUT) connect() retry #" + std::to_string(connect_retries + 1));
+-				close_socket(sfd);
++				/* Out of the engine first, while sfd is still this socket's */
+ 				owner->socketengine->delete_socket(sfd);
++				close_socket(sfd);
+ 				try {
+ 					ssl_connection::connect();
+ 				}
