@@ -1,0 +1,286 @@
+diff --git a/include/dpp/socketengine.h b/include/dpp/socketengine.h
+index d65b802f..9c4e943e 100644
+--- a/include/dpp/socketengine.h
++++ b/include/dpp/socketengine.h
+@@ -165,6 +165,15 @@ struct DPP_EXPORT socket_events {
+ 	 */
+ 	socket_error_event on_error{};
+ 
++	/**
++	 * @brief Which registration of fd this is. Assigned by register_socket();
++	 * update_socket() keeps the registered value, so callers need not set it.
++	 * An engine that tags its kernel registrations with it (epoll) drops an
++	 * event whose generation is not the fd's current one: an event fetched in
++	 * the same batch as the close and reuse of its fd number.
++	 */
++	uint32_t generation{0};
++
+ 	/**
+ 	 * @brief Construct a new socket_events
+ 	 * @param socket_fd file descriptor
+@@ -305,6 +314,12 @@ protected:
+ 	 */
+ 	std::vector<std::unique_ptr<socket_events>> doomed;
+ 
++	/**
++	 * @brief Generation register_socket() gives the next registration.
++	 * Guarded by fds_mutex. Never 0.
++	 */
++	uint32_t next_generation{1};
++
+ 	/**
+ 	 * @brief Socket engine statistics
+ 	 */
+@@ -323,6 +338,23 @@ protected:
+ 	 * @param fd File descriptor to remove
+ 	 */
+ 	virtual bool remove_socket(dpp::socket fd);
++
++	/**
++	 * @brief Add a newly stored entry to the kernel's interest list. Called by
++	 * register_socket() under fds_mutex, so the kernel's registration carries
++	 * the same generation as the table. Does nothing here.
++	 * @param stored The entry as stored, generation included
++	 * @return false if the kernel refused it
++	 */
++	virtual bool kernel_add(const socket_events& stored);
++
++	/**
++	 * @brief Change a stored entry's events in the kernel's interest list.
++	 * Called by update_socket() under fds_mutex. Does nothing here.
++	 * @param stored The entry as stored, generation included
++	 * @return false if the kernel refused it
++	 */
++	virtual bool kernel_modify(const socket_events& stored);
+ };
+ 
+ /**
+diff --git a/src/dpp/socketengine.cpp b/src/dpp/socketengine.cpp
+index a52c28af..a37eddc2 100644
+--- a/src/dpp/socketengine.cpp
++++ b/src/dpp/socketengine.cpp
+@@ -72,33 +72,42 @@ void log_syscall_failure(const char* call, dpp::socket fd, int err, std::string_
+ bool socket_engine_base::register_socket(const socket_events &e) {
+ 	std::unique_lock lock(fds_mutex);
+ 	auto i = fds.find(e.fd);
+-	if (e.fd != INVALID_SOCKET && i == fds.end()) {
+-		fds.emplace(e.fd, std::make_unique<socket_events>(e));
+-		stats.active_fds++;
+-		return true;
++	if (e.fd == INVALID_SOCKET) {
++		return false;
+ 	}
+-	if (e.fd != INVALID_SOCKET && i != fds.end()) {
++	if (i == fds.end()) {
++		stats.active_fds++;
++	} else {
+ 		remove_socket(e.fd);
+ 		/* An event handler may still be running from the old entry: prune() frees it */
+ 		i->second->flags |= WANT_DELETION;
+ 		doomed.push_back(std::move(i->second));
+ 		fds.erase(i);
+-		fds.emplace(e.fd, std::make_unique<socket_events>(e));
+ 		stats.updates++;
+-		return true;
+ 	}
+-	return false;
++	auto stored = std::make_unique<socket_events>(e);
++	stored->generation = next_generation++;
++	if (next_generation == 0) {
++		next_generation = 1;
++	}
++	socket_events& entry = *stored;
++	fds.emplace(e.fd, std::move(stored));
++	/* Under the lock, so the kernel's registration and the table agree on the generation */
++	return kernel_add(entry);
+ }
+ 
+ bool socket_engine_base::update_socket(const socket_events &e) {
+ 	std::unique_lock lock(fds_mutex);
+-	if (e.fd != INVALID_SOCKET && fds.find(e.fd) != fds.end()) {
+-		auto iter = fds.find(e.fd);
+-		*(iter->second) = e;
+-		stats.updates++;
+-		return true;
++	auto iter = fds.find(e.fd);
++	if (e.fd == INVALID_SOCKET || iter == fds.end()) {
++		return false;
+ 	}
+-	return false;
++	/* Callers pass copies; the generation is the registration's, not theirs */
++	const uint32_t generation = iter->second->generation;
++	*(iter->second) = e;
++	iter->second->generation = generation;
++	stats.updates++;
++	return kernel_modify(*iter->second);
+ }
+ 
+ socket_engine_base::socket_engine_base(cluster* creator) : owner(creator) {
+@@ -211,6 +220,14 @@ bool socket_engine_base::remove_socket(dpp::socket fd) {
+ 	return true;
+ }
+ 
++bool socket_engine_base::kernel_add(const socket_events&) {
++	return true;
++}
++
++bool socket_engine_base::kernel_modify(const socket_events&) {
++	return true;
++}
++
+ const socket_stats& socket_engine_base::get_stats() const {
+ 	return stats;
+ }
+diff --git a/src/dpp/socketengines/epoll.cpp b/src/dpp/socketengines/epoll.cpp
+index 0cb63f01..4971c535 100644
+--- a/src/dpp/socketengines/epoll.cpp
++++ b/src/dpp/socketengines/epoll.cpp
+@@ -33,20 +33,44 @@
+ 
+ namespace dpp {
+ 
++namespace {
++
++/* epoll data for a registration: the fd in the low 32 bits, its generation in
++ * the high 32, so an event fetched before the fd number was reused can be told
++ * from one for the socket that has it now */
++uint64_t pack_registration(dpp::socket fd, uint32_t generation) {
++	return (static_cast<uint64_t>(generation) << 32) | static_cast<uint32_t>(fd);
++}
++
++dpp::socket registration_fd(uint64_t data) {
++	return static_cast<dpp::socket>(static_cast<uint32_t>(data));
++}
++
++uint32_t registration_generation(uint64_t data) {
++	return static_cast<uint32_t>(data >> 32);
++}
++
++epoll_event epoll_event_for(const socket_events& e, int flags) {
++	epoll_event ev{};
++	ev.events = EPOLLET;
++	if ((flags & WANT_READ) != 0) {
++		ev.events |= EPOLLIN;
++	}
++	if ((flags & WANT_WRITE) != 0) {
++		ev.events |= EPOLLOUT;
++	}
++	if ((flags & WANT_ERROR) != 0) {
++		ev.events |= EPOLLERR;
++	}
++	ev.data.u64 = pack_registration(e.fd, e.generation);
++	return ev;
++}
++
++}
++
+ int modify_event(int epoll_handle, socket_events* eh, int new_events) {
+ 	if (new_events != eh->flags) {
+-		struct epoll_event new_ev{};
+-		new_ev.events = EPOLLET;
+-		if ((new_events & WANT_READ) != 0) {
+-			new_ev.events |= EPOLLIN;
+-		}
+-		if ((new_events & WANT_WRITE) != 0) {
+-			new_ev.events |= EPOLLOUT;
+-		}
+-		if ((new_events & WANT_ERROR) != 0) {
+-			new_ev.events |= EPOLLERR;
+-		}
+-		new_ev.data.fd = eh->fd;
++		epoll_event new_ev = epoll_event_for(*eh, new_events);
+ 		if (epoll_ctl(epoll_handle, EPOLL_CTL_MOD, eh->fd, &new_ev) < 0) {
+ 			detail::log_syscall_failure("epoll_ctl(MOD)", eh->fd, errno);
+ 		}
+@@ -92,11 +116,19 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 		for (int j = 0; j < i; j++) {
+ 			epoll_event ev = events[j];
+ 
+-			const int fd = ev.data.fd;
++			const int fd = registration_fd(ev.data.u64);
++			const uint32_t generation = registration_generation(ev.data.u64);
+ 			auto eh = get_fd(fd);
+ 			if (eh == nullptr || fd == INVALID_SOCKET) {
+ 				continue;
+ 			}
++			if (eh->generation != generation) {
++				/* Fetched in this batch before an earlier handler closed the socket and
++				 * its number was reused: the event is not the new socket's */
++				owner->log(ll_warning, std::format("Stale epoll event for fd={} generation {} (now {}), events={:#x}, skipped",
++					fd, generation, eh->generation, static_cast<uint32_t>(ev.events)));
++				continue;
++			}
+ 
+ 			if ((eh->flags & WANT_DELETION) == 0L) try {
+ 
+@@ -156,56 +188,26 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 		prune();
+ 	}
+ 
+-	bool register_socket(const socket_events& e) final {
+-		bool r = socket_engine_base::register_socket(e);
+-		if (r) {
+-			struct epoll_event ev{};
+-			ev.events = EPOLLET;
+-			if ((e.flags & WANT_READ) != 0) {
+-				ev.events |= EPOLLIN;
+-			}
+-			if ((e.flags & WANT_WRITE) != 0) {
+-				ev.events |= EPOLLOUT;
+-			}
+-			if ((e.flags & WANT_ERROR) != 0) {
+-				ev.events |= EPOLLERR;
+-			}
+-			ev.data.fd = e.fd;
+-			if (epoll_ctl(epoll_handle, EPOLL_CTL_ADD, e.fd, &ev) < 0) {
+-				detail::log_syscall_failure("epoll_ctl(ADD)", e.fd, errno);
+-				return false;
+-			}
+-			return true;
++protected:
++
++	bool kernel_add(const socket_events& stored) final {
++		epoll_event ev = epoll_event_for(stored, stored.flags);
++		if (epoll_ctl(epoll_handle, EPOLL_CTL_ADD, stored.fd, &ev) < 0) {
++			detail::log_syscall_failure("epoll_ctl(ADD)", stored.fd, errno);
++			return false;
+ 		}
+-		return r;
++		return true;
+ 	}
+ 
+-	bool update_socket(const socket_events& e) final {
+-		bool r = socket_engine_base::update_socket(e);
+-		if (r) {
+-			struct epoll_event ev{};
+-			ev.events = EPOLLET;
+-			if ((e.flags & WANT_READ) != 0) {
+-				ev.events |= EPOLLIN;
+-			}
+-			if ((e.flags & WANT_WRITE) != 0) {
+-				ev.events |= EPOLLOUT;
+-			}
+-			if ((e.flags & WANT_ERROR) != 0) {
+-				ev.events |= EPOLLERR;
+-			}
+-			ev.data.fd = e.fd;
+-			if (epoll_ctl(epoll_handle, EPOLL_CTL_MOD, e.fd, &ev) < 0) {
+-				detail::log_syscall_failure("epoll_ctl(MOD)", e.fd, errno);
+-				return false;
+-			}
+-			return true;
++	bool kernel_modify(const socket_events& stored) final {
++		epoll_event ev = epoll_event_for(stored, stored.flags);
++		if (epoll_ctl(epoll_handle, EPOLL_CTL_MOD, stored.fd, &ev) < 0) {
++			detail::log_syscall_failure("epoll_ctl(MOD)", stored.fd, errno);
++			return false;
+ 		}
+-		return r;
++		return true;
+ 	}
+ 
+-protected:
+-
+ 	bool remove_socket(dpp::socket fd) final {
+ 		struct epoll_event ev{};
+ 		if (epoll_ctl(epoll_handle, EPOLL_CTL_DEL, fd, &ev) < 0) {
