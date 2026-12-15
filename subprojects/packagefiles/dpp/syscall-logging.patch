@@ -1,0 +1,495 @@
+diff --git a/include/dpp/socket.h b/include/dpp/socket.h
+index b1e7f997..8a311ea5 100644
+--- a/include/dpp/socket.h
++++ b/include/dpp/socket.h
+@@ -26,6 +26,7 @@
+ 
+ #include <string_view>
+ #include <cstdint>
++#include <source_location>
+ 
+ 
+ namespace dpp
+@@ -183,5 +184,21 @@ struct DPP_EXPORT raii_socket {
+ 
+ extern template DPP_EXPORT bool raii_socket::set_option<int>(int level, int name, int value);
+ 
++namespace detail {
++
++/**
++ * @brief Log a failed socket or fd syscall at ll_warning, through the cluster
++ * that owns the most recently created socket engine. Does nothing when there
++ * is none. errno is preserved, so callers can still read it afterwards.
++ *
++ * @param call The syscall, with any argument that tells calls apart, e.g. "epoll_ctl(DEL)"
++ * @param fd The fd the call acted on
++ * @param err The errno the call failed with
++ * @param context Optional extra detail, such as the connection's hostname
++ * @param loc Call site; helpers that wrap a syscall pass on their caller's
++ */
++DPP_EXPORT void log_syscall_failure(const char* call, dpp::socket fd, int err, std::string_view context = {}, std::source_location loc = std::source_location::current());
++
++}
+ 
+ }
+diff --git a/include/dpp/sslconnection.h b/include/dpp/sslconnection.h
+index c46f82b5..43cdf8a5 100644
+--- a/include/dpp/sslconnection.h
++++ b/include/dpp/sslconnection.h
+@@ -45,18 +45,20 @@ class openssl_connection;
+  * @brief Close a socket 
+  * 
+  * @param sfd Socket to close
++ * @param loc Call site, for the log line if shutdown() or close() fails
+  * @return false on error, true on success
+  */
+-DPP_EXPORT bool close_socket(dpp::socket sfd);
++DPP_EXPORT bool close_socket(dpp::socket sfd, std::source_location loc = std::source_location::current());
+ 
+ /**
+  * @brief Set a socket to blocking or non-blocking IO
+  *
+  * @param sockfd socket to act upon
+  * @param non_blocking should socket be non-blocking?
++ * @param loc Call site, for the log line if fcntl() or setsockopt() fails
+  * @return false on error, true on success
+  */
+-DPP_EXPORT bool set_nonblocking(dpp::socket sockfd, bool non_blocking);
++DPP_EXPORT bool set_nonblocking(dpp::socket sockfd, bool non_blocking, std::source_location loc = std::source_location::current());
+ 
+ /**
+  * @brief SSL_read buffer size
+diff --git a/src/dpp/dns.cpp b/src/dpp/dns.cpp
+index df1d7336..e2edb479 100644
+--- a/src/dpp/dns.cpp
++++ b/src/dpp/dns.cpp
+@@ -23,6 +23,7 @@
+ #include <dpp/dns.h>
+ #include <exception>
+ #include <cstring>
++#include <cerrno>
+ #include <mutex>
+ #include <shared_mutex>
+ #include <dpp/exception.h>
+@@ -51,7 +52,11 @@ const address_t dns_cache_entry::get_connecting_address(uint16_t port) const {
+ }
+ 
+ socket dns_cache_entry::make_connecting_socket() const {
+-	return ::socket(addr.ai_family, addr.ai_socktype, addr.ai_protocol);
++	socket s = ::socket(addr.ai_family, addr.ai_socktype, addr.ai_protocol);
++	if (s == INVALID_SOCKET) {
++		detail::log_syscall_failure("socket", s, errno, resolved_addr);
++	}
++	return s;
+ }
+ 
+ const dns_cache_entry *resolve_hostname(const std::string &hostname, const std::string &port) {
+diff --git a/src/dpp/socket.cpp b/src/dpp/socket.cpp
+index 30909938..2b68cefb 100644
+--- a/src/dpp/socket.cpp
++++ b/src/dpp/socket.cpp
+@@ -23,6 +23,8 @@
+ #include <dpp/socket.h>
+ #include <dpp/sslconnection.h>
+ #include <cstring>
++#include <cerrno>
++#include <format>
+ 
+ namespace dpp {
+ 
+@@ -49,10 +51,14 @@ uint16_t address_t::get_port(socket fd) {
+ 		std::memcpy(&sin, &socket_addr, sizeof(sockaddr_in));
+ 		return ntohs(sin.sin_port);
+ 	}
++	detail::log_syscall_failure("getsockname", fd, errno);
+ 	return 0;
+ }
+ 
+ raii_socket::raii_socket(raii_socket_type type) : fd(::socket(AF_INET, type == rst_udp ? SOCK_DGRAM : SOCK_STREAM, 0)) {
++	if (fd == INVALID_SOCKET) {
++		detail::log_syscall_failure(type == rst_udp ? "socket(SOCK_DGRAM)" : "socket(SOCK_STREAM)", fd, errno);
++	}
+ }
+ 
+ raii_socket::raii_socket(socket plain_fd) {
+@@ -64,12 +70,19 @@ raii_socket::~raii_socket() {
+ }
+ 
+ bool raii_socket::bind(address_t address) {
+-	return ::bind(fd, address.get_socket_address(), address.size()) >= 0;
+-
++	if (::bind(fd, address.get_socket_address(), address.size()) < 0) {
++		detail::log_syscall_failure("bind", fd, errno);
++		return false;
++	}
++	return true;
+ }
+ 
+ template <typename T> bool raii_socket::set_option(int level, int name, T value) {
+-	return ::setsockopt(fd, level, name, reinterpret_cast<char*>(&value), sizeof(value)) == 0;
++	if (::setsockopt(fd, level, name, reinterpret_cast<char*>(&value), sizeof(value)) != 0) {
++		detail::log_syscall_failure(std::format("setsockopt(level={}, name={})", level, name).c_str(), fd, errno);
++		return false;
++	}
++	return true;
+ }
+ 
+ template bool raii_socket::set_option<int>(int, int, int);
+@@ -77,13 +90,21 @@ template bool raii_socket::set_option<bool>(int, int, bool);
+ template bool raii_socket::set_option<socklen_t>(int, int, socklen_t);
+ 
+ bool raii_socket::listen() {
+-	return ::listen(fd, SOMAXCONN) >= 0;
++	if (::listen(fd, SOMAXCONN) < 0) {
++		detail::log_syscall_failure("listen", fd, errno);
++		return false;
++	}
++	return true;
+ }
+ 
+ socket raii_socket::accept() {
+ 	sockaddr_in addr;
+ 	socklen_t addr_len{sizeof(sockaddr_in)};
+-	return ::accept(fd, (struct sockaddr*)&addr, &addr_len);
++	socket s = ::accept(fd, (struct sockaddr*)&addr, &addr_len);
++	if (s == INVALID_SOCKET && errno != EAGAIN && errno != EWOULDBLOCK) {
++		detail::log_syscall_failure("accept", fd, errno);
++	}
++	return s;
+ }
+ 
+ }
+\ No newline at end of file
+diff --git a/src/dpp/socketengine.cpp b/src/dpp/socketengine.cpp
+index 40cddbea..7df4f654 100644
+--- a/src/dpp/socketengine.cpp
++++ b/src/dpp/socketengine.cpp
+@@ -27,9 +27,48 @@
+ #include <iostream>
+ #include <dpp/cache.h>
+ #include <dpp/cluster.h>
++#include <atomic>
++#include <cerrno>
++#include <cstring>
++#include <format>
+ 
+ namespace dpp {
+ 
++namespace {
++	/* Where log_syscall_failure() logs: the owner of the newest socket engine.
++	 * Free functions such as close_socket() have no cluster of their own. */
++	std::atomic<cluster*> syscall_log_owner{nullptr};
++}
++
++namespace detail {
++
++void log_syscall_failure(const char* call, dpp::socket fd, int err, std::string_view context, std::source_location loc) {
++	const int saved_errno = errno;
++	cluster* c = syscall_log_owner.load();
++	if (c != nullptr) {
++		std::string_view file{loc.file_name()};
++		if (auto slash = file.find_last_of("/\\"); slash != std::string_view::npos) {
++			file.remove_prefix(slash + 1);
++		}
++		const char* name = nullptr;
++#ifdef __GLIBC__
++		name = strerrorname_np(err);
++#endif
++		try {
++			c->log(ll_warning, std::format("syscall failed: {} fd={} errno={} {} ({}) at {}:{} {}{}{}{}",
++				call, fd, err, name ? name : "?", strerror(err),
++				file, loc.line(), loc.function_name(),
++				context.empty() ? "" : " [", context, context.empty() ? "" : "]"));
++		}
++		catch (const std::exception&) {
++			/* Logging must never turn a syscall failure into an exception */
++		}
++	}
++	errno = saved_errno;
++}
++
++}
++
+ bool socket_engine_base::register_socket(const socket_events &e) {
+ 	std::unique_lock lock(fds_mutex);
+ 	auto i = fds.find(e.fd);
+@@ -60,6 +99,7 @@ bool socket_engine_base::update_socket(const socket_events &e) {
+ }
+ 
+ socket_engine_base::socket_engine_base(cluster* creator) : owner(creator) {
++	syscall_log_owner.store(creator);
+ #ifndef _WIN32
+ 	set_signal_handler(SIGALRM);
+ 	set_signal_handler(SIGXFSZ);
+@@ -76,6 +116,8 @@ socket_engine_base::socket_engine_base(cluster* creator) : owner(creator) {
+ }
+ 
+ socket_engine_base::~socket_engine_base() {
++	cluster* expected = owner;
++	syscall_log_owner.compare_exchange_strong(expected, nullptr);
+ #ifdef _WIN32
+ 	WSACleanup();
+ #endif
+diff --git a/src/dpp/socketengines/epoll.cpp b/src/dpp/socketengines/epoll.cpp
+index d641d335..8ce3c17b 100644
+--- a/src/dpp/socketengines/epoll.cpp
++++ b/src/dpp/socketengines/epoll.cpp
+@@ -28,6 +28,8 @@
+ #include <unistd.h>
+ #include <vector>
+ #include <iostream>
++#include <cerrno>
++#include <format>
+ 
+ namespace dpp {
+ 
+@@ -45,7 +47,9 @@ int modify_event(int epoll_handle, socket_events* eh, int new_events) {
+ 			new_ev.events |= EPOLLERR;
+ 		}
+ 		new_ev.data.fd = eh->fd;
+-		epoll_ctl(epoll_handle, EPOLL_CTL_MOD, eh->fd, &new_ev);
++		if (epoll_ctl(epoll_handle, EPOLL_CTL_MOD, eh->fd, &new_ev) < 0) {
++			detail::log_syscall_failure("epoll_ctl(MOD)", eh->fd, errno);
++		}
+ 	}
+ 	return new_events;
+ }
+@@ -64,6 +68,7 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 
+ 	explicit socket_engine_epoll(cluster* creator) : socket_engine_base(creator), epoll_handle(epoll_create(MAX_EVENTS)) {
+ 		if (epoll_handle == -1) {
++			detail::log_syscall_failure("epoll_create", epoll_handle, errno);
+ 			throw dpp::connection_exception("Failed to initialise epoll()");
+ 		}
+ 		stats.engine_type = "epoll";
+@@ -71,13 +76,18 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 
+ 	~socket_engine_epoll() override {
+ 		if (epoll_handle != INVALID_SOCKET) {
+-			close(epoll_handle);
++			if (close(epoll_handle) < 0) {
++				detail::log_syscall_failure("close(epoll)", epoll_handle, errno);
++			}
+ 		}
+ 	}
+ 
+ 	void process_events() final {
+ 		const int sleep_length = 1000;
+ 		int i = epoll_wait(epoll_handle, events.data(), MAX_EVENTS, sleep_length);
++		if (i < 0 && errno != EINTR) {
++			detail::log_syscall_failure("epoll_wait", epoll_handle, errno);
++		}
+ 
+ 		for (int j = 0; j < i; j++) {
+ 			epoll_event ev = events[j];
+@@ -92,6 +102,8 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 
+ 				if ((ev.events & EPOLLHUP) != 0U) {
+ 					stats.errors++;
++					/* Not a syscall failure, but on_error closes the connection: log it alongside them */
++					detail::log_syscall_failure(std::format("epoll_wait(EPOLLHUP, events={:#x})", static_cast<uint32_t>(ev.events)).c_str(), fd, EPIPE);
+ 					if (eh->on_error) {
+ 						eh->on_error(fd, *eh, EPIPE);
+ 					}
+@@ -104,6 +116,10 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 					int errcode{};
+ 					if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &errcode, &codesize) < 0) {
+ 						errcode = errno;
++						detail::log_syscall_failure("getsockopt(SO_ERROR)", fd, errcode);
++					} else {
++						/* Not a syscall failure, but on_error closes the connection: log the pending socket error */
++						detail::log_syscall_failure(std::format("epoll_wait(EPOLLERR, events={:#x}) SO_ERROR", static_cast<uint32_t>(ev.events)).c_str(), fd, errcode);
+ 					}
+ 					if (eh->on_error) {
+ 						eh->on_error(fd, *eh, errcode);
+@@ -157,7 +173,11 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 				ev.events |= EPOLLERR;
+ 			}
+ 			ev.data.fd = e.fd;
+-			return epoll_ctl(epoll_handle, EPOLL_CTL_ADD, e.fd, &ev) >= 0;
++			if (epoll_ctl(epoll_handle, EPOLL_CTL_ADD, e.fd, &ev) < 0) {
++				detail::log_syscall_failure("epoll_ctl(ADD)", e.fd, errno);
++				return false;
++			}
++			return true;
+ 		}
+ 		return r;
+ 	}
+@@ -177,7 +197,11 @@ struct DPP_EXPORT socket_engine_epoll : public socket_engine_base {
+ 				ev.events |= EPOLLERR;
+ 			}
+ 			ev.data.fd = e.fd;
+-			return epoll_ctl(epoll_handle, EPOLL_CTL_MOD, e.fd, &ev) >= 0;
++			if (epoll_ctl(epoll_handle, EPOLL_CTL_MOD, e.fd, &ev) < 0) {
++				detail::log_syscall_failure("epoll_ctl(MOD)", e.fd, errno);
++				return false;
++			}
++			return true;
+ 		}
+ 		return r;
+ 	}
+@@ -186,7 +210,9 @@ protected:
+ 
+ 	bool remove_socket(dpp::socket fd) final {
+ 		struct epoll_event ev{};
+-		epoll_ctl(epoll_handle, EPOLL_CTL_DEL, fd, &ev);
++		if (epoll_ctl(epoll_handle, EPOLL_CTL_DEL, fd, &ev) < 0) {
++			detail::log_syscall_failure("epoll_ctl(DEL)", fd, errno);
++		}
+ 		if (!owner->on_socket_close.empty()) {
+ 			socket_close_t event(owner, 0, "");
+ 			event.fd = fd;
+diff --git a/src/dpp/sslconnection.cpp b/src/dpp/sslconnection.cpp
+index d2df77f7..73dae2d3 100644
+--- a/src/dpp/sslconnection.cpp
++++ b/src/dpp/sslconnection.cpp
+@@ -95,15 +95,22 @@ struct keepalive_cache_t {
+ 	dpp::socket sfd;
+ };
+ 
+-bool close_socket(dpp::socket sfd)
++bool close_socket(dpp::socket sfd, std::source_location loc)
+ {
+ 	/* close_socket on an error socket is a non-op */
+ 	if (sfd != INVALID_SOCKET) {
+-		shutdown(sfd, 2);
+ #ifdef _WIN32
++		shutdown(sfd, 2);
+ 		return closesocket(sfd) == 0;
+ #else
+-		return ::close(sfd) == 0;
++		if (shutdown(sfd, 2) < 0) {
++			detail::log_syscall_failure("shutdown(SHUT_RDWR)", sfd, errno, {}, loc);
++		}
++		if (::close(sfd) < 0) {
++			detail::log_syscall_failure("close", sfd, errno, {}, loc);
++			return false;
++		}
++		return true;
+ #endif
+ 	}
+ 	return false;
+@@ -132,7 +139,7 @@ std::string get_socket_error() {
+ #endif
+ }
+ 
+-bool set_nonblocking(dpp::socket sockfd, bool non_blocking)
++bool set_nonblocking(dpp::socket sockfd, bool non_blocking, std::source_location loc)
+ {
+ 	const int enable{1};
+ #ifdef _WIN32
+@@ -143,16 +150,25 @@ bool set_nonblocking(dpp::socket sockfd, bool non_blocking)
+ 	}
+ #else
+ 	int ofcmode = fcntl(sockfd, F_GETFL, 0);
++	if (ofcmode < 0) {
++		/* Not acted on: the F_SETFL below still runs with these bits */
++		detail::log_syscall_failure("fcntl(F_GETFL)", sockfd, errno, {}, loc);
++	}
+ 	if (non_blocking) {
+ 		ofcmode |= O_NDELAY;
+ 	} else {
+ 		ofcmode &= ~O_NDELAY;
+ 	}
+ 	if (fcntl(sockfd, F_SETFL, ofcmode)) {
++		detail::log_syscall_failure("fcntl(F_SETFL)", sockfd, errno, {}, loc);
+ 		return false;
+ 	}
+ #endif
+-	setsockopt(sockfd, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&enable), sizeof(int));
++	if (setsockopt(sockfd, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&enable), sizeof(int)) < 0) {
++#ifndef _WIN32
++		detail::log_syscall_failure("setsockopt(TCP_NODELAY)", sockfd, errno, {}, loc);
++#endif
++	}
+ 	return true;
+ }
+ 
+@@ -178,6 +194,9 @@ int ssl_connection::start_connecting(dpp::socket sockfd, const struct sockaddr *
+ 		&& err != WSAEWOULDBLOCK
+ #endif
+ 		&& err != EWOULDBLOCK && err != EINPROGRESS) {
++#ifndef _WIN32
++		detail::log_syscall_failure("connect", sockfd, err, hostname);
++#endif
+ 		error_message = get_socket_error();
+ 		throw connection_exception(err_connect_failure, error_message);
+ 	} else if (rc == 0) {
+@@ -406,6 +425,12 @@ void ssl_connection::on_read(socket fd, const struct socket_events& ev) {
+ 	if (plaintext && connected) {
+ 		int r = (int) ::recv(sfd, server_to_client_buffer, DPP_BUFSIZE, 0);
+ 		if (r <= 0) {
++#ifndef _WIN32
++			if (r < 0) {
++				/* Logged even for EAGAIN: it closes the connection here too */
++				detail::log_syscall_failure("recv", sfd, errno, hostname);
++			}
++#endif
+ 			this->close();
+ 			return;
+ 		}
+@@ -477,8 +502,12 @@ void ssl_connection::on_read(socket fd, const struct socket_events& ev) {
+ 			}
+ 			case SSL_ERROR_SYSCALL: {
+ 				if (errno != 0) {
++					detail::log_syscall_failure("SSL_read(SSL_ERROR_SYSCALL)", sfd, errno, hostname);
+ 					error_message = "SSL read syscall exception: " + get_socket_error();
+ 					this->close();
++				} else {
++					/* EOF without a close_notify. Nothing here closes the connection. */
++					detail::log_syscall_failure("SSL_read(SSL_ERROR_SYSCALL, EOF, no close)", sfd, 0, hostname);
+ 				}
+ 				break;
+ 			}
+@@ -541,7 +570,10 @@ void ssl_connection::on_write(socket fd, const struct socket_events& e) {
+ 			}
+ 
+ 			/* Associate the SSL session with the file descriptor, and set it as connecting */
+-			SSL_set_fd(ssl->ssl, (int) sfd);
++			if (SSL_set_fd(ssl->ssl, (int) sfd) != 1) {
++				/* Not acted on: the handshake below fails on its own */
++				detail::log_syscall_failure("SSL_set_fd", sfd, errno, hostname);
++			}
+ 			if (this->is_server) {
+ 				SSL_set_accept_state(ssl->ssl);
+ 			} else {
+@@ -580,6 +612,12 @@ void ssl_connection::on_write(socket fd, const struct socket_events& e) {
+ 			/* For plaintext connections life is simple, we just call ::send() to send as much of the buffer as we can */
+ 			if (client_to_server_length > 0) {
+ 				int r = static_cast<int>(::send(sfd, client_to_server_buffer + client_to_server_offset, static_cast<int>(client_to_server_length), 0));
++#ifndef _WIN32
++				if (r < 0) {
++					/* Logged even for EAGAIN: it closes the connection here too */
++					detail::log_syscall_failure("send", sfd, errno, hostname);
++				}
++#endif
+ 				do_raw_trace("(OUT,PLAIN): " + std::string(client_to_server_buffer + client_to_server_offset, client_to_server_length));
+ 				if (r < 0) {
+ 					/* Write error */
+@@ -659,6 +697,12 @@ void ssl_connection::on_write(socket fd, const struct socket_events& e) {
+ 				}
+ 				case SSL_ERROR_SYSCALL: {
+ 					/* There was an actual error */
++					if (errno != 0) {
++						detail::log_syscall_failure("SSL_write(SSL_ERROR_SYSCALL)", sfd, errno, hostname);
++					} else {
++						/* EOF on write. Nothing below closes the connection. */
++						detail::log_syscall_failure("SSL_write(SSL_ERROR_SYSCALL, EOF, no close)", sfd, 0, hostname);
++					}
+ 					do_raw_trace("(OUT,SSL): <SYSCALL ERROR>");
+ 					if (errno != 0) {
+ 						/* If errno != 0, it was a socket error, close socket */
+@@ -825,9 +869,13 @@ std::vector<std::pair<std::string, int64_t>> ssl_connection::get_socket_diagnost
+ 	int queued = 0;
+ 	if (ioctl(sfd, SIOCINQ, &queued) == 0) {
+ 		d.emplace_back("kernel_inq_bytes", queued);
++	} else {
++		d.emplace_back("kernel_inq_errno", errno);
+ 	}
+ 	if (ioctl(sfd, SIOCOUTQ, &queued) == 0) {
+ 		d.emplace_back("kernel_outq_bytes", queued);
++	} else {
++		d.emplace_back("kernel_outq_errno", errno);
+ 	}
+ #endif
+ 	if (ssl != nullptr && ssl->ssl != nullptr) {
