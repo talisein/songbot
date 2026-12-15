@@ -18,12 +18,14 @@
 
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -127,6 +129,23 @@ struct rest_counts {
 	std::atomic<uint64_t> timed_out{0};
 	std::atomic<uint64_t> errors{0};
 
+	/* Held by a timer tick while it issues, and taken to set stopping: once the
+	 * main thread has set it, no tick is issuing and none will, so issued is final */
+	std::mutex issue_mutex;
+	bool stopping{false};
+
+	/* completed is bumped under done_mutex and done_cv notified, for the drain */
+	std::mutex done_mutex;
+	std::condition_variable done_cv;
+
+	void complete_one() {
+		{
+			std::lock_guard lock(done_mutex);
+			completed++;
+		}
+		done_cv.notify_all();
+	}
+
 	uint64_t outstanding() const {
 		return issued.load() - completed.load();
 	}
@@ -204,6 +223,10 @@ int main(int argc, char** argv) {
 	if (rest_per_sec > 0) {
 		bot.set_request_timeout(rest_timeout_s);
 		bot.start_timer([&bot, &rest, rest_per_sec](dpp::timer) {
+			std::lock_guard issuing(rest.issue_mutex);
+			if (rest.stopping) {
+				return;
+			}
 			for (int i = 0; i < rest_per_sec; ++i) {
 				const uint64_t n = rest.issued++;
 				bot.request("https://discord.com/fixture/rest/" + std::to_string(n), dpp::m_get,
@@ -217,7 +240,7 @@ int main(int argc, char** argv) {
 						std::printf("%s REST   request %llu failed: error=%d status=%u\n", stamp().c_str(),
 							    static_cast<unsigned long long>(n), static_cast<int>(r.error), r.status);
 					}
-					rest.completed++;
+					rest.complete_one();
 				});
 			}
 			std::printf("%s REST   issued=%llu completed=%llu timed_out=%llu errors=%llu outstanding=%llu\n",
@@ -233,11 +256,16 @@ int main(int argc, char** argv) {
 	bot.start(dpp::st_return);
 	std::this_thread::sleep_for(std::chrono::seconds(seconds));
 	if (rest_per_sec > 0) {
-		/* The timer keeps issuing; stop counting new ones by waiting on what was issued by now */
+		{
+			std::lock_guard issuing(rest.issue_mutex);
+			rest.stopping = true;
+		}
 		const uint64_t target = rest.issued.load();
-		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(rest_timeout_s * 3);
-		while (rest.completed.load() < target && std::chrono::steady_clock::now() < deadline) {
-			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		{
+			/* Every request has a timeout, so this ends well before the deadline unless one was lost */
+			std::unique_lock lock(rest.done_mutex);
+			rest.done_cv.wait_for(lock, std::chrono::seconds(rest_timeout_s * 3),
+					      [&rest, target] { return rest.completed.load() >= target; });
 		}
 		std::printf("%s REST   final: issued=%llu completed=%llu timed_out=%llu errors=%llu never_completed=%llu\n",
 			    stamp().c_str(), static_cast<unsigned long long>(target),
