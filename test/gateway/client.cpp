@@ -6,11 +6,17 @@
 //
 // Exits after SECONDS via cluster::shutdown(), so ASan/UBSan get a normal
 // teardown to report on.
+//
+// REST_PER_SEC=N in the environment also issues N plain HTTPS requests a
+// second, each a full open, read and close on a request-queue thread while the
+// gateway runs on the event loop's. A REST line a second counts them, and a
+// final one after a drain says how many never completed.
 
 #include <dpp/dpp.h>
 
 #include <unistd.h>
 
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -115,6 +121,17 @@ std::string kernel_view() {
 	return out;
 }
 
+struct rest_counts {
+	std::atomic<uint64_t> issued{0};
+	std::atomic<uint64_t> completed{0};
+	std::atomic<uint64_t> timed_out{0};
+	std::atomic<uint64_t> errors{0};
+
+	uint64_t outstanding() const {
+		return issued.load() - completed.load();
+	}
+};
+
 std::string stamp() {
 	using namespace std::chrono;
 	const auto now = system_clock::now();
@@ -132,6 +149,8 @@ std::string stamp() {
 int main(int argc, char** argv) {
 	const int seconds = argc > 1 ? std::atoi(argv[1]) : 60;
 
+	/* Before bot: REST callbacks can still run while the cluster is torn down */
+	rest_counts rest;
 	dpp::cluster bot("fixture-token", 0, 0, 0, 1, false);
 
 	bot.on_log([](const dpp::log_t& e) {
@@ -178,8 +197,55 @@ int main(int argc, char** argv) {
 		std::fflush(stdout);
 	}, 1);
 
+	const char* rest_env = std::getenv("REST_PER_SEC");
+	const int rest_per_sec = rest_env ? std::atoi(rest_env) : 0;
+	/* Short, so a request the engine lost shows as an error within the run */
+	constexpr uint16_t rest_timeout_s = 5;
+	if (rest_per_sec > 0) {
+		bot.set_request_timeout(rest_timeout_s);
+		bot.start_timer([&bot, &rest, rest_per_sec](dpp::timer) {
+			for (int i = 0; i < rest_per_sec; ++i) {
+				const uint64_t n = rest.issued++;
+				bot.request("https://discord.com/fixture/rest/" + std::to_string(n), dpp::m_get,
+					    [&rest, n](const dpp::http_request_completion_t& r) {
+					if (r.error == dpp::h_connection) {
+						rest.timed_out++;
+					} else if (r.error != dpp::h_success) {
+						rest.errors++;
+					}
+					if (r.error != dpp::h_success) {
+						std::printf("%s REST   request %llu failed: error=%d status=%u\n", stamp().c_str(),
+							    static_cast<unsigned long long>(n), static_cast<int>(r.error), r.status);
+					}
+					rest.completed++;
+				});
+			}
+			std::printf("%s REST   issued=%llu completed=%llu timed_out=%llu errors=%llu outstanding=%llu\n",
+				    stamp().c_str(), static_cast<unsigned long long>(rest.issued.load()),
+				    static_cast<unsigned long long>(rest.completed.load()),
+				    static_cast<unsigned long long>(rest.timed_out.load()),
+				    static_cast<unsigned long long>(rest.errors.load()),
+				    static_cast<unsigned long long>(rest.outstanding()));
+			std::fflush(stdout);
+		}, 1);
+	}
+
 	bot.start(dpp::st_return);
 	std::this_thread::sleep_for(std::chrono::seconds(seconds));
+	if (rest_per_sec > 0) {
+		/* The timer keeps issuing; stop counting new ones by waiting on what was issued by now */
+		const uint64_t target = rest.issued.load();
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(rest_timeout_s * 3);
+		while (rest.completed.load() < target && std::chrono::steady_clock::now() < deadline) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		}
+		std::printf("%s REST   final: issued=%llu completed=%llu timed_out=%llu errors=%llu never_completed=%llu\n",
+			    stamp().c_str(), static_cast<unsigned long long>(target),
+			    static_cast<unsigned long long>(rest.completed.load()),
+			    static_cast<unsigned long long>(rest.timed_out.load()),
+			    static_cast<unsigned long long>(rest.errors.load()),
+			    static_cast<unsigned long long>(target > rest.completed.load() ? target - rest.completed.load() : 0));
+	}
 	std::printf("%s CLIENT fixture time is up, shutting down\n", stamp().c_str());
 	std::fflush(stdout);
 	bot.shutdown();
