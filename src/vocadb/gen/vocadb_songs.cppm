@@ -6437,6 +6437,75 @@ constexpr std::array<song_pv, 2> pvs_song_5833 {{
 
 /* End Song 5833: Clover♣Club */
 
+/* Start Song 371523: Colorful Marine Snow */
+
+constexpr std::array<additional_name, 4> names_song_371523 {{
+  {"Japanese"sv, R"XYX(君色マリンスノウ)XYX"sv},
+  {"Romaji"sv, R"XYX(Kimiiro Marine Snow)XYX"sv},
+  {"English"sv, R"XYX(Colorful Marine Snow)XYX"sv},
+  {"Unspecified"sv, R"XYX(너의 색깔 마린 스노우)XYX"sv},
+}};
+
+constexpr std::array<web_link, 1> web_links_song_371523 {{
+  {"Official"sv, R"XYX(Piapro - Karaoke)XYX"sv, R"XYX(https://piapro.jp/t/Pgbt)XYX"sv, 156392 },
+}};
+
+
+#if __has_embed("song_pic_orig_371523") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_orig_371523 = std::to_array<std::uint8_t>({
+    #embed "song_pic_orig_371523"
+});
+constexpr std::string_view song_mime_type_orig_371523 = "image/jpeg";
+constexpr std::string_view song_file_ext_orig_371523 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_orig_371523;
+constexpr std::string_view song_mime_type_orig_371523 = "inode/x-empty";
+constexpr std::string_view song_file_ext_orig_371523;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_small_thumb_371523;
+constexpr std::string_view song_mime_type_small_thumb_371523 = "inode/x-empty";
+constexpr std::string_view song_file_ext_small_thumb_371523;
+
+
+#if __has_embed("song_pic_thumb_371523") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_thumb_371523 = std::to_array<std::uint8_t>({
+    #embed "song_pic_thumb_371523"
+});
+constexpr std::string_view song_mime_type_thumb_371523 = "image/jpeg";
+constexpr std::string_view song_file_ext_thumb_371523 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_thumb_371523;
+constexpr std::string_view song_mime_type_thumb_371523 = "inode/x-empty";
+constexpr std::string_view song_file_ext_thumb_371523;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_tiny_thumb_371523;
+constexpr std::string_view song_mime_type_tiny_thumb_371523 = "inode/x-empty";
+constexpr std::string_view song_file_ext_tiny_thumb_371523;
+
+constexpr picture picture_song_371523 = { std::nullopt, std::nullopt, R"XYX(https://i1.ytimg.com/vi/NwSriMki_UA/hqdefault.jpg)XYX"sv, song_pic_orig_371523, song_mime_type_orig_371523, song_file_ext_orig_371523, std::nullopt, song_pic_small_thumb_371523, song_mime_type_small_thumb_371523, song_file_ext_small_thumb_371523, R"XYX(https://i.ytimg.com/vi/NwSriMki_UA/default.jpg)XYX"sv, song_pic_thumb_371523, song_mime_type_thumb_371523, song_file_ext_thumb_371523, std::nullopt, song_pic_tiny_thumb_371523, song_mime_type_tiny_thumb_371523, song_file_ext_tiny_thumb_371523  };
+
+constexpr std::array<song_artists, 4> song_artists_song_371523 {{
+  { artist_t{ R"XYX(初音ミク, 初音未来, Chūyīn Wèilái, 하츠네 미쿠, 初音未來)XYX"sv, "Vocaloid"sv, false, 1, R"XYX(Hatsune Miku)XYX"sv, R"XYX(image/png)XYX"sv, 2007y/8/31, "Locked"sv, 42 }, "Vocalist"sv, "Default"sv, 1012930, false, false, R"XYX(Hatsune Miku)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(カルロス袴田, サイゼP, SizeP, ダイナミック自演ズ, Dynamic the Ends, SaizeP, Carlos Hakamad, 카를로스 하카마다, 사이제P)XYX"sv, "Producer"sv, false, 54578, R"XYX(Carlos Hakamada)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 21 }, "Producer"sv, "Default"sv, 1012931, false, false, R"XYX(Carlos Hakamada)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(火種)XYX"sv, "Animator"sv, false, 14870, R"XYX(Hidane)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 7 }, "Animator, Illustrator"sv, "Animator, Illustrator"sv, 1022081, false, false, R"XYX(Hidane)XYX"sv, "Animator, Illustrator"sv },
+  { artist_t{ R"XYX(クリプトン・フューチャー・メディア, CFM, クリプトン・フューチャー・メディア（株）, Crypton Future Media, Inc., SONICWIRE, piapro, 39ch)XYX"sv, "Label"sv, false, 25, R"XYX(Crypton Future Media)XYX"sv, R"XYX(image/gif)XYX"sv, std::nullopt, "Locked"sv, 33 }, "Label"sv, "Default"sv, 1962011, false, false, R"XYX(Crypton Future Media)XYX"sv, "Default"sv },
+}};
+
+constexpr std::array<std::string_view, 1> culture_codes_song_371523 {{
+"ja"sv, }};
+
+constexpr std::array<song_pv, 5> pvs_song_371523 {{
+  { R"XYX(Hatsune Miku)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 558785, 239, R"XYX([SNOW MIKU 2022]君色マリンスノウ / カルロス袴田(サイゼP) feat. 初音ミク)XYX"sv, 2021y/12/28, R"XYX(NwSriMki_UA)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/NwSriMki_UA/default.jpg)XYX"sv, R"XYX(https://youtu.be/NwSriMki_UA)XYX"sv },
+  { std::nullopt, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 558807, 239, R"XYX([SNOW MIKU 2022]君色マリンスノウ / カルロス袴田(サイゼP) feat. 初音ミク)XYX"sv, 2021y/12/28, R"XYX(so39817429)XYX"sv, "NicoNicoDouga"sv, "Original"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/39817429/39817429.13156644)XYX"sv, R"XYX(http://www.nicovideo.jp/watch/so39817429)XYX"sv },
+  { R"XYX(初音未来_Crypton)XYX"sv, std::nullopt, false, R"XYX({"Aid":765161640,"Bvid":"BV1tr4y1S7EX","Cid":470186164})XYX"sv, 567150, 240, R"XYX(【SNOW MIKU 2022】君色マリンスノウ / カルロス袴田(サイゼP) feat. 初音未来)XYX"sv, 2021y/12/28, R"XYX(765161640)XYX"sv, "Bilibili"sv, "Original"sv, R"XYX(http://i1.hdslb.com/bfs/archive/7c9e8f7845480f518994331ca531dd2a003b3944.jpg)XYX"sv, R"XYX(https://www.bilibili.com/video/av765161640)XYX"sv },
+  { R"XYX(Release - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 724291, 239, R"XYX(Colorful Marine Snow (feat. Hatsune Miku))XYX"sv, 2023y/1/31, R"XYX(JzKjZdgdPY4)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/JzKjZdgdPY4/default.jpg)XYX"sv, R"XYX(https://youtu.be/JzKjZdgdPY4)XYX"sv },
+  { R"XYX(Release - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1337652, 241, R"XYX(君色マリンスノウ (feat. 初音ミク))XYX"sv, 2025y/10/21, R"XYX(_sBrAJnVGvg)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/_sBrAJnVGvg/default.jpg)XYX"sv, R"XYX(https://youtu.be/_sBrAJnVGvg)XYX"sv },
+}};
+
+/* End Song 371523: Colorful Marine Snow */
+
 /* Start Song 2920: Colorful×Melody */
 
 constexpr std::array<additional_name, 4> names_song_2920 {{
@@ -7267,6 +7336,74 @@ constexpr std::array<song_pv, 3> pvs_song_929916 {{
 }};
 
 /* End Song 929916: Crossroad */
+
+/* Start Song 703459: Crystal Snow */
+
+constexpr std::array<additional_name, 2> names_song_703459 {{
+  {"Japanese"sv, R"XYX(クリスタルスノウ)XYX"sv},
+  {"English"sv, R"XYX(Crystal Snow)XYX"sv},
+}};
+
+constexpr std::array<web_link, 0> web_links_song_703459 {{
+}};
+
+
+#if __has_embed("song_pic_orig_703459") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_orig_703459 = std::to_array<std::uint8_t>({
+    #embed "song_pic_orig_703459"
+});
+constexpr std::string_view song_mime_type_orig_703459 = "image/jpeg";
+constexpr std::string_view song_file_ext_orig_703459 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_orig_703459;
+constexpr std::string_view song_mime_type_orig_703459 = "inode/x-empty";
+constexpr std::string_view song_file_ext_orig_703459;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_small_thumb_703459;
+constexpr std::string_view song_mime_type_small_thumb_703459 = "inode/x-empty";
+constexpr std::string_view song_file_ext_small_thumb_703459;
+
+
+#if __has_embed("song_pic_thumb_703459") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_thumb_703459 = std::to_array<std::uint8_t>({
+    #embed "song_pic_thumb_703459"
+});
+constexpr std::string_view song_mime_type_thumb_703459 = "image/jpeg";
+constexpr std::string_view song_file_ext_thumb_703459 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_thumb_703459;
+constexpr std::string_view song_mime_type_thumb_703459 = "inode/x-empty";
+constexpr std::string_view song_file_ext_thumb_703459;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_tiny_thumb_703459;
+constexpr std::string_view song_mime_type_tiny_thumb_703459 = "inode/x-empty";
+constexpr std::string_view song_file_ext_tiny_thumb_703459;
+
+constexpr picture picture_song_703459 = { std::nullopt, std::nullopt, R"XYX(https://i1.ytimg.com/vi/QcHZdiVD0Ww/hqdefault.jpg)XYX"sv, song_pic_orig_703459, song_mime_type_orig_703459, song_file_ext_orig_703459, std::nullopt, song_pic_small_thumb_703459, song_mime_type_small_thumb_703459, song_file_ext_small_thumb_703459, R"XYX(https://i.ytimg.com/vi/QcHZdiVD0Ww/default.jpg)XYX"sv, song_pic_thumb_703459, song_mime_type_thumb_703459, song_file_ext_thumb_703459, std::nullopt, song_pic_tiny_thumb_703459, song_mime_type_tiny_thumb_703459, song_file_ext_tiny_thumb_703459  };
+
+constexpr std::array<song_artists, 6> song_artists_song_703459 {{
+  { artist_t{ R"XYX(あくえら, あぷえら, Apu3ra, 아쿠에라, 아푸에라)XYX"sv, "Producer"sv, false, 69848, R"XYX(Aqu3ra)XYX"sv, R"XYX(image/png)XYX"sv, std::nullopt, "Approved"sv, 15 }, "Producer"sv, "Composer, Mixer"sv, 1986337, false, false, R"XYX(Aqu3ra)XYX"sv, "Composer, Mixer"sv },
+  { artist_t{ R"XYX(クリプトン・フューチャー・メディア, CFM, クリプトン・フューチャー・メディア（株）, Crypton Future Media, Inc., SONICWIRE, piapro, 39ch)XYX"sv, "Label"sv, false, 25, R"XYX(Crypton Future Media)XYX"sv, R"XYX(image/gif)XYX"sv, std::nullopt, "Locked"sv, 33 }, "Label"sv, "Default"sv, 1986360, false, false, R"XYX(Crypton Future Media)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(友達募集P, Tomodachi BoshuuP)XYX"sv, "Producer"sv, false, 2131, R"XYX(tomoboP)XYX"sv, R"XYX(image/png)XYX"sv, std::nullopt, "Finished"sv, 11 }, "Other"sv, "Mastering, Mixer"sv, 2065562, false, false, R"XYX(tomoboP)XYX"sv, "Mastering, Mixer"sv },
+  { artist_t{ R"XYX(ゆりぼう)XYX"sv, "Illustrator"sv, false, 70439, R"XYX(Yuribou)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 4 }, "Animator, Illustrator"sv, "Animator, Illustrator"sv, 2065563, false, false, R"XYX(Yuribou)XYX"sv, "Animator, Illustrator"sv },
+  { artist_t{ std::nullopt, "Animator"sv, false, 9962, R"XYX(MONO-Devoid)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 5 }, "Animator"sv, "Animator"sv, 2065564, false, false, R"XYX(MONO-Devoid)XYX"sv, "Animator"sv },
+  { artist_t{ R"XYX(初音ミク V4X (Soft))XYX"sv, "Vocaloid"sv, false, 50232, R"XYX(Hatsune Miku V4X (Soft))XYX"sv, R"XYX(image/png)XYX"sv, 2016y/8/31, "Finished"sv, 11 }, "Vocalist"sv, "Default"sv, 2066257, false, false, R"XYX(Hatsune Miku V4X (Soft))XYX"sv, "Default"sv },
+}};
+
+constexpr std::array<std::string_view, 1> culture_codes_song_703459 {{
+"ja"sv, }};
+
+constexpr std::array<song_pv, 5> pvs_song_703459 {{
+  { R"XYX(Hatsune Miku)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1103396, 226, R"XYX(クリスタルスノウ / Aqu3ra feat. 初音ミク)XYX"sv, 2025y/1/10, R"XYX(QcHZdiVD0Ww)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/QcHZdiVD0Ww/default.jpg)XYX"sv, R"XYX(https://youtu.be/QcHZdiVD0Ww)XYX"sv },
+  { std::nullopt, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1104282, 225, R"XYX(クリスタルスノウ / Aqu3ra feat. 初音ミク)XYX"sv, 2025y/1/10, R"XYX(so44513485)XYX"sv, "NicoNicoDouga"sv, "Original"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/44513485/44513485.83639975)XYX"sv, R"XYX(http://www.nicovideo.jp/watch/so44513485)XYX"sv },
+  { R"XYX(初音未来_Crypton)XYX"sv, std::nullopt, false, R"XYX({"Aid":113796853006660,"Bvid":"BV1MurzYvE7N","Cid":27774683660})XYX"sv, 1104283, 226, R"XYX(【SNOW MIKU 2025】クリスタルスノウ / Aqu3ra feat. 初音未来)XYX"sv, 2025y/1/10, R"XYX(113796853006660)XYX"sv, "Bilibili"sv, "Original"sv, R"XYX(http://i1.hdslb.com/bfs/archive/1be38849f751e6707771bb85ae12811d6959d1f3.jpg)XYX"sv, R"XYX(https://www.bilibili.com/video/av113796853006660)XYX"sv },
+  { R"XYX(Aqu3ra - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1235249, 224, R"XYX(クリスタルスノウ (feat. 初音ミク))XYX"sv, 2025y/1/28, R"XYX(dtij1YwuOkU)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/dtij1YwuOkU/default.jpg)XYX"sv, R"XYX(https://youtu.be/dtij1YwuOkU)XYX"sv },
+  { R"XYX(Aqu3ra - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1569155, 224, R"XYX(クリスタルスノウ (feat. 初音ミク))XYX"sv, 2026y/9/15, R"XYX(PILdVcOF0js)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/PILdVcOF0js/default.jpg)XYX"sv, R"XYX(https://youtu.be/PILdVcOF0js)XYX"sv },
+}};
+
+/* End Song 703459: Crystal Snow */
 
 /* Start Song 445823: culture */
 
@@ -12368,6 +12505,72 @@ constexpr std::array<song_pv, 4> pvs_song_471637 {{
 
 /* End Song 471637: Flyway */
 
+/* Start Song 303006: Fondant Step */
+
+constexpr std::array<additional_name, 1> names_song_303006 {{
+  {"English"sv, R"XYX(Fondant Step)XYX"sv},
+}};
+
+constexpr std::array<web_link, 0> web_links_song_303006 {{
+}};
+
+
+#if __has_embed("song_pic_orig_303006") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_orig_303006 = std::to_array<std::uint8_t>({
+    #embed "song_pic_orig_303006"
+});
+constexpr std::string_view song_mime_type_orig_303006 = "image/jpeg";
+constexpr std::string_view song_file_ext_orig_303006 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_orig_303006;
+constexpr std::string_view song_mime_type_orig_303006 = "inode/x-empty";
+constexpr std::string_view song_file_ext_orig_303006;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_small_thumb_303006;
+constexpr std::string_view song_mime_type_small_thumb_303006 = "inode/x-empty";
+constexpr std::string_view song_file_ext_small_thumb_303006;
+
+
+#if __has_embed("song_pic_thumb_303006") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_thumb_303006 = std::to_array<std::uint8_t>({
+    #embed "song_pic_thumb_303006"
+});
+constexpr std::string_view song_mime_type_thumb_303006 = "image/jpeg";
+constexpr std::string_view song_file_ext_thumb_303006 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_thumb_303006;
+constexpr std::string_view song_mime_type_thumb_303006 = "inode/x-empty";
+constexpr std::string_view song_file_ext_thumb_303006;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_tiny_thumb_303006;
+constexpr std::string_view song_mime_type_tiny_thumb_303006 = "inode/x-empty";
+constexpr std::string_view song_file_ext_tiny_thumb_303006;
+
+constexpr picture picture_song_303006 = { std::nullopt, std::nullopt, R"XYX(https://i1.ytimg.com/vi/vNhvnj33foU/hqdefault.jpg)XYX"sv, song_pic_orig_303006, song_mime_type_orig_303006, song_file_ext_orig_303006, std::nullopt, song_pic_small_thumb_303006, song_mime_type_small_thumb_303006, song_file_ext_small_thumb_303006, R"XYX(https://i.ytimg.com/vi/vNhvnj33foU/default.jpg)XYX"sv, song_pic_thumb_303006, song_mime_type_thumb_303006, song_file_ext_thumb_303006, std::nullopt, song_pic_tiny_thumb_303006, song_mime_type_tiny_thumb_303006, song_file_ext_tiny_thumb_303006  };
+
+constexpr std::array<song_artists, 5> song_artists_song_303006 {{
+  { artist_t{ R"XYX(ヘブンズ, Experimental Groove)XYX"sv, "Producer"sv, false, 618, R"XYX(Heavenz)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Approved"sv, 18 }, "Producer"sv, "Default"sv, 819708, false, false, R"XYX(Heavenz)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(初音ミク, 初音未来, Chūyīn Wèilái, 하츠네 미쿠, 初音未來)XYX"sv, "Vocaloid"sv, false, 1, R"XYX(Hatsune Miku)XYX"sv, R"XYX(image/png)XYX"sv, 2007y/8/31, "Locked"sv, 42 }, "Vocalist"sv, "Default"sv, 819709, false, false, R"XYX(Hatsune Miku)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(ごろく)XYX"sv, "Illustrator"sv, false, 57311, R"XYX(Goroku)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 6 }, "Illustrator"sv, "Illustrator"sv, 848639, false, false, R"XYX(Goroku)XYX"sv, "Illustrator"sv },
+  { artist_t{ R"XYX(山下RIRI)XYX"sv, "Animator"sv, false, 46568, R"XYX(Yamashita RIRI)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 5 }, "Animator"sv, "Animator"sv, 848640, false, false, R"XYX(Yamashita RIRI)XYX"sv, "Animator"sv },
+  { artist_t{ R"XYX(クリプトン・フューチャー・メディア, CFM, クリプトン・フューチャー・メディア（株）, Crypton Future Media, Inc., SONICWIRE, piapro, 39ch)XYX"sv, "Label"sv, false, 25, R"XYX(Crypton Future Media)XYX"sv, R"XYX(image/gif)XYX"sv, std::nullopt, "Locked"sv, 33 }, "Label"sv, "Default"sv, 1962016, false, false, R"XYX(Crypton Future Media)XYX"sv, "Default"sv },
+}};
+
+constexpr std::array<std::string_view, 1> culture_codes_song_303006 {{
+"ja"sv, }};
+
+constexpr std::array<song_pv, 5> pvs_song_303006 {{
+  { R"XYX(Hatsune Miku)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 455012, 269, R"XYX(Fondant Step/Heavenz feat. 初音ミク[SNOW MIKU 2021])XYX"sv, 2021y/1/26, R"XYX(vNhvnj33foU)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/vNhvnj33foU/default.jpg)XYX"sv, R"XYX(https://youtu.be/vNhvnj33foU)XYX"sv },
+  { std::nullopt, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 455013, 268, R"XYX(Fondant Step/Heavenz feat. 初音ミク[SNOW MIKU 2021])XYX"sv, 2021y/1/26, R"XYX(so38177699)XYX"sv, "NicoNicoDouga"sv, "Original"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/38177699/38177699.2573526)XYX"sv, R"XYX(http://www.nicovideo.jp/watch/so38177699)XYX"sv },
+  { R"XYX(初音未来_Crypton)XYX"sv, std::nullopt, false, R"XYX({"Aid":246307824,"Bvid":"BV1gv411s7SA","Cid":287804905})XYX"sv, 697217, 269, R"XYX(【SNOW MIKU 2021】Fondant Step - Heavenz feat. 初音未来)XYX"sv, 2021y/1/26, R"XYX(246307824)XYX"sv, "Bilibili"sv, "Original"sv, R"XYX(http://i0.hdslb.com/bfs/archive/3a0b5fe0ed9ac8178f973923f79720238ec9fbae.jpg)XYX"sv, R"XYX(https://www.bilibili.com/video/av246307824)XYX"sv },
+  { R"XYX(Heavenz - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 724302, 268, R"XYX(Fondant Step (feat. Hatsune Miku))XYX"sv, 2023y/1/31, R"XYX(SKkUYvXA5M4)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/SKkUYvXA5M4/default.jpg)XYX"sv, R"XYX(https://youtu.be/SKkUYvXA5M4)XYX"sv },
+  { R"XYX(Heavenz - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1337651, 268, R"XYX(Fondant Step (feat. 初音ミク))XYX"sv, 2025y/10/21, R"XYX(tzcwWMDQ-uk)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/tzcwWMDQ-uk/default.jpg)XYX"sv, R"XYX(https://youtu.be/tzcwWMDQ-uk)XYX"sv },
+}};
+
+/* End Song 303006: Fondant Step */
+
 /* Start Song 954657: For the Skies’ Sake */
 
 constexpr std::array<additional_name, 4> names_song_954657 {{
@@ -14870,6 +15073,76 @@ constexpr std::array<song_pv, 5> pvs_song_640212 {{
 }};
 
 /* End Song 640212: HAO */
+
+/* Start Song 552180: Happy Cheat Day */
+
+constexpr std::array<additional_name, 3> names_song_552180 {{
+  {"Japanese"sv, R"XYX(ハッピーチートデー)XYX"sv},
+  {"English"sv, R"XYX(Happy Cheat Day)XYX"sv},
+  {"Unspecified"sv, R"XYX(해피 치팅 데이)XYX"sv},
+}};
+
+constexpr std::array<web_link, 0> web_links_song_552180 {{
+}};
+
+
+#if __has_embed("song_pic_orig_552180") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_orig_552180 = std::to_array<std::uint8_t>({
+    #embed "song_pic_orig_552180"
+});
+constexpr std::string_view song_mime_type_orig_552180 = "image/jpeg";
+constexpr std::string_view song_file_ext_orig_552180 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_orig_552180;
+constexpr std::string_view song_mime_type_orig_552180 = "inode/x-empty";
+constexpr std::string_view song_file_ext_orig_552180;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_small_thumb_552180;
+constexpr std::string_view song_mime_type_small_thumb_552180 = "inode/x-empty";
+constexpr std::string_view song_file_ext_small_thumb_552180;
+
+
+#if __has_embed("song_pic_thumb_552180") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_thumb_552180 = std::to_array<std::uint8_t>({
+    #embed "song_pic_thumb_552180"
+});
+constexpr std::string_view song_mime_type_thumb_552180 = "image/jpeg";
+constexpr std::string_view song_file_ext_thumb_552180 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_thumb_552180;
+constexpr std::string_view song_mime_type_thumb_552180 = "inode/x-empty";
+constexpr std::string_view song_file_ext_thumb_552180;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_tiny_thumb_552180;
+constexpr std::string_view song_mime_type_tiny_thumb_552180 = "inode/x-empty";
+constexpr std::string_view song_file_ext_tiny_thumb_552180;
+
+constexpr picture picture_song_552180 = { std::nullopt, std::nullopt, R"XYX(https://i1.ytimg.com/vi/7l-iaGDdrnw/hqdefault.jpg)XYX"sv, song_pic_orig_552180, song_mime_type_orig_552180, song_file_ext_orig_552180, std::nullopt, song_pic_small_thumb_552180, song_mime_type_small_thumb_552180, song_file_ext_small_thumb_552180, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/43161601/43161601.94242665)XYX"sv, song_pic_thumb_552180, song_mime_type_thumb_552180, song_file_ext_thumb_552180, std::nullopt, song_pic_tiny_thumb_552180, song_mime_type_tiny_thumb_552180, song_file_ext_tiny_thumb_552180  };
+
+constexpr std::array<song_artists, 7> song_artists_song_552180 {{
+  { artist_t{ R"XYX(れるりり, 当社比P, ToushahiP, 佐々木貢平, Sasaki Kouhei, ゴールデン銀閣寺, 레루리리)XYX"sv, "Producer"sv, false, 712, R"XYX(rerulili)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Approved"sv, 27 }, "Producer"sv, "Composer, Lyricist"sv, 1540547, false, false, R"XYX(rerulili)XYX"sv, "Composer, Lyricist"sv },
+  { artist_t{ R"XYX(初音ミク, 初音未来, Chūyīn Wèilái, 하츠네 미쿠, 初音未來)XYX"sv, "Vocaloid"sv, false, 1, R"XYX(Hatsune Miku)XYX"sv, R"XYX(image/png)XYX"sv, 2007y/8/31, "Locked"sv, 42 }, "Vocalist"sv, "Default"sv, 1540548, false, false, R"XYX(Hatsune Miku)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(ytpeffect, teppe)XYX"sv, "Producer"sv, false, 104775, R"XYX(tepe)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 16 }, "Producer"sv, "Arranger"sv, 1580489, false, false, R"XYX(tepe)XYX"sv, "Arranger"sv },
+  { artist_t{ R"XYX(かごめP, 美音, mion)XYX"sv, "Producer"sv, false, 112, R"XYX(KagomeP)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Approved"sv, 32 }, "Other"sv, "Mastering, Mixer"sv, 1580490, false, false, R"XYX(KagomeP)XYX"sv, "Mastering, Mixer"sv },
+  { artist_t{ R"XYX(かわ, ricopin)XYX"sv, "Illustrator"sv, false, 116660, R"XYX(kawa)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 5 }, "Animator, Illustrator"sv, "Animator, Illustrator"sv, 1580491, false, false, R"XYX(kawa)XYX"sv, "Animator, Illustrator"sv },
+  { artist_t{ R"XYX(にへ)XYX"sv, "Animator"sv, false, 89930, R"XYX(Nihe)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 5 }, "Animator"sv, "Animator"sv, 1580492, false, false, R"XYX(Nihe)XYX"sv, "Animator"sv },
+  { artist_t{ R"XYX(クリプトン・フューチャー・メディア, CFM, クリプトン・フューチャー・メディア（株）, Crypton Future Media, Inc., SONICWIRE, piapro, 39ch)XYX"sv, "Label"sv, false, 25, R"XYX(Crypton Future Media)XYX"sv, R"XYX(image/gif)XYX"sv, std::nullopt, "Locked"sv, 33 }, "Label"sv, "Default"sv, 1961997, false, false, R"XYX(Crypton Future Media)XYX"sv, "Default"sv },
+}};
+
+constexpr std::array<std::string_view, 1> culture_codes_song_552180 {{
+"ja"sv, }};
+
+constexpr std::array<song_pv, 5> pvs_song_552180 {{
+  { std::nullopt, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 865967, 156, R"XYX(ハッピーチートデー / れるりり feat. 初音ミク【SNOW MIKU 2024】)XYX"sv, 2023y/12/20, R"XYX(so43161601)XYX"sv, "NicoNicoDouga"sv, "Original"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/43161601/43161601.94242665)XYX"sv, R"XYX(http://www.nicovideo.jp/watch/so43161601)XYX"sv },
+  { R"XYX(Hatsune Miku)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1200548, 157, R"XYX([SNOW MIKU 2024]　ハッピーチートデー / れるりり feat. 初音ミク)XYX"sv, 2023y/12/20, R"XYX(7l-iaGDdrnw)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/7l-iaGDdrnw/default.jpg)XYX"sv, R"XYX(https://youtu.be/7l-iaGDdrnw)XYX"sv },
+  { R"XYX(初音未来_Crypton)XYX"sv, std::nullopt, false, R"XYX({"Aid":409898522,"Bvid":"BV1NG411Y7tU","Cid":1372868655})XYX"sv, 1200549, 157, R"XYX(【SNOW MIKU 2024】ハッピーチートデー / れるりり feat. 初音未来)XYX"sv, 2023y/12/20, R"XYX(409898522)XYX"sv, "Bilibili"sv, "Original"sv, R"XYX(http://i1.hdslb.com/bfs/archive/ed3abfcc0f134fa88d66c720c7db124caaab1948.jpg)XYX"sv, R"XYX(https://www.bilibili.com/video/av409898522)XYX"sv },
+  { R"XYX(rerulili - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1200550, 158, R"XYX(ハッピーチートデー (feat. 初音ミク))XYX"sv, 2024y/1/23, R"XYX(vGj9I_GmNKo)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/vGj9I_GmNKo/default.jpg)XYX"sv, R"XYX(https://youtu.be/vGj9I_GmNKo)XYX"sv },
+  { R"XYX(rerulili - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1337655, 158, R"XYX(ハッピーチートデー (feat. 初音ミク))XYX"sv, 2025y/10/21, R"XYX(XbhoVlgF9jI)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/XbhoVlgF9jI/default.jpg)XYX"sv, R"XYX(https://youtu.be/XbhoVlgF9jI)XYX"sv },
+}};
+
+/* End Song 552180: Happy Cheat Day */
 
 /* Start Song 3177: Happy Synthesizer */
 
@@ -24065,6 +24338,75 @@ constexpr std::array<song_pv, 6> pvs_song_610187 {{
 
 /* End Song 610187: Mesmerizer */
 
+/* Start Song 1060340: METAMOR HEROINE */
+
+constexpr std::array<additional_name, 2> names_song_1060340 {{
+  {"Japanese"sv, R"XYX(メタモルヒロイン)XYX"sv},
+  {"English"sv, R"XYX(METAMOR HEROINE)XYX"sv},
+}};
+
+constexpr std::array<web_link, 3> web_links_song_1060340 {{
+  {"Reference"sv, R"XYX(Vocaloid Wiki)XYX"sv, R"XYX(https://vocaloid.fandom.com/wiki/%E3%83%A1%E3%82%BF%E3%83%A2%E3%83%AB%E3%83%92%E3%83%AD%E3%82%A4%E3%83%B3_(Metamor_Heroine))XYX"sv, 239515 },
+  {"Reference"sv, R"XYX(Vocaloid Lyrics Wiki)XYX"sv, R"XYX(https://vocaloidlyrics.miraheze.org/wiki/%E3%83%A1%E3%82%BF%E3%83%A2%E3%83%AB%E3%83%92%E3%83%AD%E3%82%A4%E3%83%B3_(METAMOR_HEROINE))XYX"sv, 239516 },
+  {"Reference"sv, R"XYX(MikuWiki)XYX"sv, R"XYX(https://w.atwiki.jp/hmiku/pages/83440.html)XYX"sv, 239518 },
+}};
+
+
+#if __has_embed("song_pic_orig_1060340") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_orig_1060340 = std::to_array<std::uint8_t>({
+    #embed "song_pic_orig_1060340"
+});
+constexpr std::string_view song_mime_type_orig_1060340 = "image/jpeg";
+constexpr std::string_view song_file_ext_orig_1060340 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_orig_1060340;
+constexpr std::string_view song_mime_type_orig_1060340 = "inode/x-empty";
+constexpr std::string_view song_file_ext_orig_1060340;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_small_thumb_1060340;
+constexpr std::string_view song_mime_type_small_thumb_1060340 = "inode/x-empty";
+constexpr std::string_view song_file_ext_small_thumb_1060340;
+
+
+#if __has_embed("song_pic_thumb_1060340") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_thumb_1060340 = std::to_array<std::uint8_t>({
+    #embed "song_pic_thumb_1060340"
+});
+constexpr std::string_view song_mime_type_thumb_1060340 = "image/jpeg";
+constexpr std::string_view song_file_ext_thumb_1060340 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_thumb_1060340;
+constexpr std::string_view song_mime_type_thumb_1060340 = "inode/x-empty";
+constexpr std::string_view song_file_ext_thumb_1060340;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_tiny_thumb_1060340;
+constexpr std::string_view song_mime_type_tiny_thumb_1060340 = "inode/x-empty";
+constexpr std::string_view song_file_ext_tiny_thumb_1060340;
+
+constexpr picture picture_song_1060340 = { std::nullopt, std::nullopt, R"XYX(https://i1.ytimg.com/vi/6ZfpoqjH8Pg/hqdefault.jpg)XYX"sv, song_pic_orig_1060340, song_mime_type_orig_1060340, song_file_ext_orig_1060340, std::nullopt, song_pic_small_thumb_1060340, song_mime_type_small_thumb_1060340, song_file_ext_small_thumb_1060340, R"XYX(https://i.ytimg.com/vi/6ZfpoqjH8Pg/default.jpg)XYX"sv, song_pic_thumb_1060340, song_mime_type_thumb_1060340, song_file_ext_thumb_1060340, std::nullopt, song_pic_tiny_thumb_1060340, song_mime_type_tiny_thumb_1060340, song_file_ext_tiny_thumb_1060340  };
+
+constexpr std::array<song_artists, 5> song_artists_song_1060340 {{
+  { artist_t{ R"XYX(初音ミク, 初音未来, Chūyīn Wèilái, 하츠네 미쿠, 初音未來)XYX"sv, "Vocaloid"sv, false, 1, R"XYX(Hatsune Miku)XYX"sv, R"XYX(image/png)XYX"sv, 2007y/8/31, "Locked"sv, 42 }, "Vocalist"sv, "Default"sv, 3106233, false, false, R"XYX(Hatsune Miku)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(かいりきベア)XYX"sv, "Producer"sv, false, 885, R"XYX(Kairiki Bear)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Approved"sv, 26 }, "Producer"sv, "Composer, Lyricist"sv, 3106234, false, false, R"XYX(Kairiki Bear)XYX"sv, "Composer, Lyricist"sv },
+  { artist_t{ R"XYX(のう, nounoknown, チキンナゲット)XYX"sv, "Illustrator"sv, false, 10026, R"XYX(nou)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 15 }, "Illustrator"sv, "Illustrator"sv, 3162090, false, false, R"XYX(nou)XYX"sv, "Illustrator"sv },
+  { artist_t{ R"XYX(藤墅。, Fujisoma)XYX"sv, "Animator"sv, false, 87104, R"XYX(Fujino.)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Finished"sv, 10 }, "Animator"sv, "Animator"sv, 3162124, false, false, R"XYX(Fujino.)XYX"sv, "Animator"sv },
+  { artist_t{ R"XYX(クリプトン・フューチャー・メディア, CFM, クリプトン・フューチャー・メディア（株）, Crypton Future Media, Inc., SONICWIRE, piapro, 39ch)XYX"sv, "Label"sv, false, 25, R"XYX(Crypton Future Media)XYX"sv, R"XYX(image/gif)XYX"sv, std::nullopt, "Locked"sv, 33 }, "Label"sv, "Default"sv, 3162221, false, false, R"XYX(Crypton Future Media)XYX"sv, "Default"sv },
+}};
+
+constexpr std::array<std::string_view, 1> culture_codes_song_1060340 {{
+"ja"sv, }};
+
+constexpr std::array<song_pv, 4> pvs_song_1060340 {{
+  { R"XYX(Hatsune Miku)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1643952, 180, R"XYX(METAMOR HEROINE / Kairiki bear feat. Hatsune Miku)XYX"sv, 2026y/12/11, R"XYX(6ZfpoqjH8Pg)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/6ZfpoqjH8Pg/default.jpg)XYX"sv, R"XYX(https://youtu.be/6ZfpoqjH8Pg)XYX"sv },
+  { std::nullopt, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1644046, 179, R"XYX(メタモルヒロイン / かいりきベア feat. 初音ミク)XYX"sv, 2026y/12/11, R"XYX(so47117824)XYX"sv, "NicoNicoDouga"sv, "Original"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/47117824/47117824.98324609)XYX"sv, R"XYX(http://www.nicovideo.jp/watch/so47117824)XYX"sv },
+  { R"XYX(初音未来_Crypton)XYX"sv, std::nullopt, false, R"XYX({"Aid":117760604504324,"Bvid":"BV1wmC7zjEPU","Cid":44329338250})XYX"sv, 1644047, 180, R"XYX(【SNOW MIKU 2027】メタモルヒロイン / かいりきベア feat. 初音未来)XYX"sv, 2026y/12/11, R"XYX(117760604504324)XYX"sv, "Bilibili"sv, "Original"sv, R"XYX(http://i2.hdslb.com/bfs/archive/7b0063c9b43482fffbd73b748deecf70a11adf71.jpg)XYX"sv, R"XYX(https://www.bilibili.com/video/av117760604504324)XYX"sv },
+  { R"XYX(Hatsune Miku)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1650240, 25, R"XYX(🪄 * ＊🩷 SNOW MIKU 2027 テーマソング🩷＊ *🪄「メタモルヒロイン / かいりきベア feat. 初音ミク」MV公開中🩷＊ *)XYX"sv, 2026y/12/11, R"XYX(mulRaZNI1Yc)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/mulRaZNI1Yc/default.jpg)XYX"sv, R"XYX(https://youtu.be/mulRaZNI1Yc)XYX"sv },
+}};
+
+/* End Song 1060340: METAMOR HEROINE */
+
 /* Start Song 191838: METEOR */
 
 constexpr std::array<additional_name, 3> names_song_191838 {{
@@ -31807,6 +32149,72 @@ constexpr std::array<song_pv, 4> pvs_song_66126 {{
 }};
 
 /* End Song 66126: Sharing The World */
+
+/* Start Song 862431: HAPPINESS FOR YOU! */
+
+constexpr std::array<additional_name, 3> names_song_862431 {{
+  {"English"sv, R"XYX(HAPPINESS FOR YOU!)XYX"sv},
+  {"Japanese"sv, R"XYX(しあわせふぉーゆー！！)XYX"sv},
+  {"Romaji"sv, R"XYX(SHIAWASE FOR YOU!)XYX"sv},
+}};
+
+constexpr std::array<web_link, 0> web_links_song_862431 {{
+}};
+
+
+#if __has_embed("song_pic_orig_862431") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_orig_862431 = std::to_array<std::uint8_t>({
+    #embed "song_pic_orig_862431"
+});
+constexpr std::string_view song_mime_type_orig_862431 = "image/jpeg";
+constexpr std::string_view song_file_ext_orig_862431 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_orig_862431;
+constexpr std::string_view song_mime_type_orig_862431 = "inode/x-empty";
+constexpr std::string_view song_file_ext_orig_862431;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_small_thumb_862431;
+constexpr std::string_view song_mime_type_small_thumb_862431 = "inode/x-empty";
+constexpr std::string_view song_file_ext_small_thumb_862431;
+
+
+#if __has_embed("song_pic_thumb_862431") == __STDC_EMBED_FOUND__
+constexpr std::array song_pic_thumb_862431 = std::to_array<std::uint8_t>({
+    #embed "song_pic_thumb_862431"
+});
+constexpr std::string_view song_mime_type_thumb_862431 = "image/jpeg";
+constexpr std::string_view song_file_ext_thumb_862431 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> song_pic_thumb_862431;
+constexpr std::string_view song_mime_type_thumb_862431 = "inode/x-empty";
+constexpr std::string_view song_file_ext_thumb_862431;
+#endif
+
+constexpr std::array<std::uint8_t, 0> song_pic_tiny_thumb_862431;
+constexpr std::string_view song_mime_type_tiny_thumb_862431 = "inode/x-empty";
+constexpr std::string_view song_file_ext_tiny_thumb_862431;
+
+constexpr picture picture_song_862431 = { std::nullopt, std::nullopt, R"XYX(https://i1.ytimg.com/vi/D7-lYDOpA50/hqdefault.jpg)XYX"sv, song_pic_orig_862431, song_mime_type_orig_862431, song_file_ext_orig_862431, std::nullopt, song_pic_small_thumb_862431, song_mime_type_small_thumb_862431, song_file_ext_small_thumb_862431, R"XYX(https://i.ytimg.com/vi/D7-lYDOpA50/default.jpg)XYX"sv, song_pic_thumb_862431, song_mime_type_thumb_862431, song_file_ext_thumb_862431, std::nullopt, song_pic_tiny_thumb_862431, song_mime_type_tiny_thumb_862431, song_file_ext_tiny_thumb_862431  };
+
+constexpr std::array<song_artists, 3> song_artists_song_862431 {{
+  { artist_t{ R"XYX(クリプトン・フューチャー・メディア, CFM, クリプトン・フューチャー・メディア（株）, Crypton Future Media, Inc., SONICWIRE, piapro, 39ch)XYX"sv, "Label"sv, false, 25, R"XYX(Crypton Future Media)XYX"sv, R"XYX(image/gif)XYX"sv, std::nullopt, "Locked"sv, 33 }, "Label"sv, "Default"sv, 2477891, false, false, R"XYX(Crypton Future Media)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(いよわ, 이요와)XYX"sv, "Producer"sv, false, 65229, R"XYX(iyowa)XYX"sv, R"XYX(image/jpeg)XYX"sv, std::nullopt, "Approved"sv, 24 }, "Producer"sv, "Default"sv, 2477892, false, false, R"XYX(iyowa)XYX"sv, "Default"sv },
+  { artist_t{ R"XYX(初音ミク V4X (Original), 初音ミク V4Xβ, Hatsune Miku V4Xβ)XYX"sv, "Vocaloid"sv, false, 50234, R"XYX(Hatsune Miku V4X (Original))XYX"sv, R"XYX(image/png)XYX"sv, 2016y/8/31, "Finished"sv, 14 }, "Vocalist"sv, "Default"sv, 3162980, false, false, R"XYX(Hatsune Miku V4X (Original))XYX"sv, "Default"sv },
+}};
+
+constexpr std::array<std::string_view, 2> culture_codes_song_862431 {{
+"ja"sv, "en"sv, }};
+
+constexpr std::array<song_pv, 5> pvs_song_862431 {{
+  { R"XYX(Hatsune Miku)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1559181, 203, R"XYX(SHIAWASE FOR YOU! / いよわ feat. 初音ミク)XYX"sv, 2026y/1/9, R"XYX(D7-lYDOpA50)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/D7-lYDOpA50/default.jpg)XYX"sv, R"XYX(https://youtu.be/D7-lYDOpA50)XYX"sv },
+  { std::nullopt, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1559182, 202, R"XYX(SHIAWASE FOR YOU! / いよわ feat. 初音ミク)XYX"sv, 2026y/1/9, R"XYX(so45806322)XYX"sv, "NicoNicoDouga"sv, "Original"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/45806322/45806322.43257082)XYX"sv, R"XYX(http://www.nicovideo.jp/watch/so45806322)XYX"sv },
+  { R"XYX(初音未来_Crypton)XYX"sv, std::nullopt, false, R"XYX({"Aid":115856826761502,"Bvid":"BV1V6iDBREbc","Cid":35252604270})XYX"sv, 1559183, 203, R"XYX(【SNOW MIKU 2026】SHIAWASE FOR YOU! / いよわ feat. 初音未来)XYX"sv, 2026y/1/9, R"XYX(115856826761502)XYX"sv, "Bilibili"sv, "Original"sv, R"XYX(http://i2.hdslb.com/bfs/archive/a470af050efcae78bf5a2375e1b81759f1079aea.jpg)XYX"sv, R"XYX(https://www.bilibili.com/video/av115856826761502)XYX"sv },
+  { R"XYX(Iyowa - Topic)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1559184, 205, R"XYX(SHIAWASE FOR YOU! (feat. 初音ミク))XYX"sv, 2026y/1/20, R"XYX(ZuyM6UUvlYg)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/ZuyM6UUvlYg/default.jpg)XYX"sv, R"XYX(https://youtu.be/ZuyM6UUvlYg)XYX"sv },
+  { R"XYX(Hatsune Miku)XYX"sv, std::nullopt, false, R"XYX(std::nullopt)XYX"sv, 1649861, 32, R"XYX(❄SNOW MIKU 2026 Theme Song❄「SHIAWASE FOR YOU! / いよわ feat. 初音ミク」MV公開中！)XYX"sv, 2026y/1/9, R"XYX(tdJ_2WHyZNU)XYX"sv, "Youtube"sv, "Original"sv, R"XYX(https://i.ytimg.com/vi/tdJ_2WHyZNU/default.jpg)XYX"sv, R"XYX(https://youtu.be/tdJ_2WHyZNU)XYX"sv },
+}};
+
+/* End Song 862431: HAPPINESS FOR YOU! */
 
 /* Start Song 326238: Shining Star */
 
@@ -42310,7 +42718,7 @@ constexpr std::array<song_pv, 3> pvs_song_3012 {{
 
 /* End Song 3012: ZIGG-ZAGG */
 
-export constexpr std::array<song, 593> songs {{
+export constexpr std::array<song, 599> songs {{
   {R"XYX(#心がどっか寂しいんだ, #Kokoro ga Dokka Sabishiin da, #feel lonely, #IFEELLONELY)XYX"sv, song_artists_song_289363, R"XYX(Kanzaki Iori feat. Kagamine Len V4X (Power))XYX"sv, 2020y/7/25, R"XYX(#心がどっか寂しいんだ)XYX"sv, "Japanese"sv, std::nullopt, 9, 289363, std::chrono::seconds(247), picture_song_289363, std::nullopt, std::nullopt, std::nullopt, R"XYX(#My Heart Feels Lonely)XYX"sv, names_song_289363, std::nullopt, 2020y/7/25, pvs_song_289363, "NicoNicoDouga, Youtube"sv, 65, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/37245164/37245164.96415720)XYX"sv, 15, web_links_song_289363, culture_codes_song_289363},
   {R"XYX(＊ハロー、プラネット。)XYX"sv, song_artists_song_2924, R"XYX(sasakure.UK feat. Hatsune Miku)XYX"sv, 2011y/11/6, R"XYX(＊ハロー、プラネット。)XYX"sv, "Japanese"sv, std::nullopt, 163, 2924, std::chrono::seconds(305), picture_song_2924, 150000, std::nullopt, 150000, R"XYX(*Hello, Planet.)XYX"sv, names_song_2924, std::nullopt, 2008y/9/23, pvs_song_2924, "NicoNicoDouga, Youtube"sv, 846, "Original"sv, "Approved"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/7138245/7138245)XYX"sv, 32, web_links_song_2924, culture_codes_song_2924},
   {R"XYX(星のカケラ, Hoshi no Kakera, Beautiful Ballade, 01_ballade, Ballade)XYX"sv, song_artists_song_2241, R"XYX(Eiji Hirasawa feat. Hatsune Miku)XYX"sv, 2011y/11/3, R"XYX(星のカケラ)XYX"sv, "Japanese"sv, std::nullopt, 58, 2241, std::chrono::seconds(52), picture_song_2241, 109000, std::nullopt, 109000, R"XYX(Star Fragment)XYX"sv, names_song_2241, 730922, 2007y/8/23, pvs_song_2241, "NicoNicoDouga, Youtube"sv, 298, "Remaster"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/zQ7xqGhdX30/default.jpg)XYX"sv, 43, web_links_song_2241, culture_codes_song_2241},
@@ -42400,6 +42808,7 @@ export constexpr std::array<song, 593> songs {{
   {R"XYX(シンデレラ, 신데렐라)XYX"sv, song_artists_song_346457, R"XYX(DECO*27, Rockwell, OTOIRO feat. Hatsune Miku)XYX"sv, 2021y/8/5, R"XYX(シンデレラ)XYX"sv, "Japanese"sv, std::nullopt, 43, 346457, std::chrono::seconds(154), picture_song_346457, 158000, std::nullopt, 158000, R"XYX(Cinderella)XYX"sv, names_song_346457, std::nullopt, 2021y/8/5, pvs_song_346457, "NicoNicoDouga, Youtube, Bilibili"sv, 339, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/adGhT_-JbZI/default.jpg)XYX"sv, 22, web_links_song_346457, culture_codes_song_346457},
   {R"XYX(結ンデ開イテ羅刹ト骸, Musunde Hiraite Rasetsu to Mukuro, Hold, Release; Rakshasa and Carcasses)XYX"sv, song_artists_song_2982, R"XYX(HACHI feat. Hatsune Miku)XYX"sv, 2011y/11/7, R"XYX(結ンデ開イテ羅刹ト骸)XYX"sv, "Japanese"sv, std::nullopt, 246, 2982, std::chrono::seconds(269), picture_song_2982, 169000, std::nullopt, 169000, R"XYX(Close and Open, Demons and the Dead)XYX"sv, names_song_2982, std::nullopt, 2009y/7/5, pvs_song_2982, "NicoNicoDouga, Youtube, Piapro"sv, 1216, "Original"sv, "Approved"sv, R"XYX(https://i.ytimg.com/vi/AKffZySqQts/default.jpg)XYX"sv, 24, web_links_song_2982, culture_codes_song_2982},
   {R"XYX(クローバー♣クラブ, クローバークラブ, クローバー・クラブ, Clover Club)XYX"sv, song_artists_song_5833, R"XYX(Yuuyu feat. Hatsune Miku)XYX"sv, 2011y/12/31, R"XYX(クローバー♣クラブ)XYX"sv, "Japanese"sv, std::nullopt, 179, 5833, std::chrono::seconds(262), picture_song_5833, 151000, std::nullopt, 151000, R"XYX(Clover♣Club)XYX"sv, names_song_5833, std::nullopt, 2008y/1/3, pvs_song_5833, "NicoNicoDouga, Youtube"sv, 603, "Original"sv, "Approved"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/1937053/1937053)XYX"sv, 28, web_links_song_5833, culture_codes_song_5833},
+  {R"XYX(君色マリンスノウ, Kimiiro Marine Snow, 너의 색깔 마린 스노우)XYX"sv, song_artists_song_371523, R"XYX(Carlos Hakamada feat. Hatsune Miku)XYX"sv, 2021y/12/16, R"XYX(君色マリンスノウ)XYX"sv, "Japanese"sv, std::nullopt, 25, 371523, std::chrono::seconds(239), picture_song_371523, std::nullopt, std::nullopt, std::nullopt, R"XYX(Colorful Marine Snow)XYX"sv, names_song_371523, std::nullopt, 2021y/12/28, pvs_song_371523, "NicoNicoDouga, Youtube, Bilibili"sv, 183, "Original"sv, "Approved"sv, R"XYX(https://i.ytimg.com/vi/NwSriMki_UA/default.jpg)XYX"sv, 17, web_links_song_371523, culture_codes_song_371523},
   {R"XYX(カラフル×メロディ, Colorful X Melody, ColorfulXMelody)XYX"sv, song_artists_song_2920, R"XYX(doriko, OSTER project, Team MOER feat. Hatsune Miku, Kagamine Rin)XYX"sv, 2011y/11/6, R"XYX(カラフル×メロディ)XYX"sv, "Japanese"sv, std::nullopt, 54, 2920, std::chrono::seconds(190), picture_song_2920, 185000, std::nullopt, 185000, R"XYX(Colorful×Melody)XYX"sv, names_song_2920, std::nullopt, 2010y/7/2, pvs_song_2920, "NicoNicoDouga, Youtube, Bilibili"sv, 354, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/11251950/11251950)XYX"sv, 22, web_links_song_2920, culture_codes_song_2920},
   {R"XYX(カラフル×セクシィ)XYX"sv, song_artists_song_2928, R"XYX(doriko, OSTER project, Team MOER feat. Megurine Luka, MEIKO)XYX"sv, 2011y/11/6, R"XYX(カラフル×セクシィ)XYX"sv, "Japanese"sv, std::nullopt, 26, 2928, std::chrono::seconds(226), picture_song_2928, 220000, std::nullopt, 220000, R"XYX(Colorful×Sexy)XYX"sv, names_song_2928, std::nullopt, 2011y/3/9, pvs_song_2928, "Youtube"sv, 179, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/pE2DRcNGRS4/default.jpg)XYX"sv, 21, web_links_song_2928, culture_codes_song_2928},
   {R"XYX(重返巅峰, COME BACK～重返巅峰～, COME BACK~再び頂点へ~, COME BACK ~Returning to the Peak~)XYX"sv, song_artists_song_259351, R"XYX(Mikunya feat. Hatsune Miku V4 (Chinese))XYX"sv, 2019y/11/1, R"XYX(COME BACK)XYX"sv, "English"sv, std::nullopt, 4, 259351, std::chrono::seconds(204), picture_song_259351, std::nullopt, std::nullopt, std::nullopt, R"XYX(COME BACK)XYX"sv, names_song_259351, std::nullopt, 2019y/11/1, pvs_song_259351, "Youtube, Bilibili"sv, 24, "Original"sv, "Finished"sv, R"XYX(https://i2.hdslb.com/bfs/archive/3d0f8aa50725878486ab9e15f49fef8545d64abf.jpg)XYX"sv, 6, web_links_song_259351, culture_codes_song_259351},
@@ -42411,6 +42820,7 @@ export constexpr std::array<song, 593> songs {{
   {R"XYX(越过海岸线, 海岸線を越えて)XYX"sv, song_artists_song_206326, R"XYX(kz feat. Hatsune Miku V4 (Chinese))XYX"sv, 2018y/10/4, R"XYX(越过海岸线)XYX"sv, "Japanese"sv, std::nullopt, 4, 206326, std::chrono::seconds(285), picture_song_206326, std::nullopt, std::nullopt, std::nullopt, R"XYX(Crossing the Coastline)XYX"sv, names_song_206326, std::nullopt, 2018y/9/30, pvs_song_206326, "Youtube, Bilibili"sv, 32, "Original"sv, "Finished"sv, R"XYX(http://i2.hdslb.com/bfs/archive/0ed611a28e879ba72dffd2bd4208f2a65a28ee1f.jpg)XYX"sv, 14, web_links_song_206326, culture_codes_song_206326},
   {std::nullopt, song_artists_song_1465, R"XYX(kz feat. Hatsune Miku, GUMI)XYX"sv, 2011y/11/1, R"XYX(Crosslight)XYX"sv, "English"sv, std::nullopt, 7, 1465, std::chrono::seconds(325), picture_song_1465, 133000, std::nullopt, 133000, R"XYX(Crosslight)XYX"sv, names_song_1465, std::nullopt, 2009y/8/25, pvs_song_1465, "Youtube"sv, 49, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/6S0aS_X6UCw/default.jpg)XYX"sv, 9, web_links_song_1465, culture_codes_song_1465},
   {R"XYX(クロスロード)XYX"sv, song_artists_song_929916, R"XYX(kz, TAKU INOUE feat. Hatsune Miku)XYX"sv, 2026y/3/9, R"XYX(クロスロード)XYX"sv, "Japanese"sv, std::nullopt, 7, 929916, std::chrono::seconds(267), picture_song_929916, std::nullopt, std::nullopt, std::nullopt, R"XYX(Crossroad)XYX"sv, names_song_929916, std::nullopt, 2026y/3/9, pvs_song_929916, "NicoNicoDouga, Youtube"sv, 49, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/46036084/46036084.37140611)XYX"sv, 11, web_links_song_929916, culture_codes_song_929916},
+  {R"XYX(クリスタルスノウ)XYX"sv, song_artists_song_703459, R"XYX(Aqu3ra feat. Hatsune Miku V4X (Soft))XYX"sv, 2024y/11/21, R"XYX(クリスタルスノウ)XYX"sv, "Japanese"sv, std::nullopt, 13, 703459, std::chrono::seconds(226), picture_song_703459, std::nullopt, std::nullopt, std::nullopt, R"XYX(Crystal Snow)XYX"sv, names_song_703459, std::nullopt, 2025y/1/10, pvs_song_703459, "NicoNicoDouga, Youtube, Bilibili"sv, 99, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/QcHZdiVD0Ww/default.jpg)XYX"sv, 17, web_links_song_703459, culture_codes_song_703459},
   {R"XYX(カルチャ, 컬쳐)XYX"sv, song_artists_song_445823, R"XYX(Tsumiki feat. Hatsune Miku)XYX"sv, 2022y/10/14, R"XYX(カルチャ)XYX"sv, "Japanese"sv, std::nullopt, 65, 445823, std::chrono::seconds(152), picture_song_445823, 172000, std::nullopt, 172000, R"XYX(culture)XYX"sv, names_song_445823, std::nullopt, 2022y/10/15, pvs_song_445823, "NicoNicoDouga, Youtube, Bilibili"sv, 355, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/KAoY-tK1l0o/default.jpg)XYX"sv, 20, web_links_song_445823, culture_codes_song_445823},
   {R"XYX(積乱雲グラフィティ, Sekiranun Graffiti, Cumulonimbus Cloud Graffiti, 적란운 그래피티, 积乱云涂鸦)XYX"sv, song_artists_song_2879, R"XYX(ryo feat. Hatsune Miku)XYX"sv, 2011y/11/6, R"XYX(積乱雲グラフィティ)XYX"sv, "Japanese"sv, std::nullopt, 110, 2879, std::chrono::seconds(216), picture_song_2879, 138000, std::nullopt, 138000, R"XYX(Cumulonimbus Graffiti)XYX"sv, names_song_2879, std::nullopt, 2011y/8/15, pvs_song_2879, "NicoNicoDouga, Youtube"sv, 482, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/roABID20GjU/default.jpg)XYX"sv, 42, web_links_song_2879, culture_codes_song_2879},
   {R"XYX(シアンブルー)XYX"sv, song_artists_song_887891, R"XYX(Police Piccadilly feat. Hatsune Miku)XYX"sv, 2025y/12/22, R"XYX(シアンブルー)XYX"sv, "Japanese"sv, std::nullopt, 28, 887891, std::chrono::seconds(175), picture_song_887891, std::nullopt, std::nullopt, std::nullopt, R"XYX(Cyan Blue)XYX"sv, names_song_887891, std::nullopt, 2025y/12/22, pvs_song_887891, "NicoNicoDouga, Youtube"sv, 160, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/H7PR6K7xff0/default.jpg)XYX"sv, 11, web_links_song_887891, culture_codes_song_887891},
@@ -42482,6 +42892,7 @@ export constexpr std::array<song, 593> songs {{
   {std::nullopt, song_artists_song_315565, R"XYX(Kashii Moimi feat. KAITO V3 (Straight))XYX"sv, 2021y/2/16, R"XYX(FLASH)XYX"sv, "Japanese"sv, std::nullopt, 8, 315565, std::chrono::seconds(236), picture_song_315565, std::nullopt, std::nullopt, std::nullopt, R"XYX(FLASH)XYX"sv, names_song_315565, std::nullopt, 2021y/2/15, pvs_song_315565, "NicoNicoDouga, Youtube, Bilibili"sv, 72, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/8MbFjPwdGWQ/default.jpg)XYX"sv, 17, web_links_song_315565, culture_codes_song_315565},
   {R"XYX(きみとそらをとぶ, Kimi to Sora o Tobu, Flying to The Sky With You, Flying in the Sky with You, Flying With You to the Sky, 너와 공중을 날다)XYX"sv, song_artists_song_560308, R"XYX(Kasamura Tota feat. Hatsune Miku V4X (Original), Megurine Luka V4X (Soft))XYX"sv, 2023y/12/8, R"XYX(きみとそらをとぶ)XYX"sv, "Japanese"sv, std::nullopt, 17, 560308, std::chrono::seconds(286), picture_song_560308, 79000, std::nullopt, 79000, R"XYX(Fly With You)XYX"sv, names_song_560308, std::nullopt, 2023y/12/8, pvs_song_560308, "NicoNicoDouga, Youtube"sv, 139, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/pwBImZgRnVU/default.jpg)XYX"sv, 25, web_links_song_560308, culture_codes_song_560308},
   {R"XYX(フライウェイ)XYX"sv, song_artists_song_471637, R"XYX(halyosy feat. Kagamine Len Append (Power), KAITO V3 (Straight))XYX"sv, 2023y/1/29, R"XYX(Flyway)XYX"sv, "English"sv, std::nullopt, 22, 471637, std::chrono::seconds(193), picture_song_471637, std::nullopt, std::nullopt, std::nullopt, R"XYX(Flyway)XYX"sv, names_song_471637, std::nullopt, 2023y/1/29, pvs_song_471637, "NicoNicoDouga, Youtube"sv, 154, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/pXLnKaiDeVw/default.jpg)XYX"sv, 22, web_links_song_471637, culture_codes_song_471637},
+  {std::nullopt, song_artists_song_303006, R"XYX(Heavenz feat. Hatsune Miku)XYX"sv, 2020y/11/17, R"XYX(Fondant Step)XYX"sv, "English"sv, std::nullopt, 18, 303006, std::chrono::seconds(266), picture_song_303006, std::nullopt, std::nullopt, std::nullopt, R"XYX(Fondant Step)XYX"sv, names_song_303006, std::nullopt, 2021y/1/26, pvs_song_303006, "NicoNicoDouga, Youtube, Bilibili"sv, 140, "Original"sv, "Approved"sv, R"XYX(https://i.ytimg.com/vi/vNhvnj33foU/default.jpg)XYX"sv, 22, web_links_song_303006, culture_codes_song_303006},
   {R"XYX(空に免じて, Sora ni Menjite, In Deference to the Sky)XYX"sv, song_artists_song_954657, R"XYX(Kasamura Tota, Shimada Masanori feat. Hatsune Miku)XYX"sv, 2026y/4/23, R"XYX(空に免じて)XYX"sv, "Japanese"sv, std::nullopt, 7, 954657, std::chrono::seconds(273), picture_song_954657, 71000, std::nullopt, 71000, R"XYX(For the Skies’ Sake)XYX"sv, names_song_954657, std::nullopt, 2026y/6/19, pvs_song_954657, "NicoNicoDouga, Youtube, Bilibili"sv, 53, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/m8PbMlflLPM/default.jpg)XYX"sv, 12, web_links_song_954657, culture_codes_song_954657},
   {R"XYX(星のカケラ, Hoshi no Kakera, 星のカケラ Full Ver)XYX"sv, song_artists_song_293725, R"XYX(Eiji Hirasawa feat. Hatsune Miku)XYX"sv, 2020y/9/2, R"XYX(星のカケラ)XYX"sv, "Japanese"sv, std::nullopt, 9, 293725, std::chrono::seconds(213), picture_song_293725, std::nullopt, std::nullopt, std::nullopt, R"XYX(Star Fragment)XYX"sv, names_song_293725, 2241, 2007y/12/29, pvs_song_293725, "NicoNicoDouga, Youtube"sv, 61, "Remix"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/1894630/1894630)XYX"sv, 30, web_links_song_293725, culture_codes_song_293725},
   {R"XYX(フランシスカ)XYX"sv, song_artists_song_9542, R"XYX(MerazoomaP, YumehikariP feat. Kagamine Rin)XYX"sv, 2012y/2/22, R"XYX(フランシスカ)XYX"sv, "Japanese"sv, std::nullopt, 23, 9542, std::chrono::seconds(233), picture_song_9542, 194000, std::nullopt, 97000, R"XYX(Francisca)XYX"sv, names_song_9542, 150828, 2011y/10/4, pvs_song_9542, "NicoNicoDouga, Youtube"sv, 131, "Cover"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/15793539/15793539)XYX"sv, 22, web_links_song_9542, culture_codes_song_9542},
@@ -42517,6 +42928,7 @@ export constexpr std::array<song, 593> songs {{
   {std::nullopt, song_artists_song_114293, R"XYX(DuronII feat. Kagamine Rin)XYX"sv, 2016y/2/10, R"XYX(Hallo World)XYX"sv, "English"sv, std::nullopt, 3, 114293, std::chrono::seconds(200), picture_song_114293, std::nullopt, std::nullopt, std::nullopt, R"XYX(Hallo World)XYX"sv, names_song_114293, std::nullopt, 2009y/4/25, pvs_song_114293, "NicoNicoDouga, Youtube, Piapro"sv, 19, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/6851489/6851489)XYX"sv, 10, web_links_song_114293, culture_codes_song_114293},
   {R"XYX(Hand in Hand (Magical Mirai ver.))XYX"sv, song_artists_song_89726, R"XYX(kz feat. Hatsune Miku)XYX"sv, 2015y/6/5, R"XYX(Hand in Hand)XYX"sv, "English"sv, std::nullopt, 86, 89726, std::chrono::seconds(320), picture_song_89726, 128000, std::nullopt, 128000, R"XYX(Hand in Hand)XYX"sv, names_song_89726, std::nullopt, 2015y/7/8, pvs_song_89726, "NicoNicoDouga, Youtube, Bilibili"sv, 562, "Original"sv, "Approved"sv, R"XYX(https://i.ytimg.com/vi/RKtoreimcQ8/default.jpg)XYX"sv, 24, web_links_song_89726, culture_codes_song_89726},
   {R"XYX(ハオ, 好, Hǎo, 하오)XYX"sv, song_artists_song_640212, R"XYX(DECO*27, Hayato Yamamoto, OTOIRO feat. Hatsune Miku)XYX"sv, 2024y/6/14, R"XYX(ハオ)XYX"sv, "Japanese"sv, std::nullopt, 46, 640212, std::chrono::seconds(182), picture_song_640212, 176000, std::nullopt, 130000, R"XYX(HAO)XYX"sv, names_song_640212, std::nullopt, 2024y/6/14, pvs_song_640212, "NicoNicoDouga, Youtube, Bilibili"sv, 314, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/3GzRDW3hZ1k/default.jpg)XYX"sv, 25, web_links_song_640212, culture_codes_song_640212},
+  {R"XYX(ハッピーチートデー, 해피 치팅 데이)XYX"sv, song_artists_song_552180, R"XYX(rerulili, tepe feat. Hatsune Miku)XYX"sv, 2023y/11/16, R"XYX(ハッピーチートデー)XYX"sv, "Japanese"sv, std::nullopt, 15, 552180, std::chrono::seconds(156), picture_song_552180, std::nullopt, std::nullopt, std::nullopt, R"XYX(Happy Cheat Day)XYX"sv, names_song_552180, std::nullopt, 2023y/12/15, pvs_song_552180, "NicoNicoDouga, Youtube, Bilibili"sv, 119, "Original"sv, "Approved"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/43161601/43161601.94242665)XYX"sv, 26, web_links_song_552180, culture_codes_song_552180},
   {R"XYX(ハッピーシンセサイザ)XYX"sv, song_artists_song_3177, R"XYX(EasyPop feat. Megurine Luka, GUMI)XYX"sv, 2011y/11/10, R"XYX(ハッピーシンセサイザ)XYX"sv, "Japanese"sv, std::nullopt, 138, 3177, std::chrono::seconds(237), picture_song_3177, 127000, std::nullopt, 127000, R"XYX(Happy Synthesizer)XYX"sv, names_song_3177, std::nullopt, 2010y/11/22, pvs_song_3177, "NicoNicoDouga, Youtube"sv, 812, "Original"sv, "Approved"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/12825985/12825985)XYX"sv, 30, web_links_song_3177, culture_codes_song_3177},
   {R"XYX(命に嫌われている。, Inochi ni Kirawarete Iru., Hated by Life Itself., 被生命所厌恶, Life hates us now.)XYX"sv, song_artists_song_164273, R"XYX(Kanzaki Iori feat. Hatsune Miku)XYX"sv, 2017y/8/6, R"XYX(命に嫌われている。)XYX"sv, "Japanese"sv, std::nullopt, 97, 164273, std::chrono::seconds(273), picture_song_164273, 100000, std::nullopt, 100000, R"XYX(Hated By Life.)XYX"sv, names_song_164273, std::nullopt, 2017y/8/6, pvs_song_164273, "NicoNicoDouga, Youtube, Bilibili"sv, 471, "Original"sv, "Approved"sv, R"XYX(https://i.ytimg.com/vi/0HYm60Mjm0k/default.jpg)XYX"sv, 25, web_links_song_164273, culture_codes_song_164273},
   {R"XYX(初音天地開闢神話, Hatsune Tenchikaibyaku Shinwa, 初音天地开辟神话, The Divine Myth of The Creation of The First Sound, 하츠네 천지개벽 신화)XYX"sv, song_artists_song_343868, R"XYX(cosMo@BousouP feat. Hatsune Miku)XYX"sv, 2021y/7/16, R"XYX(初音天地開闢神話)XYX"sv, "Japanese"sv, std::nullopt, 49, 343868, std::chrono::seconds(255), picture_song_343868, std::nullopt, std::nullopt, std::nullopt, R"XYX(Hatsune Creation Myth)XYX"sv, names_song_343868, std::nullopt, 2021y/8/20, pvs_song_343868, "NicoNicoDouga, Youtube, Bilibili"sv, 303, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/39209934/39209934.94211855)XYX"sv, 20, web_links_song_343868, culture_codes_song_343868},
@@ -42645,6 +43057,7 @@ export constexpr std::array<song, 593> songs {{
   {R"XYX(メルト)XYX"sv, song_artists_song_1322, R"XYX(ryo feat. Hatsune Miku)XYX"sv, 2011y/11/1, R"XYX(メルト)XYX"sv, "Japanese"sv, std::nullopt, 304, 1322, std::chrono::seconds(256), picture_song_1322, 170000, std::nullopt, 170000, R"XYX(Melt)XYX"sv, names_song_1322, std::nullopt, 2007y/12/7, pvs_song_1322, "NicoNicoDouga, Youtube, SoundCloud"sv, 1561, "Original"sv, "Approved"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/1715919/1715919)XYX"sv, 32, web_links_song_1322, culture_codes_song_1322},
   {R"XYX(炉心融解, Roshin Yuukai, Nuclear Meltdown, 노심융해)XYX"sv, song_artists_song_3022, R"XYX(iroha(sasaki) feat. Kagamine Rin)XYX"sv, 2011y/11/7, R"XYX(炉心融解)XYX"sv, "Japanese"sv, std::nullopt, 627, 3022, std::chrono::seconds(333), picture_song_3022, 165000, std::nullopt, 165000, R"XYX(Meltdown)XYX"sv, names_song_3022, std::nullopt, 2008y/12/19, pvs_song_3022, "NicoNicoDouga, Youtube, SoundCloud, Bilibili"sv, 2843, "Original"sv, "Approved"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/8089993/8089993)XYX"sv, 68, web_links_song_3022, culture_codes_song_3022},
   {R"XYX(メズマライザー, Mesmeriser, 메스머라이저, Mesmerizador, ผู้​ส​ะ​ก​ด​จิ​ต, فاتن)XYX"sv, song_artists_song_610187, R"XYX(32ki feat. Hatsune Miku V4X (Original), Kasane Teto SV)XYX"sv, 2024y/4/8, R"XYX(メズマライザー)XYX"sv, "Japanese"sv, std::nullopt, 225, 610187, std::chrono::seconds(157), picture_song_610187, 185000, std::nullopt, 185000, R"XYX(Mesmerizer)XYX"sv, names_song_610187, std::nullopt, 2024y/4/27, pvs_song_610187, "NicoNicoDouga, Youtube, Bilibili"sv, 1283, "Original"sv, "Approved"sv, R"XYX(https://i.ytimg.com/vi/19y8YTbvri8/default.jpg)XYX"sv, 77, web_links_song_610187, culture_codes_song_610187},
+  {R"XYX(メタモルヒロイン)XYX"sv, song_artists_song_1060340, R"XYX(Kairiki Bear feat. Hatsune Miku)XYX"sv, 2026y/11/12, R"XYX(メタモルヒロイン)XYX"sv, "Japanese"sv, std::nullopt, 19, 1060340, std::chrono::seconds(180), picture_song_1060340, 182000, std::nullopt, 182000, R"XYX(METAMOR HEROINE)XYX"sv, names_song_1060340, std::nullopt, 2026y/12/11, pvs_song_1060340, "NicoNicoDouga, Youtube, Bilibili"sv, 103, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/6ZfpoqjH8Pg/default.jpg)XYX"sv, 23, web_links_song_1060340, culture_codes_song_1060340},
   {R"XYX(ミーティア, 미티어)XYX"sv, song_artists_song_191838, R"XYX(DIVELA feat. Hatsune Miku)XYX"sv, 2018y/4/28, R"XYX(METEOR)XYX"sv, "English"sv, std::nullopt, 54, 191838, std::chrono::seconds(270), picture_song_191838, 170000, std::nullopt, 170000, R"XYX(METEOR)XYX"sv, names_song_191838, std::nullopt, 2018y/3/28, pvs_song_191838, "NicoNicoDouga, Youtube, Piapro, Bilibili, Bandcamp"sv, 322, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/33334184/33334184)XYX"sv, 23, web_links_song_191838, culture_codes_song_191838},
   {R"XYX(メテオ, Dreaming At Night Of The Meteor, 메테오)XYX"sv, song_artists_song_8175, R"XYX(John feat. Hatsune Miku Append (Sweet), Hatsune Miku Append (Dark))XYX"sv, 2012y/1/11, R"XYX(メテオ)XYX"sv, "Japanese"sv, std::nullopt, 140, 8175, std::chrono::seconds(516), picture_song_8175, 140000, std::nullopt, 140000, R"XYX(Meteor)XYX"sv, names_song_8175, std::nullopt, 2011y/3/20, pvs_song_8175, "NicoNicoDouga, Youtube"sv, 676, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/13911449/13911449)XYX"sv, 34, web_links_song_8175, culture_codes_song_8175},
   {std::nullopt, song_artists_song_435789, R"XYX(Ashika kamo shika. feat. MEIKO V3 (Straight), KAITO V3 (Soft))XYX"sv, 2022y/8/29, R"XYX(Midnight Surf)XYX"sv, "English"sv, std::nullopt, 5, 435789, std::chrono::seconds(178), picture_song_435789, std::nullopt, std::nullopt, std::nullopt, R"XYX(Midnight Surf)XYX"sv, names_song_435789, std::nullopt, 2022y/8/27, pvs_song_435789, "NicoNicoDouga, Youtube"sv, 39, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/40989645/40989645.44543978)XYX"sv, 11, web_links_song_435789, culture_codes_song_435789},
@@ -42754,6 +43167,7 @@ export constexpr std::array<song, 593> songs {{
   {R"XYX(SETSUNA)XYX"sv, song_artists_song_4321, R"XYX(SHIKI, amyu feat. Hatsune Miku)XYX"sv, 2011y/11/26, R"XYX(ＳＥＴＳＵＮＡ)XYX"sv, "Romaji"sv, std::nullopt, 17, 4321, std::chrono::seconds(183), picture_song_4321, 144000, std::nullopt, 144000, R"XYX(ＳＥＴＳＵＮＡ)XYX"sv, names_song_4321, std::nullopt, 2008y/8/4, pvs_song_4321, "NicoNicoDouga, Youtube, Piapro, Bilibili"sv, 95, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/4183964/4183964)XYX"sv, 19, web_links_song_4321, culture_codes_song_4321},
   {R"XYX(shake it！)XYX"sv, song_artists_song_11593, R"XYX(emon(Tes.) feat. Hatsune Miku)XYX"sv, 2012y/4/22, R"XYX(shake it！)XYX"sv, "Japanese"sv, std::nullopt, 95, 11593, std::chrono::seconds(240), picture_song_11593, 130000, std::nullopt, 130000, R"XYX(shake it!)XYX"sv, names_song_11593, std::nullopt, 2012y/4/21, pvs_song_11593, "NicoNicoDouga, Youtube, Bilibili"sv, 565, "Original"sv, "Approved"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/17608134/17608134)XYX"sv, 36, web_links_song_11593, culture_codes_song_11593},
   {std::nullopt, song_artists_song_66126, R"XYX(BIGHEAD feat. Hatsune Miku V3 (English Ver. 2 Beta))XYX"sv, 2014y/8/25, R"XYX(Sharing The World)XYX"sv, "English"sv, std::nullopt, 30, 66126, std::chrono::seconds(257), picture_song_66126, std::nullopt, std::nullopt, std::nullopt, R"XYX(Sharing The World)XYX"sv, names_song_66126, std::nullopt, 2014y/8/31, pvs_song_66126, "NicoNicoDouga, Youtube, Bilibili"sv, 188, "Original"sv, "Approved"sv, R"XYX(http://i.ytimg.com/vi/GRc_Vz6kEjc/default.jpg)XYX"sv, 22, web_links_song_66126, culture_codes_song_66126},
+  {R"XYX(しあわせふぉーゆー！！, SHIAWASE FOR YOU!)XYX"sv, song_artists_song_862431, R"XYX(iyowa feat. Hatsune Miku V4X (Original))XYX"sv, 2025y/11/7, R"XYX(SHIAWASE FOR YOU!)XYX"sv, "Romaji"sv, std::nullopt, 32, 862431, std::chrono::seconds(203), picture_song_862431, 200000, std::nullopt, 160000, R"XYX(HAPPINESS FOR YOU!)XYX"sv, names_song_862431, std::nullopt, 2025y/10/22, pvs_song_862431, "NicoNicoDouga, Youtube, Bilibili"sv, 204, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/D7-lYDOpA50/default.jpg)XYX"sv, 17, web_links_song_862431, culture_codes_song_862431},
   {std::nullopt, song_artists_song_326238, R"XYX(Unknown producer(s) feat. Hatsune Miku V4 (Chinese))XYX"sv, 2021y/4/9, R"XYX(Shining Star)XYX"sv, "English"sv, std::nullopt, 0, 326238, std::chrono::seconds(218), picture_song_326238, std::nullopt, std::nullopt, std::nullopt, R"XYX(Shining Star)XYX"sv, names_song_326238, std::nullopt, std::nullopt, pvs_song_326238, "Youtube, Bilibili"sv, 0, "Cover"sv, "Draft"sv, R"XYX(http://i2.hdslb.com/bfs/archive/6888b5aa2c82894befd20b31f223db7d42c76617.jpg)XYX"sv, 6, web_links_song_326238, culture_codes_song_326238},
   {std::nullopt, song_artists_song_5817, R"XYX(SOSOSO feat. Hatsune Miku)XYX"sv, 2011y/12/31, R"XYX(Shooting Star Prologue)XYX"sv, "Japanese"sv, std::nullopt, 6, 5817, std::chrono::seconds(253), picture_song_5817, 111000, std::nullopt, 111000, R"XYX(Shooting Star Prologue)XYX"sv, names_song_5817, std::nullopt, 2007y/11/28, pvs_song_5817, "NicoNicoDouga, Youtube"sv, 28, "Original"sv, "Finished"sv, R"XYX(https://nicovideo.cdn.nimg.jp/thumbnails/1642994/1642994)XYX"sv, 8, web_links_song_5817, culture_codes_song_5817},
   {R"XYX(夜舞うシルエット, Yomau Silhouette)XYX"sv, song_artists_song_542682, R"XYX(Miyamori Bungaku feat. MEIKO V3 (Straight))XYX"sv, 2023y/11/2, R"XYX(夜舞うシルエット)XYX"sv, "Japanese"sv, std::nullopt, 6, 542682, std::chrono::seconds(169), picture_song_542682, std::nullopt, std::nullopt, std::nullopt, R"XYX(A Silhouette Dances in the Night)XYX"sv, names_song_542682, std::nullopt, 2023y/11/1, pvs_song_542682, "NicoNicoDouga, Youtube, Bilibili"sv, 36, "Original"sv, "Finished"sv, R"XYX(https://i.ytimg.com/vi/ho9VLf-V1rA/default.jpg)XYX"sv, 14, web_links_song_542682, culture_codes_song_542682},
