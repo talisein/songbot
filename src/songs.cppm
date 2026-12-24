@@ -885,6 +885,8 @@ constexpr std::vector<AltName> generate_altnames_incomplete()
             { "Pinky Swear", "Pinky Promise" },
             { "A Female Ninja, but I Want to Love", "Even a Kunoichi Needs Love" },
             { "Mrs. Pumpkin's Comical Dream", "Humorous Dream of Mrs. Pumpkin" },
+            { "Happiness For You", "SHIAWASE FOR YOU!" },
+            { "Happiness For You!", "SHIAWASE FOR YOU!" },
     };
     return res;
 }
