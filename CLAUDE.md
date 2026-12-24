@@ -41,7 +41,12 @@ New commands follow the pattern: create `src/{name}_command.hpp` and `src/{name}
 
 ### Data Pipeline
 
-The scraper tool (`src/vocadb/`) queries the VocaDB API and generates `.cppm` files for the `gen/` directory. Run it with `build_anidb_sourcegen=true`, execute the resulting binary, then commit the updated generated files. The generated data is committed to avoid scraping on every build.
+The scraper tool (`src/vocadb/`) fetches from the VocaDB API and lvchart.com into `res/`, and generates the `.cppm` files in the `gen/` directory. The generated data is committed to avoid scraping on every build. `vocadb-scraper vocadb` and `vocadb-scraper lvchart` do one half each; without an argument it does both.
+
+CI runs it, so there is no need to build it to add a song or concert:
+
+- `vocadb-data.yml` commits the VocaDB data of a new song or concert to its pull request's branch, or to `main` if it was pushed there. After pushing a new song to `main`, expect that extra commit: `git pull --rebase` before the next push. `tools/vocadb-missing.py` lists what has not been scraped yet.
+- `lvchart_update.yml` commits new weekly charts to `main`.
 
 ### Dependencies
 

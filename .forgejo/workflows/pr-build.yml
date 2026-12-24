@@ -52,9 +52,9 @@ jobs:
       - name: Test
         run: meson test -C build --suite songbot --print-errorlogs
 
-      # Compile (never run) the VocaDB scraper, which only lvchart_update.yml
-      # builds otherwise -- so a change that breaks it would first surface in
-      # the scheduled Autoscrape after merge. Reconfiguring the same build dir
+      # Compile (never run) the VocaDB scraper, which otherwise only the
+      # workflows that run it build -- so a change that breaks it would first
+      # surface there, after merge. Reconfiguring the same build dir
       # reuses the std/dpp/data CMIs already built above. It has to be
       # `setup --reconfigure`: `meson configure` only records the option, and
       # `meson compile <target>` looks the target up before ninja regenerates.

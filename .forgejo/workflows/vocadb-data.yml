@@ -1,0 +1,131 @@
+# Scrape VocaDB for songs and concerts that are new in songs.cppm and
+# concerts-raw_data.cppm, and commit the data to the same branch. On a pull
+# request the data is there before the merge; on main it follows the push
+# that added the song.
+#
+# Secret: VOCADB_PUSH_TOKEN, a git.miku personal token with write:repository.
+# A push made with the automatic token triggers no workflow, so the data
+# commit would get no PR checks, and on main it would not be deployed.
+#
+# The data commit does not start this over: on main it touches neither of the
+# paths below, and on a pull request the check job finds nothing missing.
+name: VocaDB data
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'src/songs.cppm'
+      - 'src/concerts-raw_data.cppm'
+  # No paths here. What matters is whether data is missing, and the check job
+  # answers that however the branch got to its current state.
+  pull_request:
+  # Retries whatever an earlier run could not fetch
+  schedule:
+    - cron: '30 15 * * *'
+  # Scrapes even when nothing is missing
+  workflow_dispatch:
+
+# Queued, never cancelled (Forgejo's default for a push is to cancel), so that
+# frequent pushes cannot keep restarting a scrape.
+concurrency:
+  group: vocadb-data-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  BRANCH: ${{ github.head_ref || github.ref_name }}
+
+jobs:
+  # A job of its own, so that most runs end in seconds, and so that on main
+  # the image build is queued ahead of the scrape for the runner's two slots.
+  check:
+    runs-on: meiko
+    # A fork's pull request gets no secrets
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    outputs:
+      missing: ${{ steps.check.outputs.missing }}
+    container:
+      image: git.miku/talisein/songbot-sdk:latest
+    steps:
+      - name: Checkout
+        run: |
+          git clone --depth 1 --branch "$BRANCH" https://x-access-token:${{ secrets.GITHUB_TOKEN }}@git.miku/${{ github.repository }}.git .
+
+      - name: Check for missing data
+        id: check
+        run: |
+          set -euo pipefail
+          missing=$(tools/vocadb-missing.py)
+          if [ -n "$missing" ]; then
+            echo "$missing"
+            echo "missing=true" >> "$FORGEJO_OUTPUT"
+          else
+            echo "Nothing is missing"
+            echo "missing=false" >> "$FORGEJO_OUTPUT"
+          fi
+
+  scrape:
+    runs-on: meiko
+    needs: check
+    if: needs.check.outputs.missing == 'true' || github.event_name == 'workflow_dispatch'
+    # The scraper has no timeout of its own for a stalled download
+    timeout-minutes: 60
+    container:
+      image: git.miku/talisein/songbot-sdk:latest
+    steps:
+      # Before the build, so that an expired token is found out early
+      - name: Check the push token
+        env:
+          TOKEN: ${{ secrets.VOCADB_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$TOKEN" ] || { echo "The VOCADB_PUSH_TOKEN secret is not set"; exit 1; }
+          git ls-remote "https://x-access-token:$TOKEN@git.miku/${{ github.repository }}.git" HEAD > /dev/null \
+            || { echo "VOCADB_PUSH_TOKEN was not accepted. Has it expired?"; exit 1; }
+
+      - name: Checkout
+        run: |
+          git clone --depth 1 --branch "$BRANCH" https://x-access-token:${{ secrets.GITHUB_TOKEN }}@git.miku/${{ github.repository }}.git .
+
+      - name: Build
+        run: |
+          meson setup build -Dbuild_anidb_sourcegen=true -Dcpp_std=c++26
+          meson compile -C build vocadb-scraper
+
+      # Files fetched by one try are kept for the next
+      - name: Scrape
+        id: scrape
+        run: |
+          set -euo pipefail
+          for try in 1 2 3; do
+            rc=0
+            build/src/vocadb/vocadb-scraper vocadb || rc=$?
+            missing=$(tools/vocadb-missing.py)
+            [ "$rc" -ne 0 ] || [ -n "$missing" ] || break
+            echo "Try $try: the scraper exited with $rc. Still missing:"
+            echo "$missing"
+            [ "$try" -eq 3 ] || sleep 30
+          done
+          # Without its json a song is not in the generated module at all.
+          # Without a picture it only has no artwork, so that is committed.
+          if [ "$rc" -ne 0 ] || grep -q '^json ' <<< "$missing"; then
+            echo "Not committing incomplete data"
+            exit 1
+          fi
+          if [ -n "$missing" ]; then
+            echo "incomplete=true" >> "$FORGEJO_OUTPUT"
+          fi
+
+      - name: Commit and push
+        env:
+          TOKEN: ${{ secrets.VOCADB_PUSH_TOKEN }}
+        run: |
+          export PUSH_URL="https://x-access-token:$TOKEN@git.miku/${{ github.repository }}.git"
+          tools/vocadb-commit.sh "$BRANCH"
+
+      - name: Report missing pictures
+        if: steps.scrape.outputs.incomplete == 'true'
+        run: |
+          echo "Some pictures could not be fetched. The daily run on main will try again."
+          tools/vocadb-missing.py
+          exit 1
