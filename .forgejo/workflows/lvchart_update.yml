@@ -29,7 +29,7 @@ jobs:
 
       - name: Run chart update
         run: |
-          build/src/vocadb/vocadb-scraper
+          build/src/vocadb/vocadb-scraper lvchart
 
       - name: Check for change
         id: has_change
@@ -47,9 +47,7 @@ jobs:
         if: steps.has_change.outputs.changed == 'true'
         run: |
           git add -u
-          # New songs and events also bring new json and picture files. The
-          # generated modules leave out a picture that is missing, silently.
-          git add res/
+          git add res/localvoid/*.json
           charts=$(git diff --cached --name-only --diff-filter=A -- 'res/localvoid/*.json' \
             | sed -nE 's|.*/([0-9]{4})_([0-9]{2})_([0-9]+)\.json$|\1-\2 Week \3|p' | sort)
           n=$(printf '%s\n' "$charts" | grep -c . || true)
