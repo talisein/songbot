@@ -753,6 +753,13 @@ constexpr std::vector<Song> generate_songs_incomplete()
   {"彩虹游乐园", "Cǎihóng yóu lèyuán", "Rainbow Amusement Park", Miku, "烧烤年糕, Xyanide, 动点P", 1037976 },
   /* Gaga */
   {nullopt, nullopt, "Story Rider", Miku, "BIGHEAD", 32009 },
+  /* Snow Miku theme songs */
+  {nullopt, nullopt, "Fondant Step", Miku, "Heavenz", 303006, nullopt, nullopt, "<:mikusugoi:840234859284791296>"},
+  {"君色マリンスノウ", "Kimiiro Marine Snow", "Colorful Marine Snow", Miku, "Carlos Hakamada", 371523, nullopt, nullopt, "<:mikushikikan:836949055883837441>"},
+  {"ハッピーチートデー", nullopt, "Happy Cheat Day", Miku, "rerulili", 552180, nullopt, nullopt, "<a:mikusnowrng:926685701494435870>"},
+  {"クリスタルスノウ", nullopt, "Crystal Snow", Miku, "Aqu3ra", 703459, nullopt, nullopt, "<a:mikusnowrng:926685701494435870>"},
+  {nullopt, nullopt, "SHIAWASE FOR YOU!", Miku, "iyowa", 862431, nullopt, nullopt, "<a:mikusnowrng:926685701494435870>"},
+  {"メタモルヒロイン", nullopt, "METAMOR HEROINE", Miku, "Kairiki Bear", 1060340, nullopt, nullopt, "<a:mikusnowrng:926685701494435870>"},
     };
 
     return res;
