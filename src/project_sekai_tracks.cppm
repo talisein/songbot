@@ -89,7 +89,7 @@ export constexpr std::array sekai_tracks = std::to_array<SekaiTrack>({
     { 190, VSG,   "Daughter of Evil (The Princess of Lucifer)" },
     { 191, VSG,   "Servant of Evil (His Significance of Existence)" },
     { 202, VSG,   "Q" }, // miss
-    { 206, VSG,   "Kimiiro Marine Snow" }, // miss
+    { 206, VSG,   "Colorful Marine Snow" },
     { 214, VSG,   "Palette ni wa Kimi ga Ippai" }, // miss
     { 216, VSG,   "Luka Luka★Night Fever" },
     { 219, VSG,   "DUNE" },
@@ -170,7 +170,7 @@ export constexpr std::array sekai_tracks = std::to_array<SekaiTrack>({
     { 459, VSG,   "Can't Make a Song!!" },
     { 461, VSG,   "Odorobo" }, // miss
     { 462, VSG,   "Red Land Marker" },
-    { 463, VSG,   "Happy Cheat Day" }, // miss
+    { 463, VSG,   "Happy Cheat Day" },
     { 464, VSG,   "Intergalactic Bound" },
     { 466, VSG,   "Garnet no Namida" }, // miss
     { 467, VSG,   "Love Song" },
@@ -203,7 +203,7 @@ export constexpr std::array sekai_tracks = std::to_array<SekaiTrack>({
     { 590, VSG,   "MANHATTAN" }, // miss
     { 591, VSG,   "Yoshiwara Lament Sairaiban" }, // miss
     { 592, VSG,   "Queen of Hearts" }, // miss
-    { 593, VSG,   "Crystal Snow" }, // miss
+    { 593, VSG,   "Crystal Snow" },
     { 594, VSG,   "Call!!" },
     { 598, VSG,   "Last of Me" }, // miss
     { 599, VSG,   "Karma" },
@@ -216,7 +216,7 @@ export constexpr std::array sekai_tracks = std::to_array<SekaiTrack>({
     { 615, VSG,   "Round Off the Square Earth" },
     { 616, VSG,   "Love" },
     { 617, VSG,   "Poka Poka Planet" },
-    { 618, VSG,   "Fondant Step" }, // miss
+    { 618, VSG,   "Fondant Step" },
     { 619, VSG,   "Connecting" }, // miss
     { 624, VSG,   "Cirno no Perfect Sansuu Gakuen" }, // miss
     { 627, VSG,   "TETORIS" }, // miss
@@ -250,7 +250,7 @@ export constexpr std::array sekai_tracks = std::to_array<SekaiTrack>({
     { 714, VSG,   "Fräulein=Ojousama" }, // miss
     { 717, VSG,   "Ribbon" }, // miss
     { 718, VSG,   "Maku wo Orosou, Parade e" }, // miss
-    { 719, VSG,   "SHIAWASE FOR YOU!" }, // miss
+    { 719, VSG,   "SHIAWASE FOR YOU!" },
     { 721, VSG,   "Aishiteitanoni" }, // miss
     { 722, VSG,   "Daidaidaidaidaikirai" }, // miss
     { 724, VSG,   "HAO" },
