@@ -44,13 +44,13 @@ jobs:
       # it still compiles that library from the wrap here, which is what this
       # workflow is for.
       - name: Setup
-        run: meson setup build -Dcpp_std=c++26 --buildtype=release -Dinstall_tests=true
+        run: meson-with-modules setup build -Dcpp_std=c++26 --buildtype=release -Dinstall_tests=true
 
       - name: Compile
-        run: meson compile -C build
+        run: meson-with-modules compile -C build
 
       - name: Test
-        run: meson test -C build --suite songbot --print-errorlogs
+        run: meson-with-modules test -C build --suite songbot --print-errorlogs
 
       # Compile (never run) the VocaDB scraper, which otherwise only the
       # workflows that run it build -- so a change that breaks it would first
@@ -60,5 +60,5 @@ jobs:
       # `meson compile <target>` looks the target up before ninja regenerates.
       - name: Compile scraper
         run: |
-          meson setup --reconfigure build -Dbuild_anidb_sourcegen=true
-          meson compile -C build vocadb-scraper
+          meson-with-modules setup --reconfigure build -Dbuild_anidb_sourcegen=true
+          meson-with-modules compile -C build vocadb-scraper

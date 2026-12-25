@@ -45,11 +45,11 @@ jobs:
         run: |
           # --- 1. Build the SDK (Build-time deps) ---
           #
-          # meson-with-modules is Meson with C++ modules support, from git.miku's
-          # own RPM registry (git.miku/rpms/meson-with-modules). It is beside
-          # Fedora's meson until meson.build is ported to it. talinet-release
-          # brings what installing it takes: the Talinet root, the repository,
-          # and the key packages are signed with.
+          # meson-with-modules is Meson with the C++ modules support that
+          # meson.build needs, from git.miku's own RPM registry
+          # (git.miku/rpms/meson-with-modules). It replaces Fedora's meson
+          # here. talinet-release brings what installing it takes: the Talinet
+          # root, the repository, and the key packages are signed with.
           #
           # Fetching talinet-release itself needs that root already, so the
           # job's CA bundle is mounted at /run/ci-bundle.crt and given to that
@@ -69,7 +69,7 @@ jobs:
           cat <<EOF > Containerfile.sdk
           FROM fedora:45
           RUN dnf -y upgrade && \
-              dnf -y install meson g++ libcurl-devel zlib-ng-devel openssl-devel systemd-devel git cmake json-devel nodejs-npm cpr-devel file-devel && \
+              dnf -y install ninja-build g++ libcurl-devel zlib-ng-devel openssl-devel systemd-devel git cmake json-devel nodejs-npm cpr-devel file-devel && \
               dnf clean all
           RUN dnf -y --repofrompath "talinet-rpms,https://git.miku/api/packages/rpms/rpm/f\$(rpm -E %fedora)" \
                 --setopt=talinet-rpms.sslcacert=/run/ci-bundle.crt \

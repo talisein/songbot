@@ -30,26 +30,28 @@ command suppresses the most recent concert within the same window.
 Building
 --------
 
-Requires Meson ≥ 1.4.0, GCC with C++26 support, and the following libraries:
+Requires GCC 16, [meson-with-modules](https://git.miku/rpms/meson-with-modules)
+(Meson with C++ modules support; the stock `meson` rejects these build files), and the following libraries:
 `dpp`, `magic_enum`, `uni-algo`, `boost::ut`, `libsystemd`, `openssl`, `zlib`,
 `prometheus-cpp`.
 
 ```sh
-meson setup build
-meson compile -C build
-meson test -C build
+meson-with-modules setup build
+meson-with-modules compile -C build
+meson-with-modules test -C build
 ```
 
 To regenerate the song/concert database from VocaDB:
 
 ```sh
-meson setup build -Dbuild_anidb_sourcegen=true
-meson compile -C build
+meson-with-modules setup build -Dbuild_anidb_sourcegen=true
+meson-with-modules compile -C build
 ./build/src/vocadb/vocadb-scraper   # writes src/vocadb/gen/*.cppm
 ```
 
-The build system uses custom Meson targets to compile C++26 modules and may
-require some environment-specific tuning.
+Use a fresh build directory if yours was made by the stock `meson`. After a
+change under `subprojects/`, `meson-with-modules subprojects update --reset`
+brings the unpacked copies up to date.
 
 
 Configuration

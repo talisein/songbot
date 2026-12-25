@@ -89,8 +89,8 @@ jobs:
 
       - name: Build
         run: |
-          meson setup build -Dbuild_anidb_sourcegen=true -Dcpp_std=c++26
-          meson compile -C build vocadb-scraper
+          meson-with-modules setup build -Dbuild_anidb_sourcegen=true -Dcpp_std=c++26
+          meson-with-modules compile -C build vocadb-scraper
 
       # Files fetched by one try are kept for the next
       - name: Scrape

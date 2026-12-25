@@ -53,10 +53,6 @@ core_dep = declare_dependency(
   link_with: core_lib,
   include_directories: [core_inc, generated_inc],
   dependencies: [threads_dep, rt_dep],
-  variables: {
-    'includedir': meson.current_source_dir() / 'core/include',
-    'generated_includedir': meson.current_source_dir() / 'generated-include',
-  },
 )
 
 # --- civetweb (embedded, consumed only by pull) ---
@@ -93,16 +89,10 @@ pull_dep = declare_dependency(
   link_with: [pull_lib, core_lib, civetweb_lib],
   include_directories: [pull_inc, generated_inc, core_inc, util_inc],
   dependencies: [threads_dep, zlib_dep, rt_dep],
-  variables: {
-    'includedir': meson.current_source_dir() / 'pull/include',
-    'generated_includedir': meson.current_source_dir() / 'generated-include',
-  },
 )
 
 if is_top
-  # Everything lands in one includedir/prometheus/, so the .pc files' includedir
-  # and generated_includedir (which songbot's meson.build reads for its header
-  # units and module mapper) are the same directory. util/ and civetweb's
+  # Everything lands in one includedir/prometheus/. util/ and civetweb's
   # headers are private to pull's sources.
   foreach d : ['core/include/prometheus', 'pull/include/prometheus',
                'generated-include/prometheus']
@@ -110,8 +100,7 @@ if is_top
   endforeach
 
   pkg = import('pkgconfig')
-  pc_vars = ['generated_includedir=${includedir}',
-             'srchash=' + get_option('srchash')]
+  pc_vars = ['srchash=' + get_option('srchash')]
   # core first: generate() then turns pull's link_with on core_lib into a
   # Requires on prometheus-cpp-core instead of a bare -l.
   pkg.generate(core_lib,

@@ -210,8 +210,12 @@ dpp_lib = static_library('dpp',
   install: is_top,
 )
 
+# The module interface. songbot compiles it itself, with its own flags, and may
+# not name a file inside a subproject except through a variable like this.
+dpp_module_src = files('include/dpp/dpp.cppm')
+
 if is_top
-  # dpp.cppm comes along: songbot compiles dpp.gcm from it with its own flags.
+  # dpp.cppm comes along, for songbot to compile (dpp_module_src above).
   # The bundled nlohmann is only used without DPP_USE_EXTERNAL_JSON.
   install_subdir('include/dpp',
                  install_dir: get_option('includedir'),

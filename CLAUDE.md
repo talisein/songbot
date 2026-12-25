@@ -8,17 +8,19 @@ Songbot is a Discord bot for querying a database of Hatsune Miku songs that appe
 
 ## Build Commands
 
+The build needs `meson-with-modules` (git.miku/rpms/meson-with-modules, whose README is the guide to the module keywords), not Fedora's `meson`. Don't use one build directory with both.
+
 ```bash
-meson setup build                          # Configure build directory
-meson compile -C build                     # Compile the project
-meson test -C build                        # Run all tests
-meson test -C build --test-args="-v"       # Run tests verbosely
+meson-with-modules setup build                          # Configure build directory
+meson-with-modules compile -C build                     # Compile the project
+meson-with-modules test -C build                        # Run all tests
+meson-with-modules test -C build --test-args="-v"       # Run tests verbosely
 ```
 
 To build the VocaDB scraper/data generator (only needed when regenerating song/concert data):
 ```bash
-meson setup build -Dbuild_anidb_sourcegen=true
-meson compile -C build
+meson-with-modules setup build -Dbuild_anidb_sourcegen=true
+meson-with-modules compile -C build
 ```
 
 ## Architecture
@@ -31,7 +33,9 @@ The project uses C++26 modules extensively. There are three categories:
 2. **Wrapper modules** (`src/prometheus.cppm`, `src/uni_algo.cppm`) — wrap third-party library headers into modules for clean importing. `dpp` and `magic_enum` are not among them: they are the libraries' own module files (D++'s `include/dpp/dpp.cppm`, magic_enum's `module/magic_enum.cppm`), compiled from the subprojects.
 3. **Generated data modules** (`src/vocadb/gen/*.cppm`) — `vocadb_songs`, `release_events`, `localvoid_charts` — contain the actual constexpr arrays of song and concert data. These are checked into the repo and should not be hand-edited; regenerate via the scraper.
 
-The build system configures a `module.mapper` to resolve module names to file paths for GCC.
+Modules are built by Meson's own C++ modules support: a `.cppm` goes in a library's sources, and whatever imports the module lists that library in `link_with`. `import std` comes from `std_dep`, which every target takes. A header unit (`import "x.h"`) is declared in the `cpp_header_units` of the target importing it.
+
+Language flags and defines go in `add_project_arguments` in the root `meson.build`, not on single targets: Meson recompiles a module interface for each differing set of flags among its importers. `ls build/meson-private | grep bmi@` lists such recompiles and should print nothing.
 
 ### Command Handling
 

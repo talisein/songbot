@@ -29,7 +29,6 @@ on:
       - 'src/vocadb/gen/vocadb_songs.cppm'
       - 'src/meson.build'
       - 'meson.build'
-      - 'module.mapper.in'
       - 'site/**'
       - '.forgejo/workflows/publish-data.yml'
   workflow_dispatch:
@@ -69,8 +68,8 @@ jobs:
 
       - name: Build
         run: |
-          meson setup build -Dcpp_std=c++26 --buildtype=release
-          meson compile -C build songbot-export-json
+          meson-with-modules setup build -Dcpp_std=c++26 --buildtype=release
+          meson-with-modules compile -C build songbot-export-json
 
       - name: Export
         run: |

@@ -9,4 +9,4 @@ export module boost.ut;
 import std;
 
 #define BOOST_UT_CXX_MODULES 1
-#include "ut.hpp"
+#include <boost/ut.hpp>

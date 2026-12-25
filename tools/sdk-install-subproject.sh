@@ -23,12 +23,12 @@ hash=$(tools/srchash.sh "$name")
 dir=$(sed -n 's/^directory *= *//p' "subprojects/$name.wrap")
 [ -n "$dir" ] || { echo "no directory = in subprojects/$name.wrap" >&2; exit 1; }
 
-# 'meson subprojects download' refuses to run without a root meson.build.
+# 'subprojects download' refuses to run without a root meson.build.
 # It extracts the wrap and applies the patch_directory overlay.
 [ -f meson.build ] || echo "project('sdk-stub')" > meson.build
-meson subprojects download "$name"
+meson-with-modules subprojects download "$name"
 
 build=$(mktemp -d)
-meson setup "$build" "subprojects/$dir" --prefix=/usr -Dsrchash="$hash"
-meson install -C "$build"
+meson-with-modules setup "$build" "subprojects/$dir" --prefix=/usr -Dsrchash="$hash"
+meson-with-modules install -C "$build"
 rm -rf "$build" "subprojects/$dir"
