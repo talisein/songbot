@@ -61,6 +61,9 @@ jobs:
           # See mksystem/meiko/notes/ci-trust.md, and luka/notes/image-builds.md
           # for the same scheme in the containers/ images.
           #
+          # magic_enum-devel is from there too: Fedora's is older and lacks
+          # magic_enum.cppm, which songbot is about to compile from there.
+          #
           # Fedora's packages come first and in a transaction of their own:
           # talinet-rpms has priority=1, so once it is there its builds win.
           cat <<EOF > Containerfile.sdk
@@ -72,7 +75,7 @@ jobs:
                 --setopt=talinet-rpms.sslcacert=/run/ci-bundle.crt \
                 --setopt=talinet-rpms.gpgcheck=0 --setopt=talinet-rpms.repo_gpgcheck=0 \
                 install talinet-release && \
-              dnf -y install meson-with-modules && \
+              dnf -y install meson-with-modules magic_enum-devel && \
               dnf clean all
 
           # PREBUILT D++ AND prometheus-cpp, so CI does not compile them on
@@ -104,7 +107,7 @@ jobs:
             buildah run "$ctr" -- pkg-config --modversion "$pc"
             buildah run "$ctr" -- sh -c "test -n \"\$(pkg-config --variable=srchash $pc)\""
           done
-          for f in /usr/include/dpp/dpp.cppm /usr/lib64/libdpp.a \
+          for f in /usr/share/magic_enum/magic_enum.cppm /usr/include/dpp/dpp.cppm /usr/lib64/libdpp.a \
                    /usr/include/prometheus/registry.h /usr/include/prometheus/exposer.h \
                    /usr/include/prometheus/detail/core_export.h \
                    /usr/lib64/libprometheus-cpp-core.a /usr/lib64/libprometheus-cpp-pull.a \
