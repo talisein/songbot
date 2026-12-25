@@ -45,29 +45,34 @@ jobs:
         run: |
           # --- 1. Build the SDK (Build-time deps) ---
           #
-          # The talinet CA arrives as a build-time VOLUME, not a --build-arg, so
-          # it is no longer in the image's BUILD HISTORY -- `podman history`
-          # greps 0 for it now. meiko's runner mounts the host trust bundle into
-          # this job container and `buildah bud -v` passes it through.
+          # meson-with-modules is Meson with C++ modules support, from git.miku's
+          # own RPM registry (git.miku/rpms/meson-with-modules). It is beside
+          # Fedora's meson until meson.build is ported to it. talinet-release
+          # brings what installing it takes: the Talinet root, the repository,
+          # and the key packages are signed with.
           #
-          # The image DOES still carry the CA, and it is worth being exact about
-          # why: -v removes the INPUT, so source/anchors/ is empty in the built
-          # image, but `RUN update-ca-trust` writes the extracted bundle into the
-          # layer and that is committed. Measured -- stock fedora:44 has 146
-          # certificates, this image has 147. Harmless (the root CA is public),
-          # and it is what the --build-arg version did too, but do not describe
-          # the mount as persisting nothing.
+          # Fetching talinet-release itself needs that root already, so the
+          # job's CA bundle is mounted at /run/ci-bundle.crt and given to that
+          # one transaction only. NOT into /etc/pki/ca-trust/source/anchors:
+          # the package puts its own file there, which a read-only mount would
+          # block, and an update-ca-trust would copy the runner's whole bundle
+          # into the image. That transaction is protected by TLS alone; the
+          # next one checks signatures.
+          # See mksystem/meiko/notes/ci-trust.md, and luka/notes/image-builds.md
+          # for the same scheme in the containers/ images.
           #
-          # It is mounted into source/anchors/ and extracted, NOT over the
-          # extracted bundle: mounting the extracted path read-only is what the
-          # job containers do, and it would make the `dnf -y upgrade` below fail
-          # the whole transaction the day it touches ca-certificates.
-          # See mksystem/meiko/notes/ci-trust.md.
+          # Fedora's packages come first and in a transaction of their own:
+          # talinet-rpms has priority=1, so once it is there its builds win.
           cat <<EOF > Containerfile.sdk
           FROM fedora:45
-          RUN update-ca-trust
           RUN dnf -y upgrade && \
               dnf -y install meson g++ libcurl-devel zlib-ng-devel openssl-devel systemd-devel git cmake json-devel nodejs-npm cpr-devel file-devel && \
+              dnf clean all
+          RUN dnf -y --repofrompath "talinet-rpms,https://git.miku/api/packages/rpms/rpm/f\$(rpm -E %fedora)" \
+                --setopt=talinet-rpms.sslcacert=/run/ci-bundle.crt \
+                --setopt=talinet-rpms.gpgcheck=0 --setopt=talinet-rpms.repo_gpgcheck=0 \
+                install talinet-release && \
+              dnf -y install meson-with-modules && \
               dnf clean all
 
           # PREBUILT D++ AND prometheus-cpp, so CI does not compile them on
@@ -83,7 +88,7 @@ jobs:
           RUN /sdksrc/tools/sdk-install-subproject.sh prometheus-cpp && rm -rf /sdksrc
           EOF
           buildah bud --pull=newer -f Containerfile.sdk \
-            -v /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/etc/pki/ca-trust/source/anchors/talinet_root_ca.crt:ro \
+            -v /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/run/ci-bundle.crt:ro \
             -t git.miku/talisein/songbot-sdk:latest .
 
           # Smoke-test the prebuilt installs before pushing: a broken SDK on
@@ -91,6 +96,10 @@ jobs:
           # fails the step on its own; nothing is compiled, a missing file is
           # enough.
           ctr=$(buildah from git.miku/talisein/songbot-sdk:latest)
+          buildah run "$ctr" -- meson-with-modules --version
+          # The Talinet root must be the package's, and the only extra anchor
+          buildah run "$ctr" -- rpm -V talinet-release
+          buildah run "$ctr" -- sh -c 'test "$(ls /etc/pki/ca-trust/source/anchors)" = talinet_root_ca.crt'
           for pc in dpp prometheus-cpp-core prometheus-cpp-pull; do
             buildah run "$ctr" -- pkg-config --modversion "$pc"
             buildah run "$ctr" -- sh -c "test -n \"\$(pkg-config --variable=srchash $pc)\""
