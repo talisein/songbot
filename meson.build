@@ -16,12 +16,13 @@ project('songbot', ['c', 'cpp'],
 magic_enum_dep = dependency('magic_enum', version: '>=0.10.0')
 magic_enum_module_src = files(magic_enum_dep.get_variable('prefix') / 'share' / 'magic_enum' / 'magic_enum.cppm')
 
-uni_algo_dep = dependency('uni-algo',
-                          fallback: ['uni-algo'])
+# From git.miku/rpms/uni-algo, header-only
+uni_algo_dep = dependency('uni-algo', version: '>=1.2.0')
 
-boostut_dep = dependency('ut',
-                         default_options: {'wrap_mode': 'forcefallback'},
-                         fallback: ['boostut', 'boostut_dep'])
+# ut-devel from git.miku/rpms/ut. It has only CMake files, and they add a define,
+# which partial_dependency leaves out: see "MODULE FLAGS" below.
+boostut_dep = dependency('ut', version: '>=2.3.1', method: 'cmake',
+                         modules: ['Boost::ut']).partial_dependency(includes: true)
 
 systemd_dep = dependency('libsystemd')
 

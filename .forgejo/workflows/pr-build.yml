@@ -6,8 +6,8 @@
 # renovate wrap bump was the post-merge build that also pushes the image and
 # deploys it to 39music.
 #
-# That is exactly the wrong order for these PRs. Two of the three tracked wraps
-# carry a hand-written meson overlay in subprojects/packagefiles/ written
+# That is exactly the wrong order for these PRs. The one tracked wrap, json,
+# carries a hand-written meson overlay in subprojects/packagefiles/ written
 # against a specific upstream layout, and an upstream that moves a header or
 # renames a target breaks the overlay rather than the wrap. Nothing about the
 # wrap file looks wrong when that happens; only a compile says so.

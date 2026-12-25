@@ -32,7 +32,7 @@ Building
 
 Requires GCC 16, [meson-with-modules](https://git.miku/rpms/meson-with-modules)
 (Meson with C++ modules support; the stock `meson` rejects these build files), and the following libraries
-(`magic_enum`, `dpp` and `prometheus-cpp` as packaged in [git.miku/rpms](https://git.miku/rpms)):
+(`magic_enum`, `dpp`, `prometheus-cpp`, `uni-algo` and `boost::ut` as packaged in [git.miku/rpms](https://git.miku/rpms)):
 `dpp`, `magic_enum`, `uni-algo`, `boost::ut`, `libsystemd`, `openssl`, `zlib`,
 `prometheus-cpp`.
 
