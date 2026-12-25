@@ -10,11 +10,11 @@ project('songbot', ['c', 'cpp'],
                            'optimization=g'])
 
 
-# Always the wrap, never a system package: src/meson.build compiles upstream's
-# module/magic_enum.cppm, which header-only packages don't install.
-magic_enum_proj = subproject('magic_enum', version: '>=0.10.0')
-magic_enum_dep = magic_enum_proj.get_variable('magic_enum_dep')
-magic_enum_module_src = magic_enum_proj.get_variable('magic_enum_module_src')
+# The magic_enum-devel package from git.miku/rpms/magic_enum. Fedora's is too old
+# and has no module interface, which src/meson.build compiles with songbot's
+# flags.
+magic_enum_dep = dependency('magic_enum', version: '>=0.10.0')
+magic_enum_module_src = files(magic_enum_dep.get_variable('prefix') / 'share' / 'magic_enum' / 'magic_enum.cppm')
 
 uni_algo_dep = dependency('uni-algo',
                           fallback: ['uni-algo'])

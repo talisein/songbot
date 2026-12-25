@@ -86,7 +86,7 @@ for wrap in "${targets[@]}"; do
     # The version Renovate just wrote. Both URL shapes in this repo carry it as
     # a v-prefixed path component:
     #   /releases/download/v<ver>/...        (dpp, json, prometheus-cpp)
-    #   /archive/refs/tags/v<ver>.tar.<ext>  (magic_enum, uni-algo)
+    #   /archive/refs/tags/v<ver>.tar.<ext>  (uni-algo)
     ver="$(printf '%s' "$url" | sed -n \
         -e 's#.*/releases/download/v\([0-9][^/]*\)/.*#\1#p' \
         -e 's#.*/archive/refs/tags/v\([0-9][^/]*\)\.tar\..*#\1#p' \

@@ -30,7 +30,7 @@ meson-with-modules compile -C build
 The project uses C++26 modules extensively. There are three categories:
 
 1. **Domain modules** (`src/*.cppm`) — `songs`, `concerts`, `util`, `errors` — define the core data types and logic.
-2. **Wrapper modules** (`src/prometheus.cppm`, `src/uni_algo.cppm`) — wrap third-party library headers into modules for clean importing. `dpp` and `magic_enum` are not among them: they are the libraries' own module files (D++'s `include/dpp/dpp.cppm`, magic_enum's `module/magic_enum.cppm`), compiled from the subprojects.
+2. **Wrapper modules** (`src/prometheus.cppm`, `src/uni_algo.cppm`) — wrap third-party library headers into modules for clean importing. `dpp` and `magic_enum` are not among them: they are the libraries' own module files (D++'s `include/dpp/dpp.cppm`, magic_enum's `/usr/share/magic_enum/magic_enum.cppm`), compiled from the subproject or the installed package.
 3. **Generated data modules** (`src/vocadb/gen/*.cppm`) — `vocadb_songs`, `release_events`, `localvoid_charts` — contain the actual constexpr arrays of song and concert data. These are checked into the repo and should not be hand-edited; regenerate via the scraper.
 
 Modules are built by Meson's own C++ modules support: a `.cppm` goes in a library's sources, and whatever imports the module lists that library in `link_with`. `import std` comes from `std_dep`, which every target takes. A header unit (`import "x.h"`) is declared in the `cpp_header_units` of the target importing it.
@@ -55,7 +55,7 @@ CI runs it, so there is no need to build it to add a song or concert:
 ### Dependencies
 
 - **D++ (dpp)** — Discord bot framework; async ops use `dpp::task<void>` coroutines. See "Prebuilt in the SDK" below.
-- **magic_enum** — Enum reflection for virtual singer enums
+- **magic_enum** — Enum reflection for virtual singer enums. Not a wrap: the `magic_enum-devel` RPM from git.miku/rpms/magic_enum, whose updates reach CI with the next SDK rebuild
 - **uni-algo** — Unicode normalization for song name matching
 - **prometheus-cpp** — Metrics/monitoring. See "Prebuilt in the SDK" below.
 - **libsystemd** — `sd_notify` readiness notification

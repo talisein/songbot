@@ -62,7 +62,7 @@ jobs:
           # for the same scheme in the containers/ images.
           #
           # magic_enum-devel is from there too: Fedora's is older and lacks
-          # magic_enum.cppm, which songbot is about to compile from there.
+          # magic_enum.cppm, which songbot compiles.
           #
           # Fedora's packages come first and in a transaction of their own:
           # talinet-rpms has priority=1, so once it is there its builds win.
