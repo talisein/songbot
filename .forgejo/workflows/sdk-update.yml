@@ -3,20 +3,11 @@ on:
   schedule:
     - cron: '0 2 * * 1' # Runs every Monday at 2:00 AM
   workflow_dispatch:
-  # The SDK carries a prebuilt D++ and prometheus-cpp (see the SDK build
-  # below), which songbot's meson.build uses only while their srchash matches
-  # the wrap and overlay. So
-  # rebuild as soon as either changes on main, rather than letting every build
-  # compile D++ from the wrap until Monday.
+  # Not on a new version of the packages the images install from
+  # git.miku/rpms: those wait for Monday, or dispatch this by hand.
   push:
     branches: [ "main" ]
     paths:
-      - 'subprojects/dpp.wrap'
-      - 'subprojects/packagefiles/dpp/**'
-      - 'subprojects/prometheus-cpp.wrap'
-      - 'subprojects/packagefiles/prometheus-cpp/**'
-      - 'tools/srchash.sh'
-      - 'tools/sdk-install-subproject.sh'
       - '.forgejo/workflows/sdk-update.yml'
 
 jobs:
@@ -61,8 +52,9 @@ jobs:
           # See mksystem/meiko/notes/ci-trust.md, and luka/notes/image-builds.md
           # for the same scheme in the containers/ images.
           #
-          # magic_enum-devel is from there too: Fedora's is older and lacks
-          # magic_enum.cppm, which songbot compiles.
+          # From there too: magic_enum-devel, because Fedora's is older and
+          # lacks magic_enum.cppm, which songbot compiles; D++, with songbot's
+          # patches; and prometheus-cpp. Fedora has neither of those two.
           #
           # Fedora's packages come first and in a transaction of their own:
           # talinet-rpms has priority=1, so once it is there its builds win.
@@ -75,26 +67,14 @@ jobs:
                 --setopt=talinet-rpms.sslcacert=/run/ci-bundle.crt \
                 --setopt=talinet-rpms.gpgcheck=0 --setopt=talinet-rpms.repo_gpgcheck=0 \
                 install talinet-release && \
-              dnf -y install meson-with-modules magic_enum-devel && \
+              dnf -y install meson-with-modules magic_enum-devel dpp-static prometheus-cpp-devel && \
               dnf clean all
-
-          # PREBUILT D++ AND prometheus-cpp, so CI does not compile them on
-          # every run. tools/sdk-install-subproject.sh builds each overlay
-          # standalone and installs it into /usr with a srchash in its .pc
-          # files; meson.build uses those copies only while the srchash matches
-          # its checkout (see there). The build context is the checkout, and
-          # .dockerignore narrows subprojects/ to the wraps and packagefiles.
-          # One RUN per library so a failure names which one.
-          COPY subprojects /sdksrc/subprojects
-          COPY tools/srchash.sh tools/sdk-install-subproject.sh /sdksrc/tools/
-          RUN /sdksrc/tools/sdk-install-subproject.sh dpp
-          RUN /sdksrc/tools/sdk-install-subproject.sh prometheus-cpp && rm -rf /sdksrc
           EOF
           buildah bud --pull=newer -f Containerfile.sdk \
             -v /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/run/ci-bundle.crt:ro \
             -t git.miku/talisein/songbot-sdk:latest .
 
-          # Smoke-test the prebuilt installs before pushing: a broken SDK on
+          # Smoke-test the installs before pushing: a broken SDK on
           # :latest would break every CI job until the next rebuild. Each check
           # fails the step on its own; nothing is compiled, a missing file is
           # enough.
@@ -105,13 +85,8 @@ jobs:
           buildah run "$ctr" -- sh -c 'test "$(ls /etc/pki/ca-trust/source/anchors)" = talinet_root_ca.crt'
           for pc in dpp prometheus-cpp-core prometheus-cpp-pull; do
             buildah run "$ctr" -- pkg-config --modversion "$pc"
-            buildah run "$ctr" -- sh -c "test -n \"\$(pkg-config --variable=srchash $pc)\""
           done
-          for f in /usr/share/magic_enum/magic_enum.cppm /usr/include/dpp/dpp.cppm /usr/lib64/libdpp.a \
-                   /usr/include/prometheus/registry.h /usr/include/prometheus/exposer.h \
-                   /usr/include/prometheus/detail/core_export.h \
-                   /usr/lib64/libprometheus-cpp-core.a /usr/lib64/libprometheus-cpp-pull.a \
-                   /usr/lib64/libcivetweb.a; do
+          for f in /usr/share/magic_enum/magic_enum.cppm /usr/include/dpp/dpp.cppm; do
             buildah run "$ctr" -- test -f "$f"
           done
           buildah rm "$ctr"
@@ -120,13 +95,28 @@ jobs:
           buildah push git.miku/talisein/songbot-sdk:latest
 
           # --- 2. Build the Runtime (Production deps) ---
+          #
+          # prometheus-cpp is the shared library the bot links, from git.miku
+          # like the SDK's -devel, and talinet-release is bootstrapped as there.
           cat <<EOF > Containerfile.runtime
           FROM fedora:45
           RUN dnf -y upgrade && \
               dnf -y install libcurl zlib-ng openssl glibc-all-langpacks && \
               dnf clean all
+          RUN dnf -y --repofrompath "talinet-rpms,https://git.miku/api/packages/rpms/rpm/f\$(rpm -E %fedora)" \
+                --setopt=talinet-rpms.sslcacert=/run/ci-bundle.crt \
+                --setopt=talinet-rpms.gpgcheck=0 --setopt=talinet-rpms.repo_gpgcheck=0 \
+                install talinet-release && \
+              dnf -y install prometheus-cpp && \
+              dnf clean all
           EOF
-          buildah bud --pull=newer -f Containerfile.runtime -t git.miku/talisein/songbot-runtime:latest .
+          buildah bud --pull=newer -f Containerfile.runtime \
+            -v /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem:/run/ci-bundle.crt:ro \
+            -t git.miku/talisein/songbot-runtime:latest .
+          ctr=$(buildah from git.miku/talisein/songbot-runtime:latest)
+          buildah run "$ctr" -- rpm -V talinet-release
+          buildah run "$ctr" -- sh -c 'ldconfig -p | grep -F libprometheus-cpp-pull.so'
+          buildah rm "$ctr"
           buildah push git.miku/talisein/songbot-runtime:latest
 
   trigger-songbot-build:
