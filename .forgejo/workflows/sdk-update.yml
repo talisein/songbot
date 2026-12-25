@@ -53,8 +53,9 @@ jobs:
           # for the same scheme in the containers/ images.
           #
           # From there too: magic_enum-devel, because Fedora's is older and
-          # lacks magic_enum.cppm, which songbot compiles; D++, with songbot's
-          # patches; and prometheus-cpp. Fedora has neither of those two.
+          # lacks magic_enum.cppm, which songbot compiles; ut-devel, because
+          # Fedora's is older; D++, with songbot's patches; prometheus-cpp; and
+          # uni-algo. Fedora has none of those three.
           #
           # Fedora's packages come first and in a transaction of their own:
           # talinet-rpms has priority=1, so once it is there its builds win.
@@ -67,7 +68,7 @@ jobs:
                 --setopt=talinet-rpms.sslcacert=/run/ci-bundle.crt \
                 --setopt=talinet-rpms.gpgcheck=0 --setopt=talinet-rpms.repo_gpgcheck=0 \
                 install talinet-release && \
-              dnf -y install meson-with-modules magic_enum-devel dpp-static prometheus-cpp-devel && \
+              dnf -y install meson-with-modules magic_enum-devel dpp-static prometheus-cpp-devel uni-algo-devel ut-devel && \
               dnf clean all
           EOF
           buildah bud --pull=newer -f Containerfile.sdk \
@@ -83,10 +84,11 @@ jobs:
           # The Talinet root must be the package's, and the only extra anchor
           buildah run "$ctr" -- rpm -V talinet-release
           buildah run "$ctr" -- sh -c 'test "$(ls /etc/pki/ca-trust/source/anchors)" = talinet_root_ca.crt'
-          for pc in dpp prometheus-cpp-core prometheus-cpp-pull; do
+          for pc in dpp prometheus-cpp-core prometheus-cpp-pull uni-algo; do
             buildah run "$ctr" -- pkg-config --modversion "$pc"
           done
-          for f in /usr/share/magic_enum/magic_enum.cppm /usr/include/dpp/dpp.cppm; do
+          for f in /usr/share/magic_enum/magic_enum.cppm /usr/include/dpp/dpp.cppm \
+                   /usr/share/cmake/ut/utConfig.cmake; do
             buildah run "$ctr" -- test -f "$f"
           done
           buildah rm "$ctr"
