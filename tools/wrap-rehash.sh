@@ -85,7 +85,7 @@ for wrap in "${targets[@]}"; do
 
     # The version Renovate just wrote. Both URL shapes in this repo carry it as
     # a v-prefixed path component:
-    #   /releases/download/v<ver>/...        (dpp, json, prometheus-cpp)
+    #   /releases/download/v<ver>/...        (json)
     #   /archive/refs/tags/v<ver>.tar.<ext>  (uni-algo)
     ver="$(printf '%s' "$url" | sed -n \
         -e 's#.*/releases/download/v\([0-9][^/]*\)/.*#\1#p' \
@@ -104,9 +104,8 @@ for wrap in "${targets[@]}"; do
     # disagreeing:
     #   .../releases/download/v10.1.7/DPP-10.1.6.tar.gz   <- 404
     # Rewriting the version inside the BASENAME only, and never inside the
-    # path, brings it back in line. The other two release wraps have
-    # version-free basenames (json.tar.xz,
-    # prometheus-cpp-with-submodules.tar.gz) and are untouched, and for the
+    # path, brings it back in line. A version-free
+    # basename (json.tar.xz) is untouched, and for the
     # archive/refs/tags shape the basename IS the version renovate just wrote,
     # so the substitution is a no-op there.
     base="${url##*/}"
@@ -146,11 +145,9 @@ for wrap in "${targets[@]}"; do
                 val  = substr(line, RLENGTH + 1)
                 sub(/[ \t]+$/, "", val)
                 # Only version-BEARING values are touched. json.wrap has
-                # `directory = json` and prometheus-cpp.wrap has
-                # `directory = prometheus-cpp-with-submodules`; neither carries
-                # a version and both must survive a bump unchanged. A blanket
-                # old->new substitution over the whole file would be wrong for
-                # exactly these two.
+                # `directory = json`, which carries no version and must survive
+                # a bump unchanged. A blanket old->new substitution over the
+                # whole file would be wrong for it.
                 sub(/[0-9]+(\.[0-9]+)+/, ver, val)
                 print head val
                 next

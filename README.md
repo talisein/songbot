@@ -32,7 +32,7 @@ Building
 
 Requires GCC 16, [meson-with-modules](https://git.miku/rpms/meson-with-modules)
 (Meson with C++ modules support; the stock `meson` rejects these build files), and the following libraries
-(`magic_enum` from [git.miku/rpms](https://git.miku/rpms/magic_enum), as Fedora's lacks its module file):
+(`magic_enum`, `dpp` and `prometheus-cpp` as packaged in [git.miku/rpms](https://git.miku/rpms)):
 `dpp`, `magic_enum`, `uni-algo`, `boost::ut`, `libsystemd`, `openssl`, `zlib`,
 `prometheus-cpp`.
 

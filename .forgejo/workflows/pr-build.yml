@@ -6,7 +6,7 @@
 # renovate wrap bump was the post-merge build that also pushes the image and
 # deploys it to 39music.
 #
-# That is exactly the wrong order for these PRs. Four of the five tracked wraps
+# That is exactly the wrong order for these PRs. Two of the three tracked wraps
 # carry a hand-written meson overlay in subprojects/packagefiles/ written
 # against a specific upstream layout, and an upstream that moves a header or
 # renames a target breaks the overlay rather than the wrap. Nothing about the
@@ -37,12 +37,6 @@ jobs:
           git checkout -q FETCH_HEAD
 
       # Mirrors the builder stage of Containerfile, minus `meson install`.
-      #
-      # D++ and prometheus-cpp come prebuilt from songbot-sdk when the SDK's
-      # .pc srchash matches this checkout's wrap and overlay (see meson.build).
-      # A PR that changes either, renovate bumps included, does not match, so
-      # it still compiles that library from the wrap here, which is what this
-      # workflow is for.
       - name: Setup
         run: meson-with-modules setup build -Dcpp_std=c++26 --buildtype=release -Dinstall_tests=true
 

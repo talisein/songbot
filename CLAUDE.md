@@ -54,14 +54,14 @@ CI runs it, so there is no need to build it to add a song or concert:
 
 ### Dependencies
 
-- **D++ (dpp)** — Discord bot framework; async ops use `dpp::task<void>` coroutines. See "Prebuilt in the SDK" below.
+- **D++ (dpp)** — Discord bot framework; async ops use `dpp::task<void>` coroutines. See "RPMs from git.miku/rpms" below.
 - **magic_enum** — Enum reflection for virtual singer enums. Not a wrap: the `magic_enum-devel` RPM from git.miku/rpms/magic_enum, whose updates reach CI with the next SDK rebuild
 - **uni-algo** — Unicode normalization for song name matching
-- **prometheus-cpp** — Metrics/monitoring. See "Prebuilt in the SDK" below.
+- **prometheus-cpp** — Metrics/monitoring. See "RPMs from git.miku/rpms" below.
 - **libsystemd** — `sd_notify` readiness notification
 - **boost::ut** — Unit test framework (compiled as a module in `test/ut.cppm`)
 
-**Prebuilt in the SDK:** D++ and prometheus-cpp are built from their wraps and the overlays in `subprojects/packagefiles/`. The `songbot-sdk` image also has them prebuilt in `/usr`, installed by `tools/sdk-install-subproject.sh` from `sdk-update.yml`. `meson.build` uses an SDK copy only when its `.pc` `srchash` matches `tools/srchash.sh` for the checkout; otherwise it builds from the wrap. An overlay that is to be prebuilt must take a `srchash` option and install itself only when it is not a subproject.
+**RPMs from git.miku/rpms:** `magic_enum-devel`, `dpp-static` (static, with songbot's D++ patches) and `prometheus-cpp-devel` (shared, so `songbot-runtime` has `prometheus-cpp`). There are no wraps for them: change them in their own repositories. A published version reaches CI with the next `sdk-update.yml` run, on Mondays or dispatched by hand.
 
 ## Testing
 

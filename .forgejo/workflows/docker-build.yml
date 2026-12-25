@@ -23,88 +23,16 @@ on:
   workflow_call:
   workflow_dispatch:
 
-# One image build at a time. A push that touches D++ starts this workflow and
-# sdk-update.yml, which then calls this workflow again once the new SDK is
-# pushed. Both produce a correct binary (meson.build falls back to the wrap
-# when the SDK's D++ is stale), but without this they would build into the
-# same store and race to push :main and deploy. Queued, never cancelled: the
-# later run is the one built on the fresh SDK.
-#
-# Since the check job below, the first of those two runs normally skips
-# itself, so such a push deploys once instead of twice.
+# One image build at a time. sdk-update.yml calls this workflow too, and two
+# runs would build into the same store and race to push :main and deploy.
+# Queued, never cancelled.
 concurrency:
   group: songbot-image
   cancel-in-progress: false
 
 jobs:
-  # SKIP THE BUILD THAT sdk-update.yml IS ABOUT TO REDO. A push that changes a
-  # D++ or prometheus-cpp wrap or overlay starts sdk-update.yml too, which
-  # rebuilds the SDK and then calls this workflow. Building here as well means
-  # compiling D++ from the wrap, pushing :main, and restarting the bot on
-  # 39music about ten minutes before the SDK-based build restarts it again.
-  #
-  # Skip only when BOTH hold:
-  #   1. the push changed an input of tools/srchash.sh for dpp or
-  #      prometheus-cpp (a subset of sdk-update.yml's push paths: the others
-  #      do not change srchash, so 2. cannot hold for them); and
-  #   2. the registry's songbot-sdk was built from a different srchash than
-  #      this checkout.
-  # 2. is what keeps the build that sdk-update.yml calls: by then the new SDK
-  # is pushed and the hashes match. That does not depend on how a called
-  # workflow reports github.event_name or on workflow_call inputs. 1. is what
-  # keeps a stale SDK from holding back every later push: only the push that
-  # starts an SDK rebuild is skipped.
-  #
-  # Anything unexpected (no `before` commit, a fetch or pull failure, a
-  # missing srchash) builds, as before this job existed. The cost of a wrong
-  # "build" is one extra restart; a wrong "skip" would deploy nothing.
-  #
-  # If sdk-update.yml fails, the skipped push is not deployed until it is
-  # rerun or this workflow is dispatched by hand.
-  check:
-    runs-on: meiko
-    outputs:
-      skip: ${{ steps.decide.outputs.skip }}
-    steps:
-      - name: Decide whether sdk-update.yml will rebuild this push
-        id: decide
-        run: |
-          # bash -e is the default shell here; every failure below is handled
-          # explicitly so that it means "build", never an aborted job.
-          set +e -uo pipefail
-          out() { echo "skip=$1" >> "$FORGEJO_OUTPUT"; echo "skip=$1: $2"; exit 0; }
-
-          [ "${{ github.event_name }}" = push ] || out false "not a push event"
-          before='${{ github.event.before }}'
-          sha='${{ github.sha }}'
-          case "$before" in ''|0000000000000000000000000000000000000000) out false "no previous commit";; esac
-
-          git init -q . && git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@git.miku/${{ github.repository }}.git
-          git fetch -q --depth 1 origin "$sha" "$before" || out false "could not fetch $before and $sha"
-          changed=$(git diff --name-only "$before" "$sha") || out false "could not diff"
-          echo "$changed" | grep -qE '^(subprojects/(dpp|prometheus-cpp)\.wrap|subprojects/packagefiles/(dpp|prometheus-cpp)/|tools/srchash\.sh)' \
-            || out false "no srchash input changed"
-          git checkout -q "$sha" || out false "could not check out $sha"
-
-          ctr=$(buildah from --pull=newer git.miku/talisein/songbot-sdk:latest) || out false "could not pull songbot-sdk"
-          stale=0
-          for pair in dpp:dpp prometheus-cpp:prometheus-cpp-core; do
-            wrap=${pair%%:*}; pc=${pair#*:}
-            want=$(tools/srchash.sh "$wrap") || { buildah rm "$ctr" >/dev/null; out false "srchash.sh $wrap failed"; }
-            have=$(buildah run "$ctr" -- pkg-config --variable=srchash "$pc" 2>/dev/null) || have=
-            [ -n "$have" ] || { buildah rm "$ctr" >/dev/null; out false "songbot-sdk has no srchash for $pc"; }
-            echo "$wrap: checkout $want, songbot-sdk $have"
-            [ "$want" = "$have" ] || stale=1
-          done
-          buildah rm "$ctr" >/dev/null
-          [ "$stale" = 1 ] || out false "songbot-sdk already matches this checkout"
-          echo "### Skipped: sdk-update.yml rebuilds the SDK for this push and then builds and deploys songbot" >> "$GITHUB_STEP_SUMMARY"
-          out true "srchash input changed and songbot-sdk is stale"
-
   build_and_publish:
     runs-on: meiko
-    needs: check
-    if: needs.check.outputs.skip != 'true'
     steps:
       - name: Checkout
         run: |

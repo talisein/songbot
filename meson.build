@@ -28,56 +28,16 @@ systemd_dep = dependency('libsystemd')
 zlib_dep = dependency('zlib')
 ssl_dep = dependency('openssl')
 
-# PREBUILT IN songbot-sdk: D++ and prometheus-cpp. sdk-update.yml builds each
-# overlay standalone (tools/sdk-install-subproject.sh) and installs it with
-# .pc files, so CI does not compile them on every run. An SDK copy is used
-# only when it was built from exactly this checkout's wrap and overlay: its .pc
-# carries `srchash`, from tools/srchash.sh, and it is compared here with the
-# same script's output. A version check would not do -- renovate bumps a wrap
-# without the overlay's hand-written project() version, and an overlay-only
-# change (a new .cpp) keeps the version -- and either way the PR must compile
-# the overlay, which is what pr-build.yml is for. Any mismatch, or no SDK copy
-# at all, builds the wrap as before.
-#
-# Probed with pkg-config directly rather than dependency(required: false), so
-# the fallback path never resolves the system copy before the subproject's own
-# meson.override_dependency().
-pkgconf_prog = find_program('pkg-config', 'pkgconf', required: false)
-sdk_prebuilt = {}
-foreach wrap, pc : {'dpp': 'dpp', 'prometheus-cpp': 'prometheus-cpp-core'}
-  want = run_command('tools/srchash.sh', wrap, check: true).stdout().strip()
-  have = ''
-  if pkgconf_prog.found()
-    have = run_command(pkgconf_prog, '--variable=srchash', pc,
-                       check: false).stdout().strip()
-  endif
-  if have != '' and have != want
-    warning('The installed @0@ (@1@.pc) was built from a different @0@.wrap or overlay; building it from the wrap instead'.format(wrap, pc))
-  endif
-  sdk_prebuilt += {wrap: have == want}
-endforeach
-
-# DPP discord library — native Meson build via subprojects/packagefiles/dpp/meson.build
-# and its module interface, which src/meson.build compiles with songbot's flags
-if sdk_prebuilt['dpp']
-  dpp_dep = dependency('dpp')
-  dpp_module_src = files(dpp_dep.get_variable('includedir') / 'dpp' / 'dpp.cppm')
-else
-  dpp_proj = subproject('dpp')
-  dpp_dep = dpp_proj.get_variable('dpp_dep')
-  dpp_module_src = dpp_proj.get_variable('dpp_module_src')
-endif
+# D++ and its module interface, which src/meson.build compiles with songbot's
+# flags. The dpp-static package from git.miku/rpms/dpp, a static library with
+# songbot's patches.
+dpp_dep = dependency('dpp', version: '>=10.1.7')
+dpp_module_src = files(dpp_dep.get_variable('includedir') / 'dpp' / 'dpp.cppm')
 nlohmann_json_dep = dependency('nlohmann_json', fallback: ['json', 'nlohmann_json_multiple_headers'])
 
-# prometheus-cpp — native Meson build via subprojects/packagefiles/prometheus-cpp/meson.build
-if sdk_prebuilt['prometheus-cpp']
-  prometheus_core_dep = dependency('prometheus-cpp-core')
-  prometheus_pull_dep = dependency('prometheus-cpp-pull')
-else
-  prometheus_proj = subproject('prometheus-cpp')
-  prometheus_core_dep = prometheus_proj.get_variable('core_dep')
-  prometheus_pull_dep = prometheus_proj.get_variable('pull_dep')
-endif
+# From git.miku/rpms/prometheus-cpp, shared: songbot-runtime has it too
+prometheus_core_dep = dependency('prometheus-cpp-core')
+prometheus_pull_dep = dependency('prometheus-cpp-pull')
 prometheus_dep = declare_dependency(dependencies: [prometheus_pull_dep, prometheus_core_dep, zlib_dep])
 
 # MODULE FLAGS BELONG HERE, NOT ON A TARGET. Meson compiles a module interface
