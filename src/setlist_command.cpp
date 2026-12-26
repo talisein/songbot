@@ -145,7 +145,13 @@ setlist_command::reply_multimessage(const dpp::slashcommand_t& event,
             ? when_any_result.get<1>()
             : when_any_result.get<0>();
         auto reveal_msgs = setlist_message::build_messages(concert, headers, body_lines, false, std::nullopt, std::nullopt, suppress_spoiler);
-        if (auto res = co_await reply_and_followup(click_event, reveal_msgs, ctx); !res) {
+        post_parameters parameters;
+        parameters["event"] = tour_to_string(concert.short_name);
+        if (suppress_spoiler) {
+            parameters["spoiler_cover"] = "false";
+        }
+        if (auto res = co_await post_publicly(click_event, std::move(reveal_msgs), ctx, cmd_name,
+                                              std::move(parameters), nullptr, nullptr); !res) {
             reveal_failure_counter->Increment();
             co_return res;
         }

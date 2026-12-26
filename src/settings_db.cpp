@@ -35,6 +35,26 @@ namespace
         std::string value;
     };
 
+    /* What a command posted in public. A post is only stored once one of its
+     * messages is pinned. */
+    struct [[= "post"_orm_name]] post_row
+    {
+        /* That of its first message when it was stored */
+        std::int64_t id;
+        std::string command;
+        std::string parameters;
+        std::int64_t channel_id;
+        std::int64_t guild_id;
+    };
+
+    struct [[= "post_message"_orm_name]] post_message_row
+    {
+        std::int64_t message_id;
+        std::int64_t post_id;
+        int number;
+        bool pinned;
+    };
+
     /* For another process holding the file, such as the backup */
     constexpr int busy_timeout_ms = 5000;
 
@@ -44,7 +64,11 @@ namespace
     {
         return make_storage(path, connection_control{.open_forever = true},
                             make_table<setting_row>(primary_key(
-                                &setting_row::scope, &setting_row::owner_id, &setting_row::key)));
+                                &setting_row::scope, &setting_row::owner_id, &setting_row::key)),
+                            make_table<post_row>(primary_key(&post_row::id)),
+                            make_table<post_message_row>(
+                                primary_key(&post_message_row::message_id),
+                                foreign_key(&post_message_row::post_id).references(&post_row::id)));
     }
 
     constexpr bool keeps_data(sync_schema_result r)
@@ -118,4 +142,83 @@ settings_db::erase(setting_scope scope, std::uint64_t owner_id, const std::strin
 {
     p->storage.remove<setting_row>(std::to_underlying(scope), static_cast<std::int64_t>(owner_id), key);
     return p->storage.changes() > 0;
+}
+
+bool
+settings_db::pin(std::uint64_t message_id, const std::optional<post>& p)
+{
+    auto& storage = this->p->storage;
+    const auto id = static_cast<std::int64_t>(message_id);
+
+    auto transaction = storage.transaction_guard();
+    if (auto row = storage.get_optional<post_message_row>(id)) {
+        row->pinned = true;
+        storage.update(*row);
+    } else if (p && std::ranges::contains(p->messages, message_id, &post_message::id)) {
+        const auto post_id = static_cast<std::int64_t>(p->messages.front().id);
+        /* replace() because insert() leaves the primary key to SQLite */
+        storage.replace(post_row{post_id, p->command, p->parameters, static_cast<std::int64_t>(p->channel_id),
+                                 static_cast<std::int64_t>(p->guild_id)});
+        for (const auto& message : p->messages) {
+            storage.replace(post_message_row{static_cast<std::int64_t>(message.id), post_id, message.number,
+                                             message.id == message_id});
+        }
+    } else {
+        return false;
+    }
+    transaction.commit();
+    return true;
+}
+
+bool
+settings_db::unpin(std::uint64_t message_id)
+{
+    auto row = p->storage.get_optional<post_message_row>(static_cast<std::int64_t>(message_id));
+    if (!row) {
+        return false;
+    }
+    if (row->pinned) {
+        row->pinned = false;
+        p->storage.update(*row);
+    }
+    return true;
+}
+
+bool
+settings_db::erase_message(std::uint64_t message_id)
+{
+    auto& storage = p->storage;
+    const auto id = static_cast<std::int64_t>(message_id);
+
+    const auto row = storage.get_optional<post_message_row>(id);
+    if (!row) {
+        return false;
+    }
+    auto transaction = storage.transaction_guard();
+    storage.remove<post_message_row>(id);
+    if (storage.count<post_message_row>(where(c(&post_message_row::post_id) == row->post_id)) == 0) {
+        storage.remove<post_row>(row->post_id);
+    }
+    transaction.commit();
+    return true;
+}
+
+std::vector<post>
+settings_db::pinned_posts()
+{
+    std::map<std::int64_t, std::vector<post_message>> messages;
+    for (const auto& row : p->storage.get_all<post_message_row>(order_by(&post_message_row::number))) {
+        messages[row.post_id].push_back({static_cast<std::uint64_t>(row.message_id), row.number, row.pinned});
+    }
+
+    std::vector<post> posts;
+    for (auto& row : p->storage.get_all<post_row>()) {
+        auto& own = messages[row.id];
+        if (std::ranges::contains(own, true, &post_message::pinned)) {
+            posts.push_back({std::move(row.command), std::move(row.parameters),
+                             static_cast<std::uint64_t>(row.channel_id), static_cast<std::uint64_t>(row.guild_id),
+                             std::move(own)});
+        }
+    }
+    return posts;
 }

@@ -196,7 +196,9 @@ song_command::on_slashcommand(const dpp::slashcommand_t event)
 
     card.apply_to(msg);
 
-    co_return co_await handle_reply(event.co_reply(msg), ctx, song_success_counter, song_failure_counter);
+    std::vector<dpp::message> messages(1, std::move(msg));
+    co_return co_await post_publicly(event, std::move(messages), ctx, cmd_name, song_parameters(song),
+                                     song_success_counter, song_failure_counter);
 }
 
 std::expected<dpp::interaction_response, std::error_code>

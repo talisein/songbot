@@ -1,0 +1,92 @@
+/*
+    Songbot: Hatsune Miku Concert Database for Discord
+    Copyright (C) 2025  Andrew Potter
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+module posts;
+
+import std;
+import nlohmann.json;
+
+std::string
+format_parameters(const post_parameters& parameters)
+{
+    auto object = nlohmann::json::object();
+    for (const auto& [name, value] : parameters) {
+        object[name] = value;
+    }
+    return object.dump();
+}
+
+std::optional<std::uint64_t>
+message_id_from(std::string_view response_body)
+{
+    const auto message = nlohmann::json::parse(response_body, nullptr, false /* no exceptions */);
+    if (!message.is_object() || !message.contains("id") || !message["id"].is_string()) {
+        return std::nullopt;
+    }
+    const auto text = message["id"].get<std::string>();
+    const auto end = text.data() + text.size();
+    std::uint64_t id = 0;
+    if (auto [ptr, ec] = std::from_chars(text.data(), end, id); ec != std::errc{} || ptr != end) {
+        return std::nullopt;
+    }
+    return id;
+}
+
+void
+recent_posts::add(post p)
+{
+    std::scoped_lock lock{mutex};
+    const auto key = next_key++;
+    for (const auto& message : p.messages) {
+        key_of_message.insert_or_assign(message.id, key);
+    }
+    posts.emplace(key, std::move(p));
+    if (posts.size() > capacity) {
+        const auto oldest = posts.begin();
+        for (const auto& message : oldest->second.messages) {
+            key_of_message.erase(message.id);
+        }
+        posts.erase(oldest);
+    }
+}
+
+std::optional<post>
+recent_posts::find(std::uint64_t message_id) const
+{
+    std::scoped_lock lock{mutex};
+    const auto it = key_of_message.find(message_id);
+    if (it == key_of_message.end()) {
+        return std::nullopt;
+    }
+    return posts.at(it->second);
+}
+
+void
+recent_posts::forget(std::uint64_t message_id)
+{
+    std::scoped_lock lock{mutex};
+    const auto it = key_of_message.find(message_id);
+    if (it == key_of_message.end()) {
+        return;
+    }
+    const auto entry = posts.find(it->second);
+    key_of_message.erase(it);
+    std::erase_if(entry->second.messages, [&](const post_message& m) { return m.id == message_id; });
+    if (entry->second.messages.empty()) {
+        posts.erase(entry);
+    }
+}

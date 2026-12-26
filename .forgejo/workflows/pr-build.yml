@@ -39,10 +39,9 @@ jobs:
           git fetch -q --depth 1 origin ${{ github.event.pull_request.head.sha }}
           git checkout -q FETCH_HEAD
 
-      # Mirrors the builder stage of Containerfile, minus `meson install`, and
-      # with the settings store, which the bot does not use yet.
+      # Mirrors the builder stage of Containerfile, minus `meson install`.
       - name: Setup
-        run: meson-with-modules setup build -Dcpp_std=c++26 --buildtype=release -Dinstall_tests=true -Dsettings_store=true
+        run: meson-with-modules setup build -Dcpp_std=c++26 --buildtype=release -Dinstall_tests=true
 
       - name: Compile
         run: meson-with-modules compile -C build

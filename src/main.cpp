@@ -27,6 +27,7 @@ import dpp;
 import bot;
 import commands;
 import systemd;
+import settings;
 
 #include "version.hpp"
 
@@ -149,6 +150,10 @@ main()
 
     ctx.log_info("songbot version {} starting now", BUILD_GIT_COMMIT);
     ctx.bot->start(dpp::st_wait);
+    if (ctx.store) {
+        /* While the bot's threads, which resume what waits for it, still exist */
+        ctx.store->close();
+    }
     ctx.log_info("Stopped.");
 
     return 0;

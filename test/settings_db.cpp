@@ -35,6 +35,30 @@ namespace
         sqlite3_close(db);
         return values;
     }
+
+    post make_post(std::uint64_t channel_id, std::initializer_list<std::uint64_t> ids)
+    {
+        post p{"setlist", R"({"event":"ME2026EU"})", channel_id, 7, {}};
+        for (const auto id : ids) {
+            p.messages.push_back({id, static_cast<int>(p.messages.size()) + 1});
+        }
+        return p;
+    }
+
+    /* As "id:number ...", with a * for pinned, which boost.ut can print */
+    std::string messages_of(const post& p)
+    {
+        std::string messages;
+        for (const auto& m : p.messages) {
+            messages += std::format("{}{}:{}{}", messages.empty() ? "" : " ", m.id, m.number, m.pinned ? "*" : "");
+        }
+        return messages;
+    }
+
+    std::vector<std::string> count_rows(const std::filesystem::path& path)
+    {
+        return sql(path, "SELECT (SELECT count(*) FROM post), (SELECT count(*) FROM post_message)");
+    }
 }
 
 int main()
@@ -137,5 +161,129 @@ int main()
             expect(sql(path, "SELECT * FROM setting") == before);
             expect(not before.empty());
         }
+    };
+
+    "Pinning any message stores the whole post"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        /* The second message has the lower ID, so the order can't come from that */
+        const auto p = make_post(10, {200, 100});
+        expect(db.pin(100, p));
+        auto posts = db.pinned_posts();
+        expect(fatal(eq(1UZ, posts.size())));
+        expect(posts[0].command == "setlist"s);
+        expect(posts[0].parameters == R"({"event":"ME2026EU"})"s);
+        expect(eq(10UZ, posts[0].channel_id));
+        expect(eq(7UZ, posts[0].guild_id));
+        expect(messages_of(posts[0]) == "200:1 100:2*"s);
+        expect(sql(path, "SELECT id FROM post") == std::vector{"200"s});
+
+        /* Again, and the other one */
+        expect(db.pin(100, p));
+        expect(db.pin(200, p));
+        posts = db.pinned_posts();
+        expect(fatal(eq(1UZ, posts.size())));
+        expect(messages_of(posts[0]) == "200:1* 100:2*"s);
+        expect(count_rows(path) == std::vector{"1"s, "2"s});
+    };
+
+    "A message of no known post is not stored"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        expect(not db.pin(1, std::nullopt));
+        expect(not db.pin(1, make_post(10, {2})));
+        expect(not db.unpin(1));
+        expect(not db.erase_message(1));
+        expect(count_rows(path) == std::vector{"0"s, "0"s});
+    };
+
+    "An unpinned post is kept, and known when it is pinned again"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        {
+            settings_db db{path};
+            const auto p = make_post(10, {1, 2});
+            db.pin(1, p);
+            db.pin(2, p);
+            expect(db.unpin(1));
+            expect(eq(1UZ, db.pinned_posts().size()));
+            expect(db.unpin(2));
+            expect(db.unpin(2));
+            expect(db.pinned_posts().empty());
+            expect(count_rows(path) == std::vector{"1"s, "2"s});
+        }
+        settings_db db{path};
+        expect(db.pin(2, std::nullopt));
+        const auto posts = db.pinned_posts();
+        expect(fatal(eq(1UZ, posts.size())));
+        expect(messages_of(posts[0]) == "1:1 2:2*"s);
+    };
+
+    "A post goes with its last message"_test = [] {
+        for (const std::uint64_t first : {1, 2}) {
+            temp_dir dir;
+            const auto path = dir.path / "t.db";
+            settings_db db{path};
+            const std::uint64_t second = 3 - first;
+            db.pin(second, make_post(10, {1, 2}));
+            expect(db.erase_message(first));
+            const auto posts = db.pinned_posts();
+            expect(fatal(eq(1UZ, posts.size())));
+            expect(messages_of(posts[0]) == std::format("{0}:{0}*", second));
+            expect(sql(path, "PRAGMA foreign_key_check").empty());
+            expect(db.erase_message(second));
+            expect(count_rows(path) == std::vector{"0"s, "0"s});
+        }
+    };
+
+    "The same setlist can be pinned in two channels"_test = [] {
+        temp_dir dir;
+        settings_db db{dir.path / "t.db"};
+        db.pin(1, make_post(10, {1}));
+        db.pin(2, make_post(20, {2}));
+        expect(eq(2UZ, db.pinned_posts().size()));
+        db.unpin(1);
+        const auto posts = db.pinned_posts();
+        expect(fatal(eq(1UZ, posts.size())));
+        expect(eq(20UZ, posts[0].channel_id));
+    };
+
+    "Every snowflake fits in a post"_test = [] {
+        temp_dir dir;
+        settings_db db{dir.path / "t.db"};
+        constexpr auto max = std::numeric_limits<std::uint64_t>::max();
+        auto p = make_post(max - 1, {max, 1234567890123456789});
+        p.guild_id = max - 2;
+        expect(db.pin(max, p));
+        const auto posts = db.pinned_posts();
+        expect(fatal(eq(1UZ, posts.size())));
+        expect(eq(max - 1, posts[0].channel_id));
+        expect(eq(max - 2, posts[0].guild_id));
+        expect(messages_of(posts[0]) == "18446744073709551615:1* 1234567890123456789:2"s);
+    };
+
+    "Messages refer to their post"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        db.pin(1, make_post(10, {1, 2}));
+        expect(sql(path, "SELECT \"table\", \"from\", \"to\" FROM pragma_foreign_key_list('post_message')") ==
+               std::vector{"post"s, "post_id"s, "id"s});
+        expect(sql(path, "PRAGMA foreign_key_check").empty());
+    };
+
+    "A file from before posts gains their tables and keeps its settings"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        expect(sql(path,
+                   "CREATE TABLE setting (scope INTEGER NOT NULL, owner_id INTEGER NOT NULL, key TEXT NOT NULL,"
+                   " value TEXT NOT NULL, PRIMARY KEY (scope, owner_id, key));"
+                   "INSERT INTO setting VALUES (0, 39, 'k', 'v')").empty());
+        settings_db db{path};
+        expect(db.get(user, 39, "k") == "v"s);
+        expect(db.pin(1, make_post(10, {1})));
+        expect(eq(1UZ, db.pinned_posts().size()));
     };
 }

@@ -40,34 +40,44 @@ benchmark_exe = executable('lookup_benchmark', 'benchmark.cpp',
                            install: get_option('install_tests'))
 benchmark('lookup_performance', benchmark_exe)
 
-if get_option('settings_store')
-  temp_dir_lib = static_library('temp_dir', 'temp_dir.cppm',
-      dependencies: [std_dep],
-  )
+temp_dir_lib = static_library('temp_dir', 'temp_dir.cppm',
+    dependencies: [std_dep],
+)
 
-  db_worker_test = executable('db_worker_test', 'db_worker.cpp',
-                              link_with: [ut_lib, db_worker_lib],
-                              dependencies: [std_dep],
+db_worker_test = executable('db_worker_test', 'db_worker.cpp',
+                            link_with: [ut_lib, db_worker_lib],
+                            dependencies: [std_dep],
+                            install: get_option('install_tests'))
+test('db_worker', db_worker_test, args: [ut_args])
+
+# stdexec-devel has no pkg-config file, but it is only headers
+db_worker_stdexec_test = executable('db_worker_stdexec_test', 'db_worker_stdexec.cpp',
+                                    dependencies: [std_dep],
+                                    install: get_option('install_tests'))
+test('db_worker_stdexec', db_worker_stdexec_test)
+
+settings_db_test = executable('settings_db_test', 'settings_db.cpp',
+                              link_with: [ut_lib, settings_db_lib, temp_dir_lib],
+                              dependencies: [std_dep, dependency('sqlite3')],
+                              link_args: ['-lstdc++exp'],
                               install: get_option('install_tests'))
-  test('db_worker', db_worker_test, args: [ut_args])
+test('settings_db', settings_db_test, args: [ut_args])
 
-  # stdexec-devel has no pkg-config file, but it is only headers
-  db_worker_stdexec_test = executable('db_worker_stdexec_test', 'db_worker_stdexec.cpp',
-                                      dependencies: [std_dep],
-                                      install: get_option('install_tests'))
-  test('db_worker_stdexec', db_worker_stdexec_test)
+settings_test = executable('settings_test', 'settings.cpp',
+                           link_with: [ut_lib, settings_lib, temp_dir_lib],
+                           dependencies: [std_dep],
+                           link_args: ['-lstdc++exp'],
+                           install: get_option('install_tests'))
+test('settings', settings_test, args: [ut_args])
 
-  settings_db_test = executable('settings_db_test', 'settings_db.cpp',
-                                link_with: [ut_lib, settings_db_lib, temp_dir_lib],
-                                dependencies: [std_dep, dependency('sqlite3')],
-                                link_args: ['-lstdc++exp'],
-                                install: get_option('install_tests'))
-  test('settings_db', settings_db_test, args: [ut_args])
+posts_test = executable('posts_test', 'posts.cpp',
+                        link_with: [ut_lib, posts_lib],
+                        dependencies: [std_dep],
+                        install: get_option('install_tests'))
+test('posts', posts_test, args: [ut_args])
 
-  settings_test = executable('settings_test', 'settings.cpp',
-                             link_with: [ut_lib, settings_lib, temp_dir_lib],
-                             dependencies: [std_dep],
-                             link_args: ['-lstdc++exp'],
-                             install: get_option('install_tests'))
-  test('settings', settings_test, args: [ut_args])
-endif
+config_test = executable('config_test', 'config.cpp',
+                         link_with: [ut_lib, config_lib, temp_dir_lib],
+                         dependencies: [std_dep],
+                         install: get_option('install_tests'))
+test('config', config_test, args: [ut_args])

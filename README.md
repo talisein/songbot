@@ -32,9 +32,9 @@ Building
 
 Requires GCC 16, [meson-with-modules](https://git.miku/rpms/meson-with-modules)
 (Meson with C++ modules support; the stock `meson` rejects these build files), and the following libraries
-(`magic_enum`, `dpp`, `prometheus-cpp`, `uni-algo` and `boost::ut` as packaged in [git.miku/rpms](https://git.miku/rpms)):
+(`magic_enum`, `dpp`, `prometheus-cpp`, `uni-algo`, `sqlite_orm` and `boost::ut` as packaged in [git.miku/rpms](https://git.miku/rpms)):
 `dpp`, `magic_enum`, `uni-algo`, `boost::ut`, `libsystemd`, `openssl`, `zlib`,
-`prometheus-cpp`.
+`prometheus-cpp`, `sqlite`, `sqlite_orm`, and `stdexec` for a test.
 
 ```sh
 meson-with-modules setup build
@@ -76,6 +76,12 @@ public_key_file = /run/secrets/public_key
 
 ; Discord user ID of the bot owner (receives startup/shutdown DMs)
 owner_id = 123456789012345678
+
+[database]
+; SQLite file for what the bot remembers: which of its posts are pinned.
+; It is created if missing, but its directory is not. Without this setting or
+; $SONGBOT_DATABASE, nothing is stored.
+path = /data/songbot.db
 ```
 
 ### Credential files
@@ -103,3 +109,7 @@ License
 -------
 
 GNU General Public License v3.0 or later — see [COPYING](COPYING).
+
+The bot links [sqlite_orm](https://git.miku/rpms/sqlite_orm), which is AGPL-3.0
+and patched there. Whoever runs the bot must offer its Discord users the source
+of both.

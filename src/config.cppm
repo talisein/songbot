@@ -25,7 +25,10 @@ export struct bot_config
     std::string api_token;
     std::optional<std::string> public_key;
     std::optional<std::uint64_t> owner_id;
+    /* The SQLite file. Without one, nothing is stored. */
+    std::optional<std::filesystem::path> database;
 };
 
-/* From the file, and what it leaves out from the credentials directory */
+/* From the file, and what it leaves out from the credentials directory, or for
+ * the database from $SONGBOT_DATABASE */
 export std::expected<bot_config, std::exception_ptr> get_config(std::string_view filename = "config.ini");

@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-/* Settings of Discord users and servers, for commands to await. The database
+/* Settings of Discord users and servers, and the pinned posts, for commands to await. The database
  * has a thread of its own, so nothing here blocks except the constructor and
  * close(). */
 export module settings;
@@ -53,6 +53,12 @@ public:
     /* Whether there was one */
     result<bool> co_erase(setting_scope scope, dpp::snowflake owner, std::string key);
 
+    /* As in settings_db */
+    result<bool> co_pin(dpp::snowflake message_id, std::optional<post> p);
+    result<bool> co_unpin(dpp::snowflake message_id);
+    result<bool> co_erase_message(dpp::snowflake message_id);
+    result<std::vector<post>> co_pinned_posts();
+
     /* Finishes what is queued and refuses the rest. Call it when the bot has
      * stopped, while the threads that resume runs on still exist. */
     void close();
@@ -60,3 +66,15 @@ public:
     /* See db_worker */
     std::chrono::steady_clock::duration oldest_operation_age() const;
 };
+
+export enum class pin_result
+{
+    recorded,
+    unpinned,
+    unknown, // not a post that the store or recent_posts has
+};
+
+/* Stores that a message of the bot's is pinned, or no longer is. Both references
+ * must outlive the task. */
+export dpp::task<std::expected<pin_result, std::error_code>>
+record_pin(settings_store& store, const recent_posts& recent, dpp::snowflake message_id, bool pinned);

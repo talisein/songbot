@@ -62,6 +62,15 @@ resolve_song_from_param(std::string_view param, context* ctx,
         return *std::ranges::begin(remaining);
 }
 
+post_parameters
+song_parameters(const Song& song)
+{
+    post_parameters parameters;
+    parameters["song"] = song.name;
+    parameters["producer"] = song.producer;
+    return parameters;
+}
+
 vocadb_enrichment enrich_from_vocadb(const Song& song, context* ctx)
 {
     using namespace std::literals;

@@ -86,32 +86,43 @@ config_lib = static_library('config', 'config.cppm', 'config.cpp',
     dependencies: [std_dep],
 )
 
+# Also used by songbot-export-json, so built without the scraper
+json_lib = static_library('json_module', 'json.cppm',
+    cpp_args: ['-DNLOHMANN_JSON_BUILD_MODULES'],
+    dependencies: [std_dep, nlohmann_json_dep],
+)
+
+posts_lib = static_library('posts', 'posts.cppm', 'posts.cpp',
+    link_with: [json_lib],
+    dependencies: [std_dep],
+)
+
+# THE SETTINGS STORE: see docs/settings-store.md
+
+# Knows neither D++ nor SQLite
+db_worker_lib = static_library('db_worker', 'async.cppm', 'db_worker.cppm',
+    dependencies: [std_dep],
+)
+
+# sqlite_orm is private, so that nothing but settings_db.cpp can import it
+settings_db_lib = static_library('settings_db', 'settings_db.cppm', 'settings_db.cpp', sqlite_orm_module_src,
+    cpp_private_module_interfaces: [sqlite_orm_module_src],
+    link_with: [posts_lib],
+    dependencies: [std_dep, sqlite_orm_dep],
+)
+
+settings_lib = static_library('settings', 'dpp_sender.cppm', 'settings.cppm', 'settings.cpp',
+    link_with: [db_worker_lib, settings_db_lib, errors_lib, dpp_module_lib],
+    dependencies: [std_dep],
+)
+
 bot_lib = static_library('bot',
     'bot.cppm',
     'bot-command.cpp',
     'bot-context.cpp',
-    link_with: [concerts_lib, dpp_module_lib, prometheus_lib, config_lib, netstat_lib, systemd_lib],
+    link_with: [concerts_lib, dpp_module_lib, prometheus_lib, config_lib, netstat_lib, systemd_lib, settings_lib],
     dependencies: [std_dep],
 )
-
-# Nothing in the bot uses this yet: see the option's description
-if get_option('settings_store')
-  # Knows neither D++ nor SQLite
-  db_worker_lib = static_library('db_worker', 'async.cppm', 'db_worker.cppm',
-      dependencies: [std_dep],
-  )
-
-  # sqlite_orm is private, so that nothing but settings_db.cpp can import it
-  settings_db_lib = static_library('settings_db', 'settings_db.cppm', 'settings_db.cpp', sqlite_orm_module_src,
-      cpp_private_module_interfaces: [sqlite_orm_module_src],
-      dependencies: [std_dep, sqlite_orm_dep],
-  )
-
-  settings_lib = static_library('settings', 'dpp_sender.cppm', 'settings.cppm', 'settings.cpp',
-      link_with: [db_worker_lib, settings_db_lib, errors_lib, dpp_module_lib],
-      dependencies: [std_dep],
-  )
-endif
 
 reconcile_sekai = executable('reconcile_sekai', 'reconcile_sekai.cpp',
     link_with: [markup_lib],
@@ -125,12 +136,6 @@ project_version = custom_target('version.hpp',
     output: 'version.hpp',
     command: [python3, files('gen_version.py'), '@INPUT@', '@OUTPUT@', meson.project_version()],
     build_always_stale: true,
-)
-
-# Also used by songbot-export-json, so built without the scraper
-json_lib = static_library('json_module', 'json.cppm',
-    cpp_args: ['-DNLOHMANN_JSON_BUILD_MODULES'],
-    dependencies: [std_dep, nlohmann_json_dep],
 )
 
 vocadb_interface_lib = static_library('vocadb_interface', 'vocadb.cppm', 'localvoid.cppm',

@@ -275,7 +275,13 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
         when_any_result.index() == 0)
     {
         const dpp::button_click_t click_event = when_any_result.get<0>();
-        if (auto res = co_await reply_and_followup(click_event, build_msgs(false, std::nullopt), ctx); !res) {
+        post_parameters parameters;
+        parameters["producer"] = std::to_string(artist->id); // VocaDB's
+        if (include_last) {
+            parameters["include_last"] = "true";
+        }
+        if (auto res = co_await post_publicly(click_event, build_msgs(false, std::nullopt), ctx, cmd_name,
+                                              std::move(parameters), nullptr, nullptr); !res) {
             producer_reveal_failure_counter->Increment();
             co_return res;
         }

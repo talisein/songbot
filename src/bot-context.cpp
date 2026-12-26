@@ -26,6 +26,7 @@ import concerts;
 import config;
 import netstat;
 import systemd;
+import settings;
 
 namespace
 {
@@ -96,6 +97,8 @@ context::context(std::string_view config_filename, build_version version) :
     setup_metrics();
 
     setup_bot();
+
+    setup_store();
 }
 
 dpp::task<void> context::on_ready(const dpp::ready_t& event)
@@ -200,11 +203,64 @@ dpp::task<void> context::on_slashcommand(const dpp::slashcommand_t& event)
         co_return;
     }
 
-    auto res = co_await it->second->on_slashcommand(event);
-    if (!res) {
-        log_error("/{} failed: {}:{}", it->first, res.error().message(), res.error().value());
+    try {
+        auto res = co_await it->second->on_slashcommand(event);
+        if (!res) {
+            log_error("/{} failed: {}:{}", it->first, res.error().message(), res.error().value());
+        }
+    } catch (const dpp::task_cancelled_exception&) {
+        /* The bot is stopping. Not logged, because the cluster may be halfway
+         * through its destructor. */
     }
     co_return;
+}
+
+/* Discord sends this when a message is pinned or unpinned, as well as edited */
+dpp::task<void> context::on_message_update(const dpp::message_update_t& event)
+{
+    if (event.msg.author.id != bot->me.id) {
+        co_return;
+    }
+    const auto id = event.msg.id;
+    const bool pinned = event.msg.pinned;
+    try {
+        const auto res = co_await record_pin(*store, posted, id, pinned);
+        if (!res) {
+            log_error("Couldn't store that message {} is {}: {}", id.str(), pinned ? "pinned" : "not pinned",
+                      res.error().message());
+        } else if (*res == pin_result::recorded) {
+            log_info("Message {} is pinned", id.str());
+        } else if (*res == pin_result::unknown && pinned) {
+            log_info("Message {} is pinned, but I don't remember posting it", id.str());
+        }
+    } catch (const dpp::task_cancelled_exception&) {
+        /* As in on_slashcommand */
+    }
+}
+
+dpp::task<void> context::forget_message(dpp::snowflake id)
+{
+    posted.forget(id);
+    try {
+        if (const auto res = co_await store->co_erase_message(id); !res) {
+            log_error("Couldn't erase message {}: {}", id.str(), res.error().message());
+        }
+    } catch (const dpp::task_cancelled_exception&) {
+        /* As in on_slashcommand */
+    }
+}
+
+/* Of anybody's message: the event doesn't say whose it was */
+dpp::task<void> context::on_message_delete(const dpp::message_delete_t& event)
+{
+    co_await forget_message(event.id);
+}
+
+dpp::task<void> context::on_message_delete_bulk(const dpp::message_delete_bulk_t& event)
+{
+    for (const auto id : event.deleted) {
+        co_await forget_message(id);
+    }
 }
 
 
@@ -244,6 +300,28 @@ context::setup_bot()
     bot->on_ready(std::bind_front<&context::on_ready>(this));
 
     bot->on_autocomplete(std::bind_front<&context::on_autocomplete>(this));
+}
+
+/* After setup_bot(), which makes the log */
+void
+context::setup_store()
+{
+    if (!config.database) {
+        log_info("No database configured, so pinned posts are not recorded");
+        return;
+    }
+    try {
+        store.emplace(*config.database, [this](std::function<void()> fn) { bot->queue_work(1, std::move(fn)); });
+    } catch (const std::exception& e) {
+        /* The setlists don't need it */
+        log_error("Going on without the database {}: {}", config.database->string(), e.what());
+        return;
+    }
+    log_info("Using the database {}", config.database->string());
+
+    bot->on_message_update(std::bind_front<&context::on_message_update>(this));
+    bot->on_message_delete(std::bind_front<&context::on_message_delete>(this));
+    bot->on_message_delete_bulk(std::bind_front<&context::on_message_delete_bulk>(this));
 }
 
 void

@@ -203,4 +203,33 @@ int main()
         settings_store store{dir.path / "t.db", pool.resume()};
         expect(eq(20UZ, wait(store.co_get_all(setting_scope::user, id))->size()));
     };
+
+    "Pins of known posts are recorded"_test = [] {
+        temp_dir dir;
+        executor pool;
+        const auto path = dir.path / "t.db";
+        const dpp::snowflake id{1234567890123456789};
+        {
+            settings_store store{path, pool.resume()};
+            recent_posts recent;
+            expect(wait(record_pin(store, recent, id, true)) == pin_result::unknown);
+            expect(wait(record_pin(store, recent, id, false)) == pin_result::unknown);
+            expect(wait(store.co_pinned_posts())->empty());
+
+            recent.add({"setlist", "{}", 10, 7, {{id, 1}}});
+            expect(wait(record_pin(store, recent, id, true)) == pin_result::recorded);
+            const auto posts = wait(store.co_pinned_posts()).value();
+            expect(fatal(eq(1UZ, posts.size())));
+            expect(posts[0].command == "setlist"s);
+            expect(wait(record_pin(store, recent, id, false)) == pin_result::unpinned);
+            expect(wait(store.co_pinned_posts())->empty());
+        }
+        /* After a restart only the file knows it */
+        settings_store store{path, pool.resume()};
+        recent_posts recent;
+        expect(wait(record_pin(store, recent, id, true)) == pin_result::recorded);
+        expect(eq(1UZ, wait(store.co_pinned_posts())->size()));
+        expect(wait(store.co_erase_message(id)) == true);
+        expect(wait(store.co_pinned_posts())->empty());
+    };
 }

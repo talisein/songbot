@@ -80,6 +80,34 @@ auto settings_store::co_erase(setting_scope scope, dpp::snowflake owner, std::st
     })), resume);
 }
 
+auto settings_store::co_pin(dpp::snowflake message_id, std::optional<post> p) -> result<bool>
+{
+    return as_task(worker.run("pin", checked([this, message_id, p = std::move(p)] {
+        return db.pin(message_id, p);
+    })), resume);
+}
+
+auto settings_store::co_unpin(dpp::snowflake message_id) -> result<bool>
+{
+    return as_task(worker.run("unpin", checked([this, message_id] {
+        return db.unpin(message_id);
+    })), resume);
+}
+
+auto settings_store::co_erase_message(dpp::snowflake message_id) -> result<bool>
+{
+    return as_task(worker.run("erase_message", checked([this, message_id] {
+        return db.erase_message(message_id);
+    })), resume);
+}
+
+auto settings_store::co_pinned_posts() -> result<std::vector<post>>
+{
+    return as_task(worker.run("pinned_posts", checked([this] {
+        return db.pinned_posts();
+    })), resume);
+}
+
 void settings_store::close()
 {
     worker.close();
@@ -88,4 +116,22 @@ void settings_store::close()
 std::chrono::steady_clock::duration settings_store::oldest_operation_age() const
 {
     return worker.oldest_operation_age();
+}
+
+dpp::task<std::expected<pin_result, std::error_code>>
+record_pin(settings_store& store, const recent_posts& recent, dpp::snowflake message_id, bool pinned)
+{
+    std::expected<bool, std::error_code> known;
+    if (pinned) {
+        known = co_await store.co_pin(message_id, recent.find(message_id));
+    } else {
+        known = co_await store.co_unpin(message_id);
+    }
+    if (!known) {
+        co_return std::unexpected(known.error());
+    }
+    if (!*known) {
+        co_return pin_result::unknown;
+    }
+    co_return pinned ? pin_result::recorded : pin_result::unpinned;
 }

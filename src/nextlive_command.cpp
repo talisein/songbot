@@ -144,7 +144,13 @@ nextlive_command::on_slashcommand(const dpp::slashcommand_t event)
     msg.add_component_v2(text);
   }
 
-  co_return co_await handle_reply(event.co_reply(msg), ctx, nextlive_success_counter, nextlive_failure_counter);
+  post_parameters parameters;
+  if (requested_tour) {
+    parameters["tour"] = tour_to_string(*requested_tour);
+  }
+  std::vector<dpp::message> messages(1, std::move(msg));
+  co_return co_await post_publicly(event, std::move(messages), ctx, cmd_name, std::move(parameters),
+                                   nextlive_success_counter, nextlive_failure_counter);
 }
 
 std::expected<dpp::interaction_response, std::error_code>

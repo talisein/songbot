@@ -2,8 +2,8 @@
 
 Settings of Discord users and servers, in an SQLite file, for commands to `co_await`. Added 2026-12-26.
 
-**The bot does not use it yet.** It is only built with `-Dsettings_store=true`, which pull request CI sets and
-the `Containerfile` doesn't. See "Connecting it to the bot" before using it in a command.
+The same file has the pinned posts, the only thing the bot stores so far. No command has settings yet. See "In the bot"
+before using it in one.
 
 ## Using it
 
@@ -47,7 +47,8 @@ command -> settings_store -> as_task (dpp::task) -> db_worker::run (sender) -> s
 | Module | What it does |
 |---|---|
 | `settings` | `settings_store`, the API above |
-| `settings_db` | The table and the queries. The only code that sees sqlite_orm, whose module is private to its library |
+| `posts` | What a post is, and `recent_posts`, the bot's memory of them. Knows neither D++ nor SQLite |
+| `settings_db` | The tables and the queries. The only code that sees sqlite_orm, whose module is private to its library |
 | `db_worker` | Runs functions one at a time on one thread. Knows neither D++, SQLite nor Prometheus. The code is in `db_worker.inl` |
 | `async` | The names from `std::execution` that the others use, until libstdc++ has them |
 | `dpp_sender` | `as_task()`, which makes a `dpp::task` of a sender |
@@ -73,9 +74,9 @@ using-declarations; `get_stop_token` comes from `std`, the rest from `std::execu
 `as_task` only takes senders whose errors are all `std::error_code`; `then` and others add
 `std::exception_ptr`, which it would have to learn first.
 
-## Changing the table
+## Changing the tables
 
-The struct `setting_row` in `settings_db.cpp` is the table: sqlite_orm reads its members by reflection.
+The structs `..._row` in `settings_db.cpp` are the tables: sqlite_orm reads their members by reflection.
 
 - **On opening a file**, `sync_schema_simulate()` says what sqlite_orm would do. Unless that is nothing, a new
   table or new columns, the constructor throws and leaves the file alone. sqlite_orm would otherwise drop
@@ -84,12 +85,14 @@ The struct `setting_row` in `settings_db.cpp` is the table: sqlite_orm reads its
   `default_value`.
 - An older songbot refuses a file that a newer one added a column to, so a rollback would need the backup.
 - **sqlite_orm does not notice a changed type.** Don't change one, nor the numbers of `setting_scope`.
+- **`insert(object)` leaves out the primary key.** Use `replace()`, or SQLite picks the ID.
 - IDs are stored as `int64`. They come back intact, but SQLite sees those above 2^63 as negative.
 
 ## Tests
 
-`test/db_worker.cpp`, `test/db_worker_stdexec.cpp`, `test/settings_db.cpp` and `test/settings.cpp`. Await with the
-`wait()` in `test/settings.cpp` and not `dpp::task::sync_wait()`, which can miss its wakeup.
+`test/db_worker.cpp`, `test/db_worker_stdexec.cpp`, `test/settings_db.cpp`, `test/settings.cpp` and
+`test/posts.cpp`. Await with the `wait()` in `test/settings.cpp` and not `dpp::task::sync_wait()`, which can miss its
+wakeup.
 
 ## Packages
 
@@ -112,23 +115,48 @@ The struct `setting_row` in `settings_db.cpp` is the table: sqlite_orm reads its
 - **Known and left alone:** GCC 15 and 16 count references to a coroutine's frame without atomics
   ([PR127320](https://gcc.gnu.org/PR127320)). At worst that leaks one frame, and ThreadSanitizer reports it.
 
-## Connecting it to the bot
+## In the bot
 
-None of this is done or tested.
+`context::store` holds it, if `config.ini` has a `path` under `[database]` or `$SONGBOT_DATABASE` is set. On 39music
+it is `/data/songbot.db`, on the volume `songbot-data`.
 
-1. **Build:** link `settings_lib` into `bot_lib`, and turn the option on in the `Containerfile` or remove it.
-2. **Config:** a path for the file, and a volume for it in 39music's `songbot.container`, labelled `:z` and not
-   `:Z`, because the backup's container needs it too.
-3. **Lifetime:** declare the store in `context` after `metric_registry` and **before `bot`**, so that it outlives
-   D++'s threads. Call `close()` after `bot->start()` returns.
-4. **Resuming:** give it
-   `[this](std::function<void()> fn) { bot->queue_work(1, std::move(fn)); }`.
-5. **Cancellation:** catch `dpp::task_cancelled_exception` in `context::on_slashcommand`. Uncaught, it leaks the
-   event's coroutine and the user gets no reply.
-6. **Licence:** sqlite_orm is AGPL-3.0 and patched, so Discord users must be shown where the source is, for
-   example in the bot's profile. The public source must match what is deployed, sqlite_orm's patch included.
+- **It is optional.** Without a setting, or if the file can't be used, the bot logs that and runs without it. Check
+  `ctx->store` before using it.
+- **Lifetime.** It is declared before `bot`, to outlive D++'s threads, and `main` closes it after `bot->start()`
+  returns.
+- **Cancellation.** `context::on_slashcommand` catches `dpp::task_cancelled_exception`. An event handler of your own
+  has to do that too: uncaught, it leaks the event's coroutine.
+- **Licence.** sqlite_orm is AGPL-3.0 and patched, so Discord users must be shown where the source is, for example in
+  the bot's profile. The public source must match what is deployed, sqlite_orm's patch included.
+
+### Pinned posts
+
+If somebody pins a message that a command posted in public, the store keeps what it is. The bot only records this so
+far. It is meant for editing those messages at startup, when a setlist has grown.
+
+| Table | Columns |
+|---|---|
+| `post` | `id`, `command`, `parameters` (JSON), `channel_id`, `guild_id` (0 in a DM) |
+| `post_message` | `message_id`, `post_id`, `number` (from 1), `pinned` |
+
+- `post_publicly()` sends a command's messages and remembers them in `recent_posts`, **in memory**. Discord sends
+  `MESSAGE_UPDATE` for a pin, and `record_pin()` then stores the post with all its messages.
+- So a post from before the last restart isn't recognized, unless it was pinned before. The bot logs that.
+- `post.id` is the ID of the first message the post had when it was stored. It stays when that message is deleted.
+- Unpinning keeps the rows, so that the post is recognized if it is pinned again. Deleting its last message removes it.
+- The parameters have to be enough to write the post again: what was found, not what the user typed.
+
+For whoever writes the editing:
+
+- **`pinned` can be wrong.** Pins, unpins and deletions while the bot is down are missed, and two events in quick
+  succession may be handled in either order. Ask Discord for each message, and erase those that are gone (404) or out
+  of reach (403).
+- **A setlist can outgrow its messages.** Another one can't be put between those that are there.
+- There are no such events where the bot isn't a member, nor with `public_key` set, which means no gateway.
 
 ### Backup
+
+Not set up yet.
 
 Don't back up the live file: with WAL, the data is spread over two. Before restic runs, a one-shot container with
 the volume makes a consistent copy, for which the bot can keep running:
@@ -144,6 +172,8 @@ Restic then backs up only `/data/backup`. Its unit should have `Requires=` and `
 copy stops the backup and the alert for missing backups fires. Try a restore.
 
 ### Metrics
+
+Not written yet.
 
 All with the prefix `songbot_db_`. The store takes a `db_observer`, which is told about every operation.
 

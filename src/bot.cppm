@@ -24,6 +24,8 @@ import dpp;
 import prometheus;
 import config;
 import songbot.errors;
+import settings;
+export import posts;
 
 namespace std {
 
@@ -132,6 +134,13 @@ public:
     std::unique_ptr<prometheus::Exposer> metric_exposer;
     std::shared_ptr<prometheus::Registry> metric_registry;
 
+    /* Only what was posted since the start, and only with a store */
+    recent_posts posted;
+
+    /* If a database is configured and usable. Before bot, because the bot's
+     * threads use it until they are gone. */
+    std::optional<settings_store> store;
+
     std::unique_ptr<dpp::cluster> bot;
 
     /* By name. Fill this before starting the bot. */
@@ -162,11 +171,16 @@ public:
 private:
     void setup_metrics();
     void setup_bot();
+    void setup_store();
     void update_connection_metrics();
 
     dpp::task<void> on_ready(const dpp::ready_t& event);
     dpp::task<void> on_slashcommand(const dpp::slashcommand_t& event);
     void on_autocomplete(const dpp::autocomplete_t& event);
+    dpp::task<void> on_message_update(const dpp::message_update_t& event);
+    dpp::task<void> on_message_delete(const dpp::message_delete_t& event);
+    dpp::task<void> on_message_delete_bulk(const dpp::message_delete_bulk_t& event);
+    dpp::task<void> forget_message(dpp::snowflake id);
 
 public:
     prometheus::Family<prometheus::Counter>* slashcommand_counter;
@@ -259,6 +273,14 @@ reply_and_followup(const Event& event, std::ranges::forward_range auto&& rng, co
     }
     co_return {};
 }
+
+/* Replies with the first message, follows up with the rest, and remembers them
+ * as a post of the command, to be stored if somebody pins one. The parameters
+ * should be enough to write the post again. The counters may be null. */
+export dpp::task<std::expected<void, std::error_code>>
+post_publicly(const dpp::interaction_create_t& event, std::vector<dpp::message> messages, context* ctx,
+              std::string_view command, post_parameters parameters,
+              prometheus::Counter* success_counter, prometheus::Counter* failure_counter);
 
 /* A reply with Next and Previous buttons until nobody has used them for five
  * minutes. make_page gets the index to start from. */

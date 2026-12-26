@@ -40,6 +40,10 @@ std::expected<Song, std::string>
 resolve_song_from_param(std::string_view param, context* ctx,
                         std::function<std::expected<Song, std::string>(std::string_view)> name_fallback);
 
+/* For post_publicly(). Not what the user typed: that could find another song once
+ * there are more. */
+post_parameters song_parameters(const Song& song);
+
 vocadb_enrichment enrich_from_vocadb(const Song& song, context* ctx);
 
 class song_card_component : public dpp::component

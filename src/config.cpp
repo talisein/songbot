@@ -129,6 +129,12 @@ get_config(std::string_view filename)
 
     }
 
+    if (ini && !ini.value()["database"]["path"].empty()) {
+        res.database = ini.value()["database"]["path"];
+    } else if (const char* path = std::getenv("SONGBOT_DATABASE"); path && *path) {
+        res.database = path;
+    }
+
     /* Default to $CREDENTIALS_DIRECTORY/api_token if no api_token */
     if (res.api_token.size() == 0) {
         do {

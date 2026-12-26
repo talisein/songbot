@@ -56,7 +56,9 @@ To add one, create `src/{name}_command.cpp`, an implementation unit of `commands
 
 ### Settings Store
 
-Settings of Discord users and servers in an SQLite file, awaitable from commands: the modules `settings`, `settings_db`, `db_worker`, `async` and `dpp_sender`. **The bot does not use it yet**, and it is only built with `-Dsettings_store=true`, as pull request CI does. Read `docs/settings-store.md` before using or changing it: how to call it and add queries, what the bot needs first, and the plans for backup and metrics.
+An SQLite file, awaitable from commands: the modules `settings`, `settings_db`, `db_worker`, `async` and `dpp_sender`. It has room for settings of Discord users and servers, which no command uses yet, and keeps which public posts are pinned (with the module `posts`). The bot runs without it if no database is configured. Read `docs/settings-store.md` before using or changing it: how to call it and add queries, the tables, and the plans for backup and metrics.
+
+A command posts in public with `post_publicly()`, not `reply_and_followup()`, so that a pin is recognized.
 
 ### Data Pipeline
 
@@ -73,7 +75,7 @@ CI runs it, so there is no need to build it to add a song or concert:
 - **magic_enum** — Enum reflection for virtual singer enums. Not a wrap: the `magic_enum-devel` RPM from git.miku/rpms/magic_enum, whose updates reach CI with the next SDK rebuild
 - **uni-algo** — Unicode normalization for song name matching. See "RPMs from git.miku/rpms" below.
 - **prometheus-cpp** — Metrics/monitoring. See "RPMs from git.miku/rpms" below.
-- **sqlite_orm** — SQLite, for the settings store only. See "RPMs from git.miku/rpms" below.
+- **sqlite_orm** — SQLite, for the settings store. AGPL. See "RPMs from git.miku/rpms" below.
 - **stdexec** — Fedora's, for one test of the settings store
 - **libsystemd** — `sd_notify` readiness notification
 - **boost::ut** — Unit test framework (compiled as a module in `test/ut.cppm`). See "RPMs from git.miku/rpms" below.
