@@ -18,6 +18,9 @@ name: PR Build
 
 on:
   pull_request:
+    # Only skips a pull request that changes nothing else
+    paths-ignore:
+      - 'docs/**'
 
 jobs:
   build:

@@ -56,14 +56,7 @@ To add one, create `src/{name}_command.cpp`, an implementation unit of `commands
 
 ### Settings Store
 
-Settings of Discord users and servers in an SQLite file. **The bot does not use it yet**: it is only built with `-Dsettings_store=true`, as pull request CI does. Commands would await `settings_store` (module `settings`), which puts together:
-
-- `settings_db` — synchronous, and the only code that sees sqlite_orm, whose module is private to its library. It refuses a file whose tables sqlite_orm would drop columns or rows from. sqlite_orm does not notice a column whose type changed.
-- `db_worker` — runs queries one at a time on its own thread. `run()` returns a sender in the manner of `std::execution`, completing with a value, an error or stopped. It knows neither D++, SQLite nor Prometheus.
-- `async` — the names from `std::execution` that `db_worker` needs, until libstdc++ has them. `test/db_worker_stdexec.cpp` compiles `db_worker.inl` against stdexec instead, to show that the switch will work.
-- `dpp_sender` — `as_task()` makes a `dpp::task` of a sender. An operation that was stopped throws `dpp::task_cancelled_exception`.
-
-Before the bot uses it: declare the store before `bot` in `context` and `close()` it after `bot->start()` returns; catch `dpp::task_cancelled_exception` in `context::on_slashcommand`; and show users where the source is, because sqlite_orm is AGPL.
+Settings of Discord users and servers in an SQLite file, awaitable from commands: the modules `settings`, `settings_db`, `db_worker`, `async` and `dpp_sender`. **The bot does not use it yet**, and it is only built with `-Dsettings_store=true`, as pull request CI does. Read `docs/settings-store.md` before using or changing it: how to call it and add queries, what the bot needs first, and the plans for backup and metrics.
 
 ### Data Pipeline
 
@@ -86,6 +79,13 @@ CI runs it, so there is no need to build it to add a song or concert:
 - **boost::ut** — Unit test framework (compiled as a module in `test/ut.cppm`). See "RPMs from git.miku/rpms" below.
 
 **RPMs from git.miku/rpms:** `magic_enum-devel`, `dpp-static` (static, with songbot's D++ patches), `uni-algo-devel` and `ut-devel` (header-only), `sqlite_orm-devel` (header-only, with a patch that its module needs for `-freflection`), and `prometheus-cpp-devel` (shared, so `songbot-runtime` has `prometheus-cpp`). There are no wraps for them: change them in their own repositories. A published version reaches CI with the next `sdk-update.yml` run, on Mondays or dispatched by hand.
+
+## Notes
+
+`docs/` holds longer notes for people and agents. A change there alone starts no workflow, so nothing that is built or published belongs in it.
+
+- `docs/settings-store.md` — the SQLite settings store
+- `docs/dpp-compile-time.md` — why files that use D++ compile slowly
 
 ## Testing
 

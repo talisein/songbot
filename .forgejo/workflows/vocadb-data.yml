@@ -17,9 +17,12 @@ on:
     paths:
       - 'src/songs-table.cppm'
       - 'src/concerts-setlists.cpp'
-  # No paths here. What matters is whether data is missing, and the check job
-  # answers that however the branch got to its current state.
+  # Hardly any paths here. What matters is whether data is missing, and the
+  # check job answers that however the branch got to its current state. Only a
+  # pull request that changes nothing but notes is skipped.
   pull_request:
+    paths-ignore:
+      - 'docs/**'
   # Retries whatever an earlier run could not fetch
   schedule:
     - cron: '30 15 * * *'

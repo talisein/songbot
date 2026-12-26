@@ -9,7 +9,8 @@ many times slower, with or without modules. `dpp.cppm`, the standard headers and
 exports are not the cause.
 
 songbot keeps `-freflection` anyway: it is a place to experiment with new C++, and reflection should stay
-available. Nothing in songbot uses reflection itself yet. magic_enum does.
+available. magic_enum uses it, and so does the settings store (`docs/settings-store.md`), whose table is a
+reflected struct.
 
 **Measure again after a GCC upgrade**, with the test at the end.
 
@@ -85,6 +86,7 @@ without them all 5 tests passed and the JSON export was identical, enum names in
 - magic_enum falls back to parsing `__PRETTY_FUNCTION__`, which only handles enum values in a limited range.
   songbot's current enums fit.
 - `import std` no longer provides `<meta>`.
+- The settings store no longer compiles: `settings_db.cpp` would have to list its columns.
 - It is all or nothing. A `dpp` module built without the flag can't be imported by files built with it:
   GCC reports conflicting imported declarations.
 
