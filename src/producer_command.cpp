@@ -19,7 +19,6 @@ module commands;
 
 import std;
 import :factories;
-import :setlist_message;
 import bot;
 import dpp;
 import prometheus;
@@ -253,7 +252,7 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
         return result;
     };
 
-    const auto reveal_click_key = (can_post_setlist_publicly(event, *ctx) || song_list.size() <= 5)
+    const auto reveal_click_key = (can_post_publicly(event, *ctx) || song_list.size() <= 5)
         ? std::make_optional<std::string>(ctx->keygen())
         : std::nullopt;
 

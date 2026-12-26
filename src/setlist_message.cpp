@@ -19,7 +19,6 @@ module commands;
 
 import std;
 import :setlist_message;
-import bot;
 import dpp;
 import concerts;
 import vocadb;
@@ -30,22 +29,6 @@ import text;
 
 namespace {
     constexpr std::size_t DISCORD_REPLY_LIMIT = 4000UZ;
-}
-
-bool
-can_post_setlist_publicly(const dpp::slashcommand_t& event, const context& ctx)
-{
-    if (ctx.config.owner_id && event.command.usr.id == *ctx.config.owner_id) {
-        return true;
-    }
-    if (!event.command.guild_id) {
-        return true;
-    }
-    auto it = event.command.resolved.member_permissions.find(event.command.usr.id);
-    if (it == event.command.resolved.member_permissions.end()) {
-        return false;
-    }
-    return static_cast<bool>(it->second & dpp::p_pin_messages);
 }
 
 std::vector<std::string>
@@ -97,15 +80,15 @@ get_header_lines(const Concert& concert)
     return headers;
 }
 
-bool
-is_concert_spoiler(const Concert& concert)
-{
-    using namespace std::literals;
-    return (std::chrono::system_clock::now() -
-            static_cast<std::chrono::sys_days>(concert.last_date.value_or(concert.date))) < 36h;
-}
-
 namespace {
+    bool
+    is_concert_spoiler(const Concert& concert)
+    {
+        using namespace std::literals;
+        return (std::chrono::system_clock::now() -
+                static_cast<std::chrono::sys_days>(concert.last_date.value_or(concert.date))) < 36h;
+    }
+
     void
     track_singer_emoji(std::ostream& os, const SetlistTrack& track, const Song& song)
     {

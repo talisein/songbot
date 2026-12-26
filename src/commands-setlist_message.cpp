@@ -19,14 +19,11 @@
 module commands:setlist_message;
 
 import std;
-import bot;
 import dpp;
 import concerts;
 import songs;
 
 std::vector<std::string> get_header_lines(const Concert& concert);
-bool can_post_setlist_publicly(const dpp::slashcommand_t& event, const context& ctx);
-bool is_concert_spoiler(const Concert& concert);
 
 /* What to add to a song's line */
 using line_suffix = std::string (*)(const Concert& concert, const Song& song);

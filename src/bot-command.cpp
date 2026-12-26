@@ -40,3 +40,19 @@ iface_command::get_command()
     cmd.set_interaction_contexts(contexts);
     return cmd;
 }
+
+bool
+can_post_publicly(const dpp::slashcommand_t& event, const context& ctx)
+{
+    if (ctx.config.owner_id && event.command.usr.id == *ctx.config.owner_id) {
+        return true;
+    }
+    if (!event.command.guild_id) {
+        return true;
+    }
+    auto it = event.command.resolved.member_permissions.find(event.command.usr.id);
+    if (it == event.command.resolved.member_permissions.end()) {
+        return false;
+    }
+    return static_cast<bool>(it->second & dpp::p_pin_messages);
+}

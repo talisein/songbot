@@ -218,6 +218,10 @@ context::log_warning(std::format_string<Args...> fmt, Args&&... args)
     log<dpp::ll_warning>(std::move(fmt), std::forward<Args>(args)...);
 }
 
+/* Whether the user may have a reply posted to the channel: the owner, anyone
+ * in a DM, and in a server who may pin messages */
+export bool can_post_publicly(const dpp::slashcommand_t& event, const context& ctx);
+
 /* Awaits a reply, and logs and counts how it went */
 export template <typename Awaitable>
 dpp::task<std::expected<void, std::error_code>>

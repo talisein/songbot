@@ -103,7 +103,7 @@ dpp::task<std::expected<void, std::error_code>>
 setlist_command::reply_multimessage(const dpp::slashcommand_t& event,
                                     const Concert& concert)
 {
-    const bool can_post = can_post_setlist_publicly(event, *ctx);
+    const bool can_post = can_post_publicly(event, *ctx);
     const auto reveal_click_key = can_post
         ? std::make_optional<std::string>(ctx->keygen())
         : std::nullopt;
