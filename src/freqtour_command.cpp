@@ -20,8 +20,6 @@ import reply_handler;
 import concerts;
 import songs;
 import songbot.errors;
-import vocadb.api;
-import vocadb.songs;
 import magic_enum;
 
 #include "freqtour_command.hpp"

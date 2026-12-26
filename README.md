@@ -47,7 +47,7 @@ To regenerate the song/concert database from VocaDB:
 ```sh
 meson-with-modules setup build -Dbuild_anidb_sourcegen=true
 meson-with-modules compile -C build
-./build/src/vocadb-scraper   # writes src/gen/*.cppm
+./build/src/vocadb-scraper   # writes src/gen/*.cpp
 ```
 
 Use a fresh build directory if yours was made by the stock `meson`. After a

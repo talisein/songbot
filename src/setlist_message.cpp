@@ -17,7 +17,7 @@
 */
 
 import concerts;
-import vocadb.events;
+import vocadb;
 import uni_algo;
 
 #include "setlist_message.hpp"

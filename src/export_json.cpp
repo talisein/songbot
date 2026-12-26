@@ -22,8 +22,7 @@ import magic_enum;
 import songs;
 import concerts;
 import games;
-import vocadb.api;
-import vocadb.songs;
+import vocadb;
 
 #include "export_json.hpp"
 

@@ -19,7 +19,6 @@
 import songs;
 import reply_handler;
 import concerts;
-import vocadb.events;
 import songbot.errors;
 import uni_algo;
 

@@ -15,9 +15,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-module;
-
-export module vocadb.api;
+/* What VocaDB knows about the songs and concerts. src/gen/ has the data. */
+export module vocadb;
 
 import std;
 
@@ -177,5 +176,9 @@ export namespace vocadb
     std::span<const web_link> web_links;
     std::span<const std::string_view> culture_codes;
   };
+
+  /* In the order of our own songs and concerts when they were scraped */
+  extern const std::span<const song> songs;
+  extern const std::span<const release_event> events;
 
 } // namespace vocadb

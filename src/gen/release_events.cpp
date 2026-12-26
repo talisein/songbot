@@ -18,12 +18,9 @@
 
 /* THIS IS A GENERATED FILE, DO NOT EDIT DIRECTLY */
 
-module;
-
-export module vocadb.events;
+module vocadb;
 
 import std;
-import vocadb.api;
 
 namespace vocadb {
 
@@ -4934,7 +4931,7 @@ constexpr std::string_view release_event_file_ext_tiny_thumb_13226;
 
 constexpr picture picture_release_event_13226 = { R"XYX(image/webp)XYX"sv, std::nullopt, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainOrig/13226.webp?v=1)XYX"sv, release_event_pic_orig_13226, release_event_mime_type_orig_13226, release_event_file_ext_orig_13226, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainSmall/13226.webp?v=1)XYX"sv, release_event_pic_small_thumb_13226, release_event_mime_type_small_thumb_13226, release_event_file_ext_small_thumb_13226, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainThumb/13226.webp?v=1)XYX"sv, release_event_pic_thumb_13226, release_event_mime_type_thumb_13226, release_event_file_ext_thumb_13226, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainTiny/13226.webp?v=1)XYX"sv, release_event_pic_tiny_thumb_13226, release_event_mime_type_tiny_thumb_13226, release_event_file_ext_tiny_thumb_13226  };
 
-export constexpr std::array<release_event, 75> events {{
+constexpr std::array<release_event, 75> events_table {{
   {R"XYX(ミクFES'09（夏）, Miku FES'09 (Natsu))XYX"sv, "Concert"sv, 2009y/8/31, R"XYX(Hatsune Miku's 2nd anniversary festival.
 
 **Concert Schedule**:
@@ -5427,5 +5424,6 @@ Art by [緜](https://vocadb.net/Ar/186084).)XYX"sv, 2026y/8/30, 12251, picture_r
   {std::nullopt, "Unspecified"sv, 2027y/2/5, std::nullopt, 2027y/2/7, 13226, picture_release_event_13226, R"XYX(SNOW MIKU LIVE! 2027)XYX"sv, names_release_event_13226, 204, 2027, std::nullopt, std::nullopt, std::nullopt, "Draft"sv, R"XYX(snow-miku-live-2027)XYX"sv, std::nullopt, web_links_release_event_13226 },
 }};
 
+constinit const std::span<const release_event> events {events_table};
 
 } // namespace vocadb

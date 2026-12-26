@@ -16,14 +16,13 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import text;
 import reply_handler;
 import songs;
 import concerts;
 import games;
 import songbot.errors;
-import vocadb.api;
-import vocadb.songs;
+import vocadb;
+import vocadb.queries;
 
 #include "producer_command.hpp"
 #include "setlist_message.hpp"
@@ -34,81 +33,6 @@ namespace
 {
   using namespace std::literals;
   constexpr std::string_view ID_PREFIX {"id:"sv};
-
-  // Returns deduplicated producer artists from vocadb data whose name or aliases
-  // contain needle (case-insensitive). Empty needle matches all producers.
-  std::vector<vocadb::artist_t> match_vocadb_artists(std::string_view needle)
-  {
-    auto cf_needle = text::to_nfkc_casefold(needle);
-    std::map<std::uint64_t, vocadb::artist_t> artist_map;
-
-    for (const auto& vsong : vocadb::songs) {
-      for (const auto& sa : vsong.artists) {
-        if (!sa.artist.has_value()) continue;
-        if (!sa.categories.contains("Producer"sv)) continue;
-        const auto& a = *sa.artist;
-        if (artist_map.contains(a.id)) continue;
-
-        bool matches = cf_needle.empty();
-        if (!matches && a.name.has_value()) {
-          auto cf = text::to_nfkc_casefold(*a.name);
-          matches = std::ranges::contains_subrange(cf, cf_needle);
-        }
-        if (!matches && a.additional_names.has_value()) {
-          auto cf = text::to_nfkc_casefold(*a.additional_names);
-          matches = std::ranges::contains_subrange(cf, cf_needle);
-        }
-
-        if (matches) {
-          artist_map.emplace(a.id, a);
-        }
-      }
-    }
-
-    auto result = artist_map | std::views::values | std::ranges::to<std::vector>();
-    std::ranges::sort(result, {}, [](const vocadb::artist_t& a) {
-      return a.name.value_or(""sv);
-    });
-    return result;
-  }
-
-  // Returns all vocadb song IDs that list the given artist in their artist credits.
-  std::vector<std::uint64_t> vocadb_song_ids_for_artist(const vocadb::artist_t& artist)
-  {
-    std::vector<std::uint64_t> ids;
-    for (const auto& vsong : vocadb::songs) {
-      for (const auto& sa : vsong.artists) {
-        if (sa.artist.has_value() && sa.artist->id == artist.id) {
-          ids.push_back(vsong.id);
-          break;
-        }
-      }
-    }
-    return ids;
-  }
-
-  std::string_view artist_role_in_song(std::uint64_t vocadb_song_id, std::uint64_t artist_id)
-  {
-    auto it = std::ranges::find(vocadb::songs, vocadb_song_id, &vocadb::song::id);
-    if (it == std::ranges::end(vocadb::songs)) return {};
-    auto sa = std::ranges::find_if(it->artists, [artist_id](const vocadb::song_artists& sa) {
-      return sa.artist.has_value() && sa.artist->id == artist_id;
-    });
-    if (sa == std::ranges::end(it->artists)) return {};
-    return sa->roles;
-  }
-
-  std::optional<vocadb::artist_t> find_vocadb_artist(std::uint64_t id)
-  {
-    for (const auto& vsong : vocadb::songs) {
-      for (const auto& sa : vsong.artists) {
-        if (sa.artist.has_value() && sa.artist->id == id) {
-          return sa.artist;
-        }
-      }
-    }
-    return std::nullopt;
-  }
 }
 
 producer_command::producer_command(context &ctx) noexcept :
@@ -153,13 +77,13 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
         if (auto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), id); ec != std::errc{}) {
             error_message = "I'm sorry, I couldn't parse that producer ID.";
         } else {
-            artist = find_vocadb_artist(id);
+            artist = vocadb::find_artist(id);
             if (!artist.has_value()) {
                 error_message = "I'm sorry, I couldn't find that producer.";
             }
         }
     } else {
-        auto matches = match_vocadb_artists(param);
+        auto matches = vocadb::match_artists(param);
         if (matches.empty()) {
             error_message = "I'm sorry, I don't know a producer by that name.";
         } else if (matches.size() == 1) {
@@ -182,7 +106,7 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
         co_return std::unexpected(e.error_or(songbot_error::no_match));
     }
 
-    auto vocadb_ids = vocadb_song_ids_for_artist(*artist);
+    auto vocadb_ids = vocadb::song_ids_for_artist(*artist);
     auto song_list = songs
         | std::views::filter([&](const Song& s) {
             return s.vocadb_id.has_value() && std::ranges::contains(vocadb_ids, *s.vocadb_id);
@@ -224,7 +148,7 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
             body_lines.push_back(std::format("{} Live Songs:\n", concert_songs.size()));
             for (const auto& song : concert_songs) {
                 std::string suffix;
-                auto role = artist_role_in_song(*song.vocadb_id, artist->id);
+                auto role = vocadb::artist_role_in_song(*song.vocadb_id, artist->id);
                 if (!role.empty() && role != "Default"sv)
                     suffix += std::format(" *({})*", role);
                 if (include_last) {
@@ -241,7 +165,7 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
             body_lines.push_back(std::format("\n{} In the games, not yet in a concert:\n", game_only_songs.size()));
             for (const auto& song : game_only_songs) {
                 std::string suffix;
-                auto role = artist_role_in_song(*song.vocadb_id, artist->id);
+                auto role = vocadb::artist_role_in_song(*song.vocadb_id, artist->id);
                 if (!role.empty() && role != "Default"sv)
                     suffix = std::format(" *({})*", role);
                 body_lines.push_back(std::format("- {}{}\n", song, suffix));
@@ -251,7 +175,7 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
             body_lines.push_back(std::format("\nOther songs:\n", neat_songs.size()));
             for (const auto& song : neat_songs) {
                 std::string suffix;
-                auto role = artist_role_in_song(*song.vocadb_id, artist->id);
+                auto role = vocadb::artist_role_in_song(*song.vocadb_id, artist->id);
                 if (!role.empty() && role != "Default"sv)
                     suffix = std::format(" *({})*", role);
                 body_lines.push_back(std::format("- {}{}\n", song, suffix));
@@ -344,7 +268,7 @@ producer_command::on_autocomplete_impl(const dpp::autocomplete_t& event)
     for (auto& opt : event.options | std::views::filter(&dpp::command_option::focused)) {
         try {
             std::string uservalue = std::get<std::string>(opt.value);
-            auto matches = match_vocadb_artists(uservalue);
+            auto matches = vocadb::match_artists(uservalue);
             if (matches.empty()) {
                 return std::unexpected(songbot_error::autocomplete_no_match);
             }

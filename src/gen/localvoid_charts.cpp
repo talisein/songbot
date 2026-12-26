@@ -18,29 +18,13 @@
 
 /* THIS IS A GENERATED FILE, DO NOT EDIT DIRECTLY */
 
-module;
-
-export module localvoid;
+module localvoid;
 
 import std;
 
 namespace localvoid {
 
 using namespace std::literals;
-
-export struct ymw_t {
-    int y;
-    unsigned m;
-    unsigned w;
-};
-
-export struct localvoid_data {
-  std::uint64_t vocadb_id;
-  std::uint16_t peak_rank;
-  std::uint16_t weeks;
-
-  ymw_t ymw;
-};
 
 
 
@@ -1104,7 +1088,7 @@ constexpr std::array lv_data_2026_12_3 = std::to_array<char8_t>({
 });
 
 
-export constexpr std::array charts = std::to_array<std::u8string_view>({
+constexpr std::array chart_table = std::to_array<std::u8string_view>({
 
   std::u8string_view{lv_data_2022_12_1},
   std::u8string_view{lv_data_2022_12_2},
@@ -1319,8 +1303,9 @@ export constexpr std::array charts = std::to_array<std::u8string_view>({
   std::u8string_view{lv_data_2026_12_2},
   std::u8string_view{lv_data_2026_12_3},
 });
+constinit const std::span<const std::u8string_view> charts {chart_table};
 
-export constexpr std::array<localvoid_data, 67> localvoid_ranks {{
+constexpr std::array<localvoid_data, 67> localvoid_ranks_table {{
   { 460547,  4,  1, { 2022, 12,  5 } },
   { 460669,  1,  1, { 2022, 12,  5 } },
   { 468978, 15,  1, { 2023,  1,  3 } },
@@ -1390,5 +1375,6 @@ export constexpr std::array<localvoid_data, 67> localvoid_ranks {{
   { 929916,  6,  1, { 2026,  3,  2 } },
 }};
 
+constinit const std::span<const localvoid_data> localvoid_ranks {localvoid_ranks_table};
 
 } // namespace localvoid

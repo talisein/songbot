@@ -35,11 +35,11 @@ int main(int argc, char *argv[])
     scraper scraper { RES_DIR } ;
     const std::filesystem::path gen_dir { GEN_DIR };
     if (what != "lvchart"sv) {
-        if (auto scrape_result = scraper.scrape_events(gen_dir / "release_events.cppm"); !scrape_result) return 1;
-        if (auto scrape_result = scraper.scrape_songs(gen_dir / "vocadb_songs.cppm"); !scrape_result) return 1;
+        if (auto scrape_result = scraper.scrape_events(gen_dir / "release_events.cpp"); !scrape_result) return 1;
+        if (auto scrape_result = scraper.scrape_songs(gen_dir / "vocadb_songs.cpp"); !scrape_result) return 1;
     }
     if (what != "vocadb"sv) {
-        if (auto scrape_result = scraper.scrape_localvoid(gen_dir / "localvoid_charts.cppm"); !scrape_result) return 1;
+        if (auto scrape_result = scraper.scrape_localvoid(gen_dir / "localvoid_charts.cpp"); !scrape_result) return 1;
     }
     return 0;
 }

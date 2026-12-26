@@ -19,8 +19,8 @@
 import concerts;
 import songs;
 import songbot.errors;
-import util;
-import vocadb.api;
+import vocadb;
+import localvoid;
 import magic;
 
 #include "scraper.hpp"
@@ -130,15 +130,12 @@ namespace
 */
 
 /* THIS IS A GENERATED FILE, DO NOT EDIT DIRECTLY */
-
-module;
 )###"};
 
   constexpr std::string_view preamble_events { R"###(
-export module vocadb.events;
+module vocadb;
 
 import std;
-import vocadb.api;
 
 namespace vocadb {
 
@@ -147,10 +144,9 @@ using namespace std::literals;
 )###"};
 
   constexpr std::string_view preamble_songs { R"###(
-export module vocadb.songs;
+module vocadb;
 
 import std;
-import vocadb.api;
 
 namespace vocadb {
 
@@ -159,27 +155,13 @@ using namespace std::literals;
 )###"};
 
   constexpr std::string_view preamble_localvoid { R"###(
-export module localvoid;
+module localvoid;
 
 import std;
 
 namespace localvoid {
 
 using namespace std::literals;
-
-export struct ymw_t {
-    int y;
-    unsigned m;
-    unsigned w;
-};
-
-export struct localvoid_data {
-  std::uint64_t vocadb_id;
-  std::uint16_t peak_rank;
-  std::uint16_t weeks;
-
-  ymw_t ymw;
-};
 
 )###"};
 
@@ -536,7 +518,7 @@ scraper::scrape_songs(const std::filesystem::path& generated_src)
     }
 
     // now write the final array
-    std::println(full_file, "export constexpr std::array<song, {}> songs {{{{", vec.size());
+    std::println(full_file, "constexpr std::array<song, {}> songs_table {{{{", vec.size());
     for (const auto& s : vec) {
       const auto id = s["id"].get<std::uint64_t>();
       const std::string_view id_namespace = "song";
@@ -573,6 +555,7 @@ scraper::scrape_songs(const std::filesystem::path& generated_src)
     }
 
     std::println(full_file, "}}}};\n");
+    std::println(full_file, "constinit const std::span<const song> songs {{songs_table}};");
     std::println(full_file, "\n}} // namespace vocadb");
     std::println("Writing to {}", generated_src.string());
     std::fstream file { generated_src, std::ios_base::out | std::ios_base::trunc };
@@ -649,7 +632,7 @@ scraper::scrape_events(const std::filesystem::path& generated_src)
     }
 
     // now write the final array
-    std::println(full_file, "export constexpr std::array<release_event, {}> events {{{{", vec.size());
+    std::println(full_file, "constexpr std::array<release_event, {}> events_table {{{{", vec.size());
     for (const auto& e : vec) {
       const auto id = e["id"].get<std::uint64_t>();
         std::optional<json> song_list;
@@ -678,6 +661,7 @@ scraper::scrape_events(const std::filesystem::path& generated_src)
             );
     }
     std::println(full_file, "}}}};\n");
+    std::println(full_file, "constinit const std::span<const release_event> events {{events_table}};");
 
     std::println(full_file, "\n}} // namespace vocadb");
 
@@ -1272,7 +1256,7 @@ constexpr std::array {} = std::to_array<char8_t>({{
   }
 
   std::print(full_file, R"(
-export constexpr std::array charts = std::to_array<std::u8string_view>({{
+constexpr std::array chart_table = std::to_array<std::u8string_view>({{
 )");
   for (const auto &var : vars) {
   std::print(full_file, R"(
@@ -1280,6 +1264,7 @@ export constexpr std::array charts = std::to_array<std::u8string_view>({{
   }
   std::println(full_file, R"(
 }});
+constinit const std::span<const std::u8string_view> charts {{chart_table}};
 )");
 
 
@@ -1303,7 +1288,7 @@ export constexpr std::array charts = std::to_array<std::u8string_view>({{
 
   std::set<std::uint64_t> keys;
   for (auto localvoid_json : vec) {
-    const auto ymd_result = util::parse_lvchart_sheetname(localvoid_json["sheetName"].get<std::string>());
+    const auto ymd_result = localvoid::parse_lvchart_sheetname(localvoid_json["sheetName"].get<std::string>());
     if (!ymd_result) return std::unexpected(ymd_result.error());
     const auto& ymd = *ymd_result;
     const ymw_t ymw{static_cast<int>(ymd.year()), static_cast<unsigned>(ymd.month()), static_cast<unsigned>(ymd.day())};
@@ -1322,7 +1307,7 @@ export constexpr std::array charts = std::to_array<std::u8string_view>({{
     }
   }
 
-  std::println(full_file, "export constexpr std::array<localvoid_data, {}> localvoid_ranks {{{{", keys.size());
+  std::println(full_file, "constexpr std::array<localvoid_data, {}> localvoid_ranks_table {{{{", keys.size());
 
   for (auto key : keys) {
     const auto& [song_ranks_begin, song_ranks_end] = rankings.equal_range(key);
@@ -1336,6 +1321,7 @@ export constexpr std::array charts = std::to_array<std::u8string_view>({{
   }
 
   std::println(full_file, "}}}};\n");
+  std::println(full_file, "constinit const std::span<const localvoid_data> localvoid_ranks {{localvoid_ranks_table}};");
   std::println(full_file, "\n}} // namespace localvoid");
   std::println("Writing to {}", generated_src.string());
   std::fstream file { generated_src, std::ios_base::out | std::ios_base::trunc };

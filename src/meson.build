@@ -40,7 +40,6 @@ data_lib = static_library('data',
     'text.cppm',
     'text.cpp',
     'tables.cppm',
-    'util.cppm',
     'songs.cppm',
     'songs-table.cppm',
     'songs-lookup.cpp',
@@ -92,30 +91,37 @@ json_lib = static_library('json_module', 'json.cppm',
     dependencies: [std_dep, nlohmann_json_dep],
 )
 
-vocadb_api_lib = static_library('vocadb_api', 'vocadb-api.cppm',
+vocadb_interface_lib = static_library('vocadb_interface', 'vocadb.cppm', 'localvoid.cppm',
     dependencies: [std_dep],
 )
 
-vocadb_songs_lib = static_library('vocadb_songs', 'gen/vocadb_songs.cppm',
-    link_with: [vocadb_api_lib],
+vocadb_songs_lib = static_library('vocadb_songs', 'gen/vocadb_songs.cpp',
+    link_with: [vocadb_interface_lib],
     dependencies: [std_dep],
     override_options: data_options,
 )
 
-# Shared, not static: these four modules carry ~88 MB of the binary's
-# .rodata and none of them depends on the concerts data. As its own .so the
-# container image can ship it in its own layer, which a concerts-only change
-# leaves byte-identical.
+# Shared, not static: the data is ~88 MB of .rodata and none of it depends on
+# the concerts. As its own .so the container image can ship it in its own layer,
+# which stays byte-identical unless the data changes. So no other code goes in.
 vocadb_lib = shared_library('songbot-vocadb',
-    'gen/release_events.cppm',
-    'gen/localvoid_charts.cppm',
-    link_whole: [vocadb_api_lib, vocadb_songs_lib],
+    'gen/release_events.cpp',
+    'gen/localvoid_charts.cpp',
+    link_whole: [vocadb_interface_lib, vocadb_songs_lib],
     dependencies: [std_dep],
     override_options: data_options,
     install: true,
 )
 
-# Only the two vocadb modules songs.json needs (publish_date), not all of
+vocadb_queries_lib = static_library('vocadb_queries',
+    'vocadb-queries.cppm',
+    'vocadb-queries.cpp',
+    'localvoid.cpp',
+    link_with: [data_lib, vocadb_interface_lib],
+    dependencies: [std_dep],
+)
+
+# Only the part of the vocadb data songs.json needs (publish_date), not all of
 # vocadb_lib: publish-data CI then skips the release_events and localvoid
 # compiles.
 export_json_exe = executable('songbot-export-json', ['export_json_main.cpp', 'export_json.cpp'],
@@ -130,7 +136,7 @@ exe = executable('songbot', src,
                  dependencies: [std_dep, systemd_dep],
                  install: true,
                  sources: project_version,
-                 link_with: [concerts_lib, reply_handler_lib, vocadb_lib],
+                 link_with: [concerts_lib, reply_handler_lib, vocadb_queries_lib, vocadb_lib],
                  link_args: ['-lstdc++exp'],
                  export_dynamic: true
                 )
@@ -161,7 +167,7 @@ if get_option('build_anidb_sourcegen')
 
   scraper_exe = executable('vocadb-scraper', scraper_src,
                            dependencies: [std_dep],
-                           link_with: [concerts_lib, json_lib, cpr_lib, magic_lib, vocadb_api_lib],
+                           link_with: [concerts_lib, json_lib, cpr_lib, magic_lib, vocadb_queries_lib],
                            sources: scraper_conf_file)
 
 endif

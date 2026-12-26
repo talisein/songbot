@@ -16,12 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import util;
 import concerts;
 import songs;
 import songbot.errors;
-import vocadb.api;
-import vocadb.songs;
 import localvoid;
 
 #include "lvchart_command.hpp"
@@ -85,7 +82,7 @@ lvchart_command::on_slashcommand(const dpp::slashcommand_t event)
     }
     const std::ptrdiff_t max_view_width = std::format(l, "{:+Ld}", std::views::filter(songs, is_not_out).begin()->at("viewIncrease").template get<std::ptrdiff_t>()).size();
 
-    const auto ymd_result = util::parse_lvchart_sheetname(chart["sheetName"].template get<std::string>());
+    const auto ymd_result = localvoid::parse_lvchart_sheetname(chart["sheetName"].template get<std::string>());
     if (!ymd_result)
         co_return std::unexpected(ymd_result.error());
     const auto& ymd = *ymd_result;

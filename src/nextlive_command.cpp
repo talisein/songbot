@@ -20,10 +20,8 @@ import reply_handler;
 import concerts;
 import songs;
 import songbot.errors;
-import vocadb.api;
-import vocadb.songs;
+import vocadb;
 import magic_enum;
-import vocadb.events;
 
 #include "nextlive_command.hpp"
 #include "context.hpp"

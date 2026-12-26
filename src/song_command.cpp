@@ -20,8 +20,7 @@ import reply_handler;
 import songs;
 import songbot.errors;
 import uni_algo;
-import vocadb.api;
-import vocadb.songs;
+import vocadb;
 
 #include "song_command.hpp"
 #include "last_shared.hpp"

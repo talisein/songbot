@@ -19,8 +19,6 @@
 import concerts;
 import songs;
 import songbot.errors;
-import vocadb.api;
-import vocadb.songs;
 
 #include "freq_command.hpp"
 #include "context.hpp"

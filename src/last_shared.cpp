@@ -19,8 +19,7 @@
 import concerts;
 import songs;
 import games;
-import vocadb.api;
-import vocadb.songs;
+import vocadb;
 import localvoid;
 
 #include "last_shared.hpp"
