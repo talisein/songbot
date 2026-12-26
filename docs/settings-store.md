@@ -160,20 +160,13 @@ For whoever writes the editing:
 
 ### Backup
 
-Not set up yet.
+Nightly, with restic, set up on 2026-12-26 in the repository `mksystem`: `39music/notes/backups.md` there has the
+account and how to restore.
 
-Don't back up the live file: with WAL, the data is spread over two. Before restic runs, a one-shot container with
-the volume makes a consistent copy, for which the bot can keep running:
-
-```bash
-rm -f /data/backup/songbot.db.tmp
-sqlite3 /data/songbot.db "VACUUM INTO '/data/backup/songbot.db.tmp'"
-test "$(sqlite3 /data/backup/songbot.db.tmp 'PRAGMA integrity_check')" = ok
-mv /data/backup/songbot.db.tmp /data/backup/songbot.db
-```
-
-Restic then backs up only `/data/backup`. Its unit should have `Requires=` and `After=` on this one, so that a failed
-copy stops the backup and the alert for missing backups fires. Try a restore.
+Restic doesn't read the live file: with WAL, the data is spread over two. A one-shot container, `songbot-dump`, makes a
+consistent copy with `VACUUM INTO` while the bot keeps running, and checks it. If that fails, so does the backup, and
+an alert follows. The container uses the bot's own image, so **`songbot-runtime` has to keep the `sqlite3` command**, and
+the database has to stay at `/data/songbot.db`.
 
 ### Metrics
 
