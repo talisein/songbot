@@ -54,6 +54,17 @@ Each Discord slash command is a class derived from `iface_command` in the module
 
 To add one, create `src/{name}_command.cpp`, an implementation unit of `commands` with the class in an anonymous namespace and a `make_{name}_command()` after it. Declare that in `src/commands-factories.cpp`, call it in `src/commands.cpp`, and add the file to `meson.build`. What several commands share is declared in the internal partitions `src/commands-*.cpp` and defined in the file of the same name without the prefix.
 
+### Settings Store
+
+Settings of Discord users and servers in an SQLite file. **The bot does not use it yet**: it is only built with `-Dsettings_store=true`, as pull request CI does. Commands would await `settings_store` (module `settings`), which puts together:
+
+- `settings_db` — synchronous, and the only code that sees sqlite_orm, whose module is private to its library. It refuses a file whose tables sqlite_orm would drop columns or rows from. sqlite_orm does not notice a column whose type changed.
+- `db_worker` — runs queries one at a time on its own thread. `run()` returns a sender in the manner of `std::execution`, completing with a value, an error or stopped. It knows neither D++, SQLite nor Prometheus.
+- `async` — the names from `std::execution` that `db_worker` needs, until libstdc++ has them. `test/db_worker_stdexec.cpp` compiles `db_worker.inl` against stdexec instead, to show that the switch will work.
+- `dpp_sender` — `as_task()` makes a `dpp::task` of a sender. An operation that was stopped throws `dpp::task_cancelled_exception`.
+
+Before the bot uses it: declare the store before `bot` in `context` and `close()` it after `bot->start()` returns; catch `dpp::task_cancelled_exception` in `context::on_slashcommand`; and show users where the source is, because sqlite_orm is AGPL.
+
 ### Data Pipeline
 
 The scraper tool (`src/scraper*`) fetches from the VocaDB API and lvchart.com into `res/`, and generates the `.cpp` files in `src/gen/`. The generated data is committed to avoid scraping on every build. `vocadb-scraper vocadb` and `vocadb-scraper lvchart` do one half each; without an argument it does both.
@@ -69,10 +80,12 @@ CI runs it, so there is no need to build it to add a song or concert:
 - **magic_enum** — Enum reflection for virtual singer enums. Not a wrap: the `magic_enum-devel` RPM from git.miku/rpms/magic_enum, whose updates reach CI with the next SDK rebuild
 - **uni-algo** — Unicode normalization for song name matching. See "RPMs from git.miku/rpms" below.
 - **prometheus-cpp** — Metrics/monitoring. See "RPMs from git.miku/rpms" below.
+- **sqlite_orm** — SQLite, for the settings store only. See "RPMs from git.miku/rpms" below.
+- **stdexec** — Fedora's, for one test of the settings store
 - **libsystemd** — `sd_notify` readiness notification
 - **boost::ut** — Unit test framework (compiled as a module in `test/ut.cppm`). See "RPMs from git.miku/rpms" below.
 
-**RPMs from git.miku/rpms:** `magic_enum-devel`, `dpp-static` (static, with songbot's D++ patches), `uni-algo-devel` and `ut-devel` (header-only), and `prometheus-cpp-devel` (shared, so `songbot-runtime` has `prometheus-cpp`). There are no wraps for them: change them in their own repositories. A published version reaches CI with the next `sdk-update.yml` run, on Mondays or dispatched by hand.
+**RPMs from git.miku/rpms:** `magic_enum-devel`, `dpp-static` (static, with songbot's D++ patches), `uni-algo-devel` and `ut-devel` (header-only), `sqlite_orm-devel` (header-only, with a patch that its module needs for `-freflection`), and `prometheus-cpp-devel` (shared, so `songbot-runtime` has `prometheus-cpp`). There are no wraps for them: change them in their own repositories. A published version reaches CI with the next `sdk-update.yml` run, on Mondays or dispatched by hand.
 
 ## Testing
 

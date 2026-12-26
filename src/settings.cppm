@@ -1,0 +1,62 @@
+/*
+    Songbot: Hatsune Miku Concert Database for Discord
+    Copyright (C) 2025  Andrew Potter
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+/* Settings of Discord users and servers, for commands to await. The database
+ * has a thread of its own, so nothing here blocks except the constructor and
+ * close(). */
+export module settings;
+
+import std;
+import dpp;
+import async;
+import db_worker;
+import dpp_sender;
+export import settings_db;
+
+export class settings_store
+{
+    template <class T>
+    using result = dpp::task<std::expected<T, std::error_code>>;
+
+    /* The worker is destroyed first, so no query is left when the database is */
+    settings_db db;
+    db_worker worker;
+    resume_fn resume;
+
+public:
+    /* Coroutines continue through resume, which for the bot is
+     * dpp::cluster::queue_work. Throws if the database can't be used. The
+     * observer, if any, must outlive the store. */
+    settings_store(const std::filesystem::path& path, resume_fn resume, db_observer* observer = nullptr);
+
+    /* These throw dpp::task_cancelled_exception from co_await after close().
+     * SQLite's errors have its own category; anything else that goes wrong is
+     * songbot_error::database_failure. */
+    result<std::optional<std::string>> co_get(setting_scope scope, dpp::snowflake owner, std::string key);
+    result<std::map<std::string, std::string>> co_get_all(setting_scope scope, dpp::snowflake owner);
+    result<void> co_set(setting_scope scope, dpp::snowflake owner, std::string key, std::string value);
+
+    /* Whether there was one */
+    result<bool> co_erase(setting_scope scope, dpp::snowflake owner, std::string key);
+
+    /* Finishes what is queued and refuses the rest. Call it when the bot has
+     * stopped, while the threads that resume runs on still exist. */
+    void close();
+
+    /* See db_worker */
+    std::chrono::steady_clock::duration oldest_operation_age() const;
+};

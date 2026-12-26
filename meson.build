@@ -41,6 +41,14 @@ prometheus_core_dep = dependency('prometheus-cpp-core')
 prometheus_pull_dep = dependency('prometheus-cpp-pull')
 prometheus_dep = declare_dependency(dependencies: [prometheus_pull_dep, prometheus_core_dep, zlib_dep])
 
+# sqlite_orm-devel from git.miku/rpms/sqlite_orm, header-only, with a patch that
+# its module interface needs to work with -freflection. AGPL: once the bot links
+# it, Discord users must be offered the source.
+if get_option('settings_store')
+  sqlite_orm_dep = dependency('sqlite_orm', version: '>=1.10')
+  sqlite_orm_module_src = files(sqlite_orm_dep.get_variable('moduledir') / 'sqlite_orm.cxx')
+endif
+
 # MODULE FLAGS BELONG HERE, NOT ON A TARGET. Meson compiles a module interface
 # again for every distinct set of language flags among the targets importing it,
 # and the song and concert data is slow to compile. uni_algo and prometheus are

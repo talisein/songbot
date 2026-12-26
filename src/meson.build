@@ -33,10 +33,13 @@ dpp_module_lib = static_library('dpp_module', dpp_module_src,
 # which is already the most expensive source here (7 GB and up).
 data_options = ['warning_level=0']
 
+errors_lib = static_library('errors', 'errors.cppm',
+    dependencies: [std_dep],
+)
+
 # Songs and games. They share a library because the check on the DIVA tracks
 # needs songs.table, which is private so that nothing else can import it.
 data_lib = static_library('data',
-    'errors.cppm',
     'text.cppm',
     'text.cpp',
     'tables.cppm',
@@ -48,7 +51,7 @@ data_lib = static_library('data',
     'games-diva.cpp',
     'games-sekai.cpp',
     cpp_private_module_interfaces: ['songs-table.cppm'],
-    link_with: [uni_algo_lib, magic_enum_lib],
+    link_with: [errors_lib, uni_algo_lib, magic_enum_lib],
     dependencies: [std_dep],
     override_options: data_options,
 )
@@ -90,6 +93,25 @@ bot_lib = static_library('bot',
     link_with: [concerts_lib, dpp_module_lib, prometheus_lib, config_lib, netstat_lib, systemd_lib],
     dependencies: [std_dep],
 )
+
+# Nothing in the bot uses this yet: see the option's description
+if get_option('settings_store')
+  # Knows neither D++ nor SQLite
+  db_worker_lib = static_library('db_worker', 'async.cppm', 'db_worker.cppm',
+      dependencies: [std_dep],
+  )
+
+  # sqlite_orm is private, so that nothing but settings_db.cpp can import it
+  settings_db_lib = static_library('settings_db', 'settings_db.cppm', 'settings_db.cpp', sqlite_orm_module_src,
+      cpp_private_module_interfaces: [sqlite_orm_module_src],
+      dependencies: [std_dep, sqlite_orm_dep],
+  )
+
+  settings_lib = static_library('settings', 'dpp_sender.cppm', 'settings.cppm', 'settings.cpp',
+      link_with: [db_worker_lib, settings_db_lib, errors_lib, dpp_module_lib],
+      dependencies: [std_dep],
+  )
+endif
 
 reconcile_sekai = executable('reconcile_sekai', 'reconcile_sekai.cpp',
     link_with: [markup_lib],

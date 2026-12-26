@@ -37,6 +37,7 @@ export enum class songbot_error : int
     lvchart_week_parse_error,
     setlist_not_populated,
     lvchart_no_songs,
+    database_failure,
 };
 
 export class songbot_error_category : public std::error_category {
@@ -76,6 +77,8 @@ public:
                 return "Setlist has not been populated yet"s;
             case songbot_error::lvchart_no_songs:
                 return "Latest lvchart has no charting songs"s;
+            case songbot_error::database_failure:
+                return "Unexpected failure in the database"s;
         }
         return std::format("Unknown songbot error code {}", ev);
     }

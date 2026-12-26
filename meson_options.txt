@@ -6,3 +6,8 @@ representation. Only intended for developer, this data will just be checked in
 option('install_tests', type : 'boolean', value : false, description:
 '''Install test and benchmark executables alongside the main binary.
 Intended for container images where the benchmark should be runnable post-install.''')
+
+option('settings_store', type : 'boolean', value : false, description:
+'''Build the SQLite settings store and its tests. Off while the bot does not use
+it, so that a compiler or sqlite_orm update that breaks it cannot block a deploy.
+Pull request CI turns it on.''')
