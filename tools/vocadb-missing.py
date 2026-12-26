@@ -79,10 +79,10 @@ def main():
     res = root / 'res'
     gaps = []
 
-    songs = root / 'src/songs.cppm'
-    for m in entries(songs, 'std::vector<Song> res = {', '\n    };', SONG):
+    songs = root / 'src/songs-table.cppm'
+    for m in entries(songs, 'std::to_array<Song>({', '\n    });', SONG):
         if m['id'] in (None, 'nullopt'):
-            # Same rule as the static_assert in songs.cppm
+            # Same rule as the static_assert in songs-lookup.cpp
             if m['singer'] != 'NO_VIRTUAL_SINGER' and m['producer'] != '"Kodo"':
                 sys.exit(f'{songs}: {m["name"]} has no VocaDB id')
             continue

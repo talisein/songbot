@@ -18,7 +18,7 @@ int main()
             return static_cast<bool>(l.cf_name == r.cf_name) && std::operator==(l.disambiguation, r.disambiguation);
         };
 
-        auto sorted_songs = songs;
+        auto sorted_songs = songs | std::ranges::to<std::vector>();
         std::ranges::sort(sorted_songs, std::ranges::less{}, &Song::cf_name);
         auto it = std::ranges::adjacent_find(sorted_songs, songs_have_same_names);
         expect(it == std::ranges::end(sorted_songs)) << [&] { return std::format("Song {} ({}) is duplicated", it->name, it->cf_name); };

@@ -20,6 +20,7 @@ module games;
 
 import std;
 import songs;
+import songs.table;
 import songbot.errors;
 import tables;
 
@@ -1056,7 +1057,7 @@ std::vector<DivaGames> get_song_games(const Song& song)
 }
 
 constexpr auto game_song_exists = [](const GameTrack& track) constexpr {
-    return std::ranges::any_of(songs, [&](const Song& s) { return song_matches_track(s, track); });
+    return std::ranges::any_of(song_table, [&](const Song& s) { return song_matches_track(s, track); });
 };
 
 constexpr auto missing_songs_buf = tables::materialize<[]() consteval -> std::string {

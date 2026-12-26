@@ -1,4 +1,4 @@
-# Scrape VocaDB for songs and concerts that are new in songs.cppm and
+# Scrape VocaDB for songs and concerts that are new in songs-table.cppm and
 # concerts-raw_data.cppm, and commit the data to the same branch. On a pull
 # request the data is there before the merge; on main it follows the push
 # that added the song.
@@ -15,7 +15,7 @@ on:
   push:
     branches: [ "main" ]
     paths:
-      - 'src/songs.cppm'
+      - 'src/songs-table.cppm'
       - 'src/concerts-raw_data.cppm'
   # No paths here. What matters is whether data is missing, and the check job
   # answers that however the branch got to its current state.

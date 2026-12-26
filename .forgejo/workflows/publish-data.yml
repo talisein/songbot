@@ -21,7 +21,7 @@ name: Publish concert data
 on:
   push:
     paths:
-      - 'src/songs.cppm'
+      - 'src/songs*'
       - 'src/concerts*.cppm'
       - 'src/games*'
       - 'src/errors.cppm'

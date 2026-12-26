@@ -33,7 +33,8 @@ dpp_module_lib = static_library('dpp_module', dpp_module_src,
 # is already the most expensive source here (7 GB and up).
 data_options = ['warning_level=0']
 
-# Songs and games
+# Songs and games. They share a library because the check on the DIVA tracks
+# needs songs.table, which is private so that nothing else can import it.
 data_lib = static_library('data',
     'errors.cppm',
     'text.cppm',
@@ -41,9 +42,14 @@ data_lib = static_library('data',
     'tables.cppm',
     'util.cppm',
     'songs.cppm',
+    'songs-table.cppm',
+    'songs-lookup.cpp',
+    'songs-search.cpp',
+    'songs-text.cpp',
     'games.cppm',
     'games-diva.cpp',
     'games-sekai.cpp',
+    cpp_private_module_interfaces: ['songs-table.cppm'],
     link_with: [uni_algo_lib, magic_enum_lib],
     dependencies: [std_dep],
     override_options: data_options,

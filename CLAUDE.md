@@ -29,13 +29,20 @@ meson-with-modules compile -C build
 
 The project uses C++26 modules extensively. There are three categories:
 
-1. **Domain modules** (`src/*.cppm`) — `songs`, `concerts`, `errors` and the games — define the core data types and logic. `text` (casefolding, markdown) and `tables` (building constexpr tables) are their helpers.
+1. **Domain modules** (`src/*.cppm`) — `songs`, `concerts`, `errors` and the games — define the core data types and logic. `text` (casefolding, markdown) and `tables` (building constexpr tables) are their helpers. See "Where the Data Is".
 2. **Wrapper modules** (`src/prometheus.cppm`, `src/uni_algo.cppm`) — wrap third-party library headers into modules for clean importing. `dpp` and `magic_enum` are not among them: they are the libraries' own module files (D++'s `include/dpp/dpp.cppm`, magic_enum's `/usr/share/magic_enum/magic_enum.cppm`), compiled from the subproject or the installed package.
 3. **Generated data modules** (`src/vocadb/gen/*.cppm`) — `vocadb_songs`, `release_events`, `localvoid_charts` — contain the actual constexpr arrays of song and concert data. These are checked into the repo and should not be hand-edited; regenerate via the scraper.
 
 Modules are built by Meson's own C++ modules support: a `.cppm` goes in a library's sources, and whatever imports the module lists that library in `link_with`. `import std` comes from `std_dep`, which every target takes. A header unit (`import "x.h"`) is declared in the `cpp_header_units` of the target importing it.
 
 Language flags and defines go in `add_project_arguments` in the root `meson.build`, not on single targets: Meson recompiles a module interface for each differing set of flags among its importers. `ls build/meson-private | grep bmi@` lists such recompiles and should print nothing.
+
+### Where the Data Is
+
+An interface declares each table as a `std::span` and an implementation unit defines it, so new data doesn't recompile what uses it:
+
+- **Songs**: `src/songs-table.cppm`, in any order. A private module that only the implementation units of `songs` and `games` import. `songs-lookup.cpp` casefolds, sorts and checks it.
+- **Project DIVA and SEKAI**: `src/games-diva.cpp`, `src/games-sekai.cpp`.
 
 ### Command Handling
 
