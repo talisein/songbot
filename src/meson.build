@@ -29,8 +29,8 @@ dpp_module_lib = static_library('dpp_module', dpp_module_src,
 )
 
 # For the libraries of constexpr data. -Wall makes GCC evaluate the initializers
-# again: it took half as much memory again to compile concerts-data.cppm, which
-# is already the most expensive source here (7 GB and up).
+# again: it took half as much memory again to compile concerts-frequencies.cpp,
+# which is already the most expensive source here (7 GB and up).
 data_options = ['warning_level=0']
 
 # Songs and games. They share a library because the check on the DIVA tracks
@@ -57,10 +57,11 @@ data_lib = static_library('data',
 
 concerts_lib = static_library('concerts',
     'concerts.cppm',
-    'concerts-types.cppm',
-    'concerts-raw_data.cppm',
-    'concerts-data.cppm',
-    'concerts-algorithms.cppm',
+    'concerts-setlists.cpp',
+    'concerts-lookup.cpp',
+    'concerts-frequencies.cpp',
+    'concerts-schedule.cpp',
+    cpp_internal_partitions: ['concerts-setlists.cpp'],
     link_with: [data_lib],
     dependencies: [std_dep],
     override_options: data_options,

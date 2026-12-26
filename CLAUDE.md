@@ -42,7 +42,11 @@ Language flags and defines go in `add_project_arguments` in the root `meson.buil
 An interface declares each table as a `std::span` and an implementation unit defines it, so new data doesn't recompile what uses it:
 
 - **Songs**: `src/songs-table.cppm`, in any order. A private module that only the implementation units of `songs` and `games` import. `songs-lookup.cpp` casefolds, sorts and checks it.
+- **Concerts and setlists**: `src/concerts-setlists.cpp`, an internal partition that only `concerts`' implementation units import. A new tour also needs a `ConcertTour` in `src/concerts.cppm`.
+- **Show times**: `src/concerts-schedule.cpp`.
 - **Project DIVA and SEKAI**: `src/games-diva.cpp`, `src/games-sekai.cpp`.
+
+`Containerfile` holds the setlists and the schedule back to its second stage, and its placeholders repeat their module declarations and imports. Keep the two in step.
 
 ### Command Handling
 

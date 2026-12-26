@@ -1,133 +1,27 @@
-export module concerts:algorithms;
+/*
+    Songbot: Hatsune Miku Concert Database for Discord
+    Copyright (C) 2025  Andrew Potter
 
-import :types;
-import :raw_data;
-import :data;
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+/* When and where each show starts. ADD SHOWS HERE. */
+module concerts;
+
 import std;
-import songs;
-import songbot.errors;
-import text;
-import util;
-import uni_algo;
-import magic_enum;
 
 using namespace std::literals;
-
-static_assert(std::ranges::is_sorted(concerts, {}, &Concert::date),
-              magic_enum::enum_name(std::ranges::is_sorted_until(concerts, {}, &Concert::date)->short_name));
-
-export [[nodiscard]] constexpr
-std::optional<Concert> lookup_concert(ConcertTour tour)
-{
-    auto it = std::ranges::find(concerts, tour, &Concert::short_name);
-    if (it == std::ranges::end(concerts)) return std::nullopt;
-    return *it;
-}
-
-export [[nodiscard]] constexpr
-std::optional<Concert> lookup_concert(std::string_view tour)
-{
-    auto t = tour_from_string(tour);
-    if (!t) return std::nullopt;
-    return lookup_concert(*t);
-}
-
-export [[nodiscard]]
-std::vector<Concert> match_concerts(std::string_view needle)
-{
-    const auto name_matches_needle = [needle = text::to_nfkc_casefold(needle)]
-        (const Concert& concert) constexpr {
-        return std::ranges::contains_subrange(text::to_nfkc_casefold(tour_to_string(concert.short_name)), needle) ||
-               std::ranges::contains_subrange(text::to_nfkc_casefold(concert.name), needle);
-    };
-    return concerts | std::views::filter(name_matches_needle) | std::ranges::to<std::vector>();
-}
-
-export consteval
-const Concert& operator ""_live(const char* short_name, std::size_t len)
-{
-    return *lookup_concert({short_name, len});
-}
-
-export constexpr size_t get_song_frequency_rank(std::string_view song_name)
-{
-    auto rng = song_frequencies | std::views::enumerate;
-    auto it = std::ranges::find(rng, song_name,
-                                [&](const auto& tuple) { return std::get<1>(tuple).song_name; });
-    if (it == std::ranges::end(rng)) {
-        return songs.size();
-    } else {
-        return std::get<0>(*it) + 1;
-    }
-}
-
-export constexpr size_t get_song_frequency(std::string_view song_name)
-{
-    auto rng = song_frequencies;
-    auto it = std::ranges::find(rng, song_name, &song_frequency::song_name);
-    if (it == std::ranges::end(rng)) {
-        return 0;
-    } else {
-        return it->count;
-    }
-}
-
-constexpr bool song_matches_track(const Song& s, const SetlistTrack& track)
-{
-    return s.name == track.song &&
-           track.producer.transform([&](const auto& p) { return s.producer == p; }).value_or(true);
-}
-
-export std::expected<Song, std::error_code>
-find_song_for_track(const SetlistTrack& track)
-{
-    auto matches = songs | std::views::filter([&](const Song& s) { return song_matches_track(s, track); });
-
-    auto it = std::ranges::begin(matches);
-    if (it == std::ranges::end(matches))
-        return std::unexpected(make_error_code(songbot_error::no_match));
-    Song first = *it;
-    ++it;
-    if (!track.producer && it != std::ranges::end(matches))
-        return std::unexpected(make_error_code(songbot_error::multiple_matches));
-    return first;
-}
-
-export bool song_is_concert_track(const Song& song)
-{
-    auto [first, last] = std::ranges::equal_range(setlists_by_song, song.name, {}, &SetlistTrack::song);
-    return std::ranges::any_of(first, last, [&](const SetlistTrack& t) { return song_matches_track(song, t); });
-}
-
-/* Check that all concerts are ordered chronologically */
-constexpr auto get_track_date = [](const auto& track) constexpr {
-    return std::ranges::find_if(concerts, [&track](const auto &concert) constexpr {
-        return concert.short_name == track.concert_short_name;
-    })->date;
-};
-static_assert(std::ranges::is_sorted(setlists, {}, get_track_date),
-              magic_enum::enum_name(std::ranges::is_sorted_until(setlists, {}, get_track_date)->concert_short_name));
-
-/* Check that every concert has a setlist defined */
-constexpr auto concert_has_setlist = [](const auto &concert) constexpr {
-    return std::ranges::contains(setlists, concert.short_name, &SetlistTrack::concert_short_name) || concert.date >= util::get_build_date();
-};
-
-static_assert(std::ranges::all_of(concerts, concert_has_setlist),
-              magic_enum::enum_name(std::ranges::find_if_not(concerts, concert_has_setlist)->short_name));
-
-export [[nodiscard]]
-auto get_setlist(auto short_name)
-{
-    auto concert = lookup_concert(short_name);
-    if (!concert) return std::vector<SetlistTrack>();
-    return std::views::all(setlists)
-           | std::views::filter([&](const auto &track) { return track.concert_short_name == concert->short_name; })
-           | std::ranges::to<std::vector>();
-}
-
-export std::span<const SetlistTrack> get_setlists() { return setlists; }
-export std::span<const Concert> get_concerts() { return concerts; }
 
 namespace {
   named_zone JST;
@@ -212,7 +106,7 @@ namespace {
       LISBON_TZ      = locate("Europe/Lisbon");
     } catch (std::runtime_error &e) {
       std::println(std::cerr, "Failed to load required timezones. This is likely due to an incompatibility between the latest tzdb 20204b and GCC 14s stdlib, see bug 116657.\nSpecific error: {}\nTerminating", e.what());
-      exit(1);
+      std::exit(1);
     }
     using namespace std::literals;
     using std::chrono::local_days;
@@ -284,14 +178,12 @@ namespace {
   }
 } // namespace
 
-export [[nodiscard]]
 const std::vector<live_event>& get_live_events()
 {
     std::call_once(live_events_init_flag, init_live_events);
     return live_events_storage;
 }
 
-export [[nodiscard]]
 std::optional<std::chrono::sys_seconds> latest_show_start(ConcertTour tour)
 {
     const auto& events = get_live_events();
@@ -302,10 +194,8 @@ std::optional<std::chrono::sys_seconds> latest_show_start(ConcertTour tour)
     return std::ranges::max(times);
 }
 
-/* The earliest show strictly after `now`, optionally restricted to one tour.
-   live_events is grouped by tour, not sorted by time, so take the minimum. */
-export [[nodiscard]]
-std::optional<live_event> next_live_event(std::chrono::sys_seconds now, std::optional<ConcertTour> tour = std::nullopt)
+/* live_events is grouped by tour, not sorted by time, so take the minimum. */
+std::optional<live_event> next_live_event(std::chrono::sys_seconds now, std::optional<ConcertTour> tour)
 {
     auto rng = get_live_events()
         | std::views::filter([now](const auto& e) { return now < e.start_time.get_sys_time(); })
@@ -315,7 +205,7 @@ std::optional<live_event> next_live_event(std::chrono::sys_seconds now, std::opt
     return *it;
 }
 
-export [[nodiscard]] bool
+bool
 is_past_spoiler_window(const SetlistTrack& track)
 {
     if (auto latest = latest_show_start(track.concert_short_name)) {
@@ -329,14 +219,4 @@ is_past_spoiler_window(const SetlistTrack& track)
     return (std::chrono::system_clock::now() -
             static_cast<std::chrono::sys_days>(concert->last_date.value_or(concert->date)))
            > spoiler_duration;
-}
-
-export void
-track_singer_emoji(std::ostream& os, const SetlistTrack& track, const Song& song)
-{
-  if (track.emoji_override) {
-    os << *track.emoji_override;
-  } else {
-    song_singer_emoji(os, song);
-  }
 }

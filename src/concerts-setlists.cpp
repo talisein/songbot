@@ -1,10 +1,17 @@
-export module concerts:raw_data;
+/* The concerts and their setlists. ADD THEM HERE; a new tour also needs a
+ * ConcertTour in concerts.cppm, and show times go in concerts-schedule.cpp.
+ *
+ * Only this module's implementation units import this. Everything else reads
+ * the spans `concerts` and `setlists`, so new data recompiles nothing but them. */
+module concerts:setlists;
 
-import :types;
 import std;
+import concerts;
+
+using namespace std::literals;
 
 using std::nullopt;
-export constexpr std::array concerts = std::to_array<Concert>({
+constexpr std::array concert_table = std::to_array<Concert>({
         { MIKUFES,          "Miku FES'09 (Summer); Hatsune Miku's 2nd Anniversary",
           MIKUFES09, 2009y/8/31, nullopt, 2522 },
         { MIKUSGIVINGS_DAY, "Miku's Thanksgiving Festival; 39's Giving Day",
@@ -157,7 +164,7 @@ export constexpr std::array concerts = std::to_array<Concert>({
           SM2027, 2027y/2/5, 2027y/2/7, 13226 },
     });
 
-export constexpr std::array setlists = std::to_array<const SetlistTrack>({
+constexpr std::array setlist_table = std::to_array<const SetlistTrack>({
         { MIKUFES09, 1, "I'll Miku-Miku You♪ (For Reals)" },
         { MIKUFES09, 2, "Electric Lovers - I am Programmer's Song" },
         { MIKUFES09, 3, "HATSUNEtive" },

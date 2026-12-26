@@ -22,7 +22,7 @@ on:
   push:
     paths:
       - 'src/songs*'
-      - 'src/concerts*.cppm'
+      - 'src/concerts*'
       - 'src/games*'
       - 'src/errors.cppm'
       - 'src/tables.cppm'

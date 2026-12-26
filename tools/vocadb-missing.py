@@ -88,7 +88,7 @@ def main():
             continue
         gaps += missing(res, 'song', 'song', int(m['id']))
 
-    concerts = root / 'src/concerts-raw_data.cppm'
+    concerts = root / 'src/concerts-setlists.cpp'
     for m in entries(concerts, 'std::to_array<Concert>({', '\n    });', CONCERT):
         if m['id'] not in (None, 'nullopt'):
             gaps += missing(res, 'event', 'release_event', int(m['id']))

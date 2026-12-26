@@ -2,40 +2,42 @@ FROM git.miku/talisein/songbot-sdk:latest AS builder
 
 WORKDIR /scratch
 
-# LAYERED SO A concerts-raw_data.cppm-ONLY COMMIT REUSES EVERYTHING ELSE.
+# LAYERED SO A COMMIT THAT ONLY CHANGES CONCERT DATA REUSES EVERYTHING ELSE.
 # Needs `buildah bud --layers` (docker-build.yml) and the runner's persistent
 # image store.
 #
-# Stage one copies every file except raw_data and builds everything it can.
-# The placeholder fails to compile, so each source that imports concerts fails,
-# while std, dpp, prometheus, songs, the ~88 MB vocadb data modules and the bot's
-# other sources all build and get cached in this layer. `-k 0` lets it keep
+# Stage one copies every file except the setlists and the show schedule, and
+# builds everything it can. The placeholders fail to compile, and with them the
+# few sources that import :setlists, while everything else, the bot's own
+# sources included, builds and gets cached in this layer. `-k 0` lets it keep
 # going; that keeps the target list from needing upkeep, at the cost of a
 # deliberately "failing" ninja run.
 #
-# It is a static_assert and not an #error because Meson preprocesses every
+# They are a static_assert and not an #error because Meson preprocesses every
 # source for its imports before compiling any of a target, and an #error would
 # fail there: then nothing in a target that links concerts would build, the bot's
-# own sources included. For the same reason it declares the module that the real
-# file does, with the same imports.
+# own sources included. For the same reason each declares the module that the
+# real file does, with the same imports.
 #
 # .git is excluded too, because every commit changes it (and locally so does
 # any `git status`), and that would invalidate this layer every time. Only
 # gen_version.py reads it, and version.hpp is regenerated on every build
 # anyway, so .git arrives in stage two.
-COPY --exclude=src/concerts-raw_data.cppm --exclude=.git . .
-RUN printf '%s\n' 'export module concerts:raw_data;' 'import :types;' 'import std;' \
-      'static_assert(false, "placeholder: the real file is copied in a later layer");' \
-      > src/concerts-raw_data.cppm && \
+COPY --exclude=src/concerts-setlists.cpp --exclude=src/concerts-schedule.cpp --exclude=.git . .
+RUN placeholder='static_assert(false, "placeholder: the real file is copied in a later layer");' && \
+    printf '%s\n' 'module concerts:setlists;' 'import std;' 'import concerts;' "$placeholder" \
+      > src/concerts-setlists.cpp && \
+    printf '%s\n' 'module concerts;' 'import std;' "$placeholder" \
+      > src/concerts-schedule.cpp && \
     meson-with-modules setup build --prefix /app -Dcpp_std=c++26 --buildtype=release && \
     (ninja -C build -k 0 > /dev/null 2>&1 || true)
 
-# Stage two. The touch makes the real file newer than everything in the
-# cached build/ whatever mtime COPY gave it, so ninja rebuilds raw_data and
-# exactly the targets that depend on it.
+# Stage two. The touch makes the real files newer than everything in the
+# cached build/ whatever mtime COPY gave them, so ninja rebuilds them and
+# exactly what depends on them.
 COPY .git/ .git/
-COPY src/concerts-raw_data.cppm src/
-RUN touch src/concerts-raw_data.cppm
+COPY src/concerts-setlists.cpp src/concerts-schedule.cpp src/
+RUN touch src/concerts-setlists.cpp src/concerts-schedule.cpp
 
 ARG RUN_BENCHMARKS
 # --skip-subprojects: only songbot's own targets belong in /app, whatever a

@@ -18,7 +18,6 @@
 
 import songs;
 import text;
-import util;
 import concerts;
 import vocadb.events;
 import songbot.errors;
@@ -35,7 +34,7 @@ namespace {
         std::vector<std::string> lines;
         auto setlist = get_setlist(concert.short_name);
 
-        if (std::ranges::distance(setlist) == 0 && concert.date > util::get_build_date()) {
+        if (std::ranges::distance(setlist) == 0 && concert.date > get_build_date()) {
             lines.push_back(std::format("{} will first play on {}. I won't know the setlist until after that.",
                                            concert.name, concert.date));
             return lines;

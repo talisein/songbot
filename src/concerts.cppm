@@ -16,9 +16,252 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+/* Concerts, their setlists and show times, and how often songs were played */
 export module concerts;
 
-export import :types;
-export import :raw_data;
-export import :data;
-export import :algorithms;
+import std;
+import songs;
+
+export enum ConcertSeries
+{
+    MIKUFES,
+    MIKUSGIVINGS_DAY,
+    MIKUNOPOLIS,
+    MIKU_EXPO, // 82
+    MAGICAL_MIRAI, // 81
+    SNOW_MIKU, // 204
+    MIKUPA, // EventSeries 219
+    MIKU_WITH_YOU, // 173
+    JAPAN_TOUR,
+    KODO, // 255
+    ANNIVERSARY,
+    NICONICO,
+    GALAXY,
+    NO_SERIES,
+};
+
+export enum ConcertTour
+{
+    MIKUFES09,
+    SANKYUGD,
+    MP2011Tokyo,
+    Mikunopolis,
+    MP2011Sapporo,
+    MP2011SG,
+    MP2012Tokyo,
+    SANKYUGDF,
+    MP2012HKTW,
+    MP2013Sapporo,
+    MP2013Kansai,
+    MM2013,
+    GAGA,
+    ME2014IN,
+    MM2014,
+    ME2014LANY,
+    SM2015,
+    ME2015,
+    MM2015,
+    ME2016JP,
+    ME2016NA,
+    ME2016TW,
+    MM2016,
+    ME2016CN,
+    KODO2017,
+    MM2017,
+    MWY2017,
+    ME2017MY,
+    SM2018,
+    KODO2018,
+    ME2018NA,
+    MM2018,
+    MWY2018,
+    ME2018EU,
+    SM2019,
+    ME2019TWHK,
+    MM2019,
+    MWY2019,
+    ME2020EU,
+    ZERO,
+    MM2020,
+    MWY2020,
+    ME2021,
+    MM2021,
+    MWY2021,
+    MEREWIND,
+    MM2022,
+    MEREWINDPLUS,
+    MM10Sapporo,
+    Thunderbolt,
+    KODO2023,
+    MM2023,
+    ME2023VR,
+    MIKUFES24,
+    ME2024NA,
+    MWY2024,
+    MM2024,
+    ME2024EU,
+    ME2024NZAU,
+    Blooming,
+    MM2025,
+    KAGA14,
+    MK15,
+    ME2025,
+    GALAXY2020,
+    GALAXY2021,
+    MWY2025,
+    LAWSON,
+    DECO,
+    VOLTAGE,
+    ME2026NA,
+    MM2026,
+    MWY2026,
+    ME2026EU,
+    SM2027
+};
+
+export struct Concert
+{
+    ConcertSeries series;
+    std::string_view name;
+    ConcertTour short_name;
+    std::chrono::year_month_day date; // first day in series
+    std::optional<std::chrono::year_month_day> last_date;
+    std::optional<std::uint64_t> vocadb_event_id; // "ReleaseEvent"
+};
+
+/* A time zone that remembers the IANA name it was looked up by.
+   locate_zone() follows tzdb links, so Europe/Amsterdam would
+   otherwise report itself as Europe/Brussels. */
+export struct named_zone
+{
+    std::chrono::time_zone const * zone;
+    std::string_view name;
+    std::chrono::time_zone const * operator->() const { return zone; }
+};
+
+export struct live_event
+{
+    ConcertTour tour;
+    std::uint64_t vocadb_id;
+    std::chrono::zoned_time<std::chrono::seconds, named_zone> start_time;
+    std::string_view location_name;
+    std::string_view city;
+    std::string_view location_link;
+    /* nullopt means default_show_duration */
+    std::optional<std::chrono::minutes> duration;
+};
+
+export constexpr std::chrono::minutes default_show_duration = std::chrono::hours{2};
+
+export struct SetlistTrack
+{
+    ConcertTour concert_short_name;
+    int pos;
+    std::string_view song;
+    std::optional<std::string_view> producer;
+    std::optional<std::string_view> variant; // E.g. setlist A, setlist B.
+    std::optional<std::string_view> remix; // E.g. -Reloaded-
+    std::optional<std::uint64_t> remix_id; // vocadb id for reloaded
+    std::optional<std::string_view> emoji_override; // Darkness
+};
+
+export struct song_frequency
+{
+    std::string_view song_name;
+    std::optional<std::string_view> producer;
+    std::size_t count;
+};
+
+/* In chronological order. The tables are in concerts-setlists.cpp. */
+export extern const std::span<const Concert> concerts;
+export extern const std::span<const SetlistTrack> setlists;
+
+export [[nodiscard]] std::string_view tour_to_string(ConcertTour tour);
+export [[nodiscard]] std::optional<ConcertTour> tour_from_string(std::string_view tour);
+
+export [[nodiscard]] std::optional<Concert> lookup_concert(ConcertTour tour);
+export [[nodiscard]] std::optional<Concert> lookup_concert(std::string_view tour);
+/* Substring search in tour and concert names */
+export [[nodiscard]] std::vector<Concert> match_concerts(std::string_view needle);
+
+export [[nodiscard]] std::vector<SetlistTrack> get_setlist(ConcertTour tour);
+export [[nodiscard]] std::vector<SetlistTrack> get_setlist(std::string_view tour);
+export std::span<const SetlistTrack> get_setlists();
+export std::span<const Concert> get_concerts();
+
+export constexpr auto exact_song_track_match = [](const Song& song, const SetlistTrack& track) constexpr {
+  return song.name == track.song && song.producer == track.producer.value_or(song.producer);
+};
+
+export std::expected<Song, std::error_code> find_song_for_track(const SetlistTrack& track);
+export bool song_is_concert_track(const Song& song);
+export void track_singer_emoji(std::ostream& os, const SetlistTrack& track, const Song& song);
+
+/* Most frequent first */
+export extern const std::span<const song_frequency> song_frequencies;
+export extern const std::span<const song_frequency> song_frequencies_expo;
+export extern const std::span<const song_frequency> song_frequencies_mirai;
+export extern const std::span<const song_frequency> song_frequencies_mwy;
+export extern const std::span<const song_frequency> song_frequencies_mikupa;
+export extern const std::span<const song_frequency> song_frequencies_snowmiku;
+
+/* From 1. A song that was never played ranks last. */
+export std::size_t get_song_frequency_rank(std::string_view song_name);
+
+/* Every show with a known start time, in concerts-schedule.cpp */
+export [[nodiscard]] const std::vector<live_event>& get_live_events();
+export [[nodiscard]] std::optional<std::chrono::sys_seconds> latest_show_start(ConcertTour tour);
+/* The earliest show strictly after `now`, optionally restricted to one tour */
+export [[nodiscard]]
+std::optional<live_event> next_live_event(std::chrono::sys_seconds now, std::optional<ConcertTour> tour = std::nullopt);
+export [[nodiscard]] bool is_past_spoiler_window(const SetlistTrack& track);
+
+/* The day this interface was compiled, which in the container can be earlier
+ * than the day the concert data was. */
+export consteval std::chrono::year_month_day
+get_build_date()
+{
+    namespace ch = std::chrono;
+    constexpr std::string_view date_str = __DATE__;
+
+    constexpr auto day_lambda = [](auto date_str) constexpr -> ch::day {
+        auto day_start_idx = 4;
+        if (date_str[day_start_idx] == ' ')
+            day_start_idx = 5;
+        auto day_str = date_str.substr(day_start_idx, 2);
+        unsigned int day;
+        auto res = std::from_chars(day_str.begin(), day_str.end(), day);
+        return ch::day{day};
+    };
+    constexpr ch::day day_value {day_lambda(date_str)};
+
+    constexpr auto month_lambda = [](auto month_name) constexpr -> ch::month {
+        struct {
+            std::string_view name;
+            ch::month month_enum;
+        } constexpr month_table_def[] = {
+            {"Jan", ch::January}, {"Feb", ch::February}, {"Mar", ch::March},
+            {"Apr", ch::April}, {"May", ch::May}, {"Jun", ch::June},
+            {"Jul", ch::July}, {"Aug", ch::August}, {"Sep", ch::September},
+            {"Oct", ch::October}, {"Nov", ch::November}, {"Dec", ch::December}
+        };
+        constexpr std::array month_table = std::to_array(month_table_def);
+
+        for (const auto mapping : month_table) {
+            if (mapping.name == month_name) {
+                return mapping.month_enum;
+            }
+        }
+    };
+    constexpr ch::month month_value = month_lambda(date_str.substr(0, 3));
+
+    constexpr auto year_str = date_str.substr(date_str.rfind(' ') + 1);
+    constexpr auto year_lambda = [](auto year_str) constexpr -> ch::year {
+        unsigned int year;
+        auto res = std::from_chars(year_str.begin(), year_str.end(), year);
+        return ch::year(year);
+    };
+    constexpr ch::year year_value{year_lambda(year_str)};
+
+    return year_value / month_value / day_value;
+}
