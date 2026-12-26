@@ -54,21 +54,22 @@ jobs:
           #
           # From there too: magic_enum-devel, because Fedora's is older and
           # lacks magic_enum.cppm, which songbot compiles; ut-devel, because
-          # Fedora's is older; D++, with songbot's patches; prometheus-cpp; and
-          # uni-algo. Fedora has none of those three.
+          # Fedora's is older; D++, with songbot's patches; prometheus-cpp;
+          # uni-algo; and sqlite_orm, with a patch its module needs. Fedora has
+          # none of those four.
           #
           # Fedora's packages come first and in a transaction of their own:
           # talinet-rpms has priority=1, so once it is there its builds win.
           cat <<EOF > Containerfile.sdk
           FROM fedora:45
           RUN dnf -y upgrade && \
-              dnf -y install ninja-build g++ libcurl-devel zlib-ng-devel openssl-devel systemd-devel git cmake json-devel nodejs-npm cpr-devel file-devel && \
+              dnf -y install ninja-build g++ libcurl-devel zlib-ng-devel openssl-devel systemd-devel git cmake json-devel nodejs-npm cpr-devel file-devel stdexec-devel && \
               dnf clean all
           RUN dnf -y --repofrompath "talinet-rpms,https://git.miku/api/packages/rpms/rpm/f\$(rpm -E %fedora)" \
                 --setopt=talinet-rpms.sslcacert=/run/ci-bundle.crt \
                 --setopt=talinet-rpms.gpgcheck=0 --setopt=talinet-rpms.repo_gpgcheck=0 \
                 install talinet-release && \
-              dnf -y install meson-with-modules magic_enum-devel dpp-static prometheus-cpp-devel uni-algo-devel ut-devel && \
+              dnf -y install meson-with-modules magic_enum-devel dpp-static prometheus-cpp-devel uni-algo-devel ut-devel sqlite_orm-devel && \
               dnf clean all
           EOF
           buildah bud --pull=newer -f Containerfile.sdk \
@@ -84,11 +85,12 @@ jobs:
           # The Talinet root must be the package's, and the only extra anchor
           buildah run "$ctr" -- rpm -V talinet-release
           buildah run "$ctr" -- sh -c 'test "$(ls /etc/pki/ca-trust/source/anchors)" = talinet_root_ca.crt'
-          for pc in dpp prometheus-cpp-core prometheus-cpp-pull uni-algo; do
+          for pc in dpp prometheus-cpp-core prometheus-cpp-pull uni-algo sqlite_orm; do
             buildah run "$ctr" -- pkg-config --modversion "$pc"
           done
           for f in /usr/share/magic_enum/magic_enum.cppm /usr/include/dpp/dpp.cppm \
-                   /usr/share/cmake/ut/utConfig.cmake; do
+                   /usr/share/cmake/ut/utConfig.cmake /usr/share/sqlite_orm/sqlite_orm.cxx \
+                   /usr/include/stdexec/execution.hpp; do
             buildah run "$ctr" -- test -f "$f"
           done
           buildah rm "$ctr"
@@ -100,10 +102,12 @@ jobs:
           #
           # prometheus-cpp is the shared library the bot links, from git.miku
           # like the SDK's -devel, and talinet-release is bootstrapped as there.
+          # sqlite is for the settings store: the library for the bot, and the
+          # command for backing up its database with the same version.
           cat <<EOF > Containerfile.runtime
           FROM fedora:45
           RUN dnf -y upgrade && \
-              dnf -y install libcurl zlib-ng openssl glibc-all-langpacks && \
+              dnf -y install libcurl zlib-ng openssl glibc-all-langpacks sqlite && \
               dnf clean all
           RUN dnf -y --repofrompath "talinet-rpms,https://git.miku/api/packages/rpms/rpm/f\$(rpm -E %fedora)" \
                 --setopt=talinet-rpms.sslcacert=/run/ci-bundle.crt \
@@ -118,6 +122,8 @@ jobs:
           ctr=$(buildah from git.miku/talisein/songbot-runtime:latest)
           buildah run "$ctr" -- rpm -V talinet-release
           buildah run "$ctr" -- sh -c 'ldconfig -p | grep -F libprometheus-cpp-pull.so'
+          buildah run "$ctr" -- sh -c 'ldconfig -p | grep -F libsqlite3.so'
+          buildah run "$ctr" -- sqlite3 --version
           buildah rm "$ctr"
           buildah push git.miku/talisein/songbot-runtime:latest
 
