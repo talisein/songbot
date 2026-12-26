@@ -19,6 +19,7 @@
 import reply_handler;
 import concerts;
 import songs;
+import markup;
 import songbot.errors;
 import magic_enum;
 

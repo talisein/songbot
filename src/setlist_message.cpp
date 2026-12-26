@@ -18,6 +18,7 @@
 
 import concerts;
 import vocadb;
+import markup;
 import uni_algo;
 
 #include "setlist_message.hpp"
@@ -98,6 +99,16 @@ is_concert_spoiler(const Concert& concert)
     using namespace std::literals;
     return (std::chrono::system_clock::now() -
             static_cast<std::chrono::sys_days>(concert.last_date.value_or(concert.date))) < 36h;
+}
+
+void
+track_singer_emoji(std::ostream& os, const SetlistTrack& track, const Song& song)
+{
+  if (track.emoji_override) {
+    os << *track.emoji_override;
+  } else {
+    song_singer_emoji(os, song);
+  }
 }
 
 setlist_message::setlist_message(const Concert& concert, bool suppress_spoiler)

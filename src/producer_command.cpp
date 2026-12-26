@@ -18,6 +18,7 @@
 
 import reply_handler;
 import songs;
+import markup;
 import concerts;
 import games;
 import songbot.errors;

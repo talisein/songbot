@@ -4,7 +4,7 @@ ut_lib = static_library('ut', 'ut.cppm',
 
 ut_args = ['-r', 'junit', '-o']
 songs_test =  executable('songs_test', 'songs.cpp',
-                         link_with: [ut_lib, data_lib],
+                         link_with: [ut_lib, markup_lib],
                          dependencies: [std_dep],
                          install: get_option('install_tests'))
 test('songs', songs_test, args: [ut_args])

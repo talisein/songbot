@@ -110,30 +110,3 @@ std::vector<std::tuple<std::int64_t, Song>> match_producers_indexed(std::string_
 
 export [[nodiscard]]
 std::string get_random_songname(std::default_random_engine& rng_engine);
-
-export void song_singer_emoji(std::ostream& os, const Song& song);
-
-/* A markdown line about the song. {:e} spells the singers out instead of using
- * emoji. */
-template <>
-struct std::formatter<Song> {
-private:
-    bool no_emoji = false;
-public:
-    constexpr auto parse(std::format_parse_context& ctx) {
-        auto it = ctx.begin();
-        if (it != ctx.end() && *it == 'e') {
-            no_emoji = true;
-            ++it;
-        }
-        return it;
-    }
-
-    std::format_context::iterator format(const Song& song, std::format_context& ctx) const;
-};
-
-export constexpr std::size_t AUTOCOMPLETE_CHOICE_NAME_MAX_LENGTH = 100;
-
-/* "name by producer", shortened to AUTOCOMPLETE_CHOICE_NAME_MAX_LENGTH bytes */
-export [[nodiscard]]
-std::string get_autocomplete_text_for_song(const Song& song);

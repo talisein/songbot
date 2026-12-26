@@ -18,6 +18,7 @@
 
 import std;
 import songs;
+import markup;
 import games;
 
 static bool icontains(std::string_view haystack, std::string_view needle)

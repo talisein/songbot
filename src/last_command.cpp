@@ -18,6 +18,7 @@
 
 import reply_handler;
 import songs;
+import markup;
 import songbot.errors;
 
 #include "last_command.hpp"

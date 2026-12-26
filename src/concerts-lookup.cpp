@@ -169,13 +169,3 @@ std::vector<SetlistTrack> get_setlist(std::string_view tour)
 
 std::span<const SetlistTrack> get_setlists() { return setlists; }
 std::span<const Concert> get_concerts() { return concerts; }
-
-void
-track_singer_emoji(std::ostream& os, const SetlistTrack& track, const Song& song)
-{
-  if (track.emoji_override) {
-    os << *track.emoji_override;
-  } else {
-    song_singer_emoji(os, song);
-  }
-}

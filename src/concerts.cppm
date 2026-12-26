@@ -195,7 +195,6 @@ export constexpr auto exact_song_track_match = [](const Song& song, const Setlis
 
 export std::expected<Song, std::error_code> find_song_for_track(const SetlistTrack& track);
 export bool song_is_concert_track(const Song& song);
-export void track_singer_emoji(std::ostream& os, const SetlistTrack& track, const Song& song);
 
 /* Most frequent first */
 export extern const std::span<const song_frequency> song_frequencies;

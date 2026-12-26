@@ -18,6 +18,7 @@
 
 import concerts;
 import songs;
+import markup;
 import games;
 import vocadb;
 import localvoid;

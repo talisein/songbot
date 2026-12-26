@@ -18,6 +18,7 @@
 
 import concerts;
 import songs;
+import markup;
 import songbot.errors;
 
 #include "freq_command.hpp"

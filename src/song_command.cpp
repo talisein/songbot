@@ -18,6 +18,7 @@
 
 import reply_handler;
 import songs;
+import markup;
 import songbot.errors;
 import uni_algo;
 import vocadb;

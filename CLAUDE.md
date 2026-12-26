@@ -29,7 +29,7 @@ meson-with-modules compile -C build
 
 The project uses C++26 modules extensively. There are three categories:
 
-1. **Domain modules** (`src/*.cppm`) — `songs`, `concerts`, `errors` and the games — define the core data types and logic. `text` (casefolding, markdown) and `tables` (building constexpr tables) are their helpers. See "Where the Data Is".
+1. **Domain modules** (`src/*.cppm`) — `songs`, `concerts`, `errors` and the games — define the core data types and logic. `text` (casefolding, markdown) and `tables` (building constexpr tables) are their helpers. `markup` is how a song reads in Discord: the formatter, the emoji and the autocomplete text. See "Where the Data Is".
 2. **Wrapper modules** (`src/prometheus.cppm`, `src/uni_algo.cppm`) — wrap third-party library headers into modules for clean importing. `dpp` and `magic_enum` are not among them: they are the libraries' own module files (D++'s `include/dpp/dpp.cppm`, magic_enum's `/usr/share/magic_enum/magic_enum.cppm`), compiled from the subproject or the installed package.
 3. **VocaDB data** — `vocadb` and `localvoid` are handwritten interfaces, and `vocadb.queries` the questions the bot asks. The data behind them is in `src/gen/*.cpp`: generated implementation units that are checked into the repo and should not be hand-edited; regenerate via the scraper. `libsongbot-vocadb.so` holds the interfaces and the data and nothing else, so that its container layer only changes with them: put queries in `vocadb_queries_lib`.
 

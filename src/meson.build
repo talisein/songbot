@@ -44,7 +44,6 @@ data_lib = static_library('data',
     'songs-table.cppm',
     'songs-lookup.cpp',
     'songs-search.cpp',
-    'songs-text.cpp',
     'games.cppm',
     'games-diva.cpp',
     'games-sekai.cpp',
@@ -52,6 +51,12 @@ data_lib = static_library('data',
     link_with: [uni_algo_lib, magic_enum_lib],
     dependencies: [std_dep],
     override_options: data_options,
+)
+
+# Apart from data_lib because only what talks to Discord needs it
+markup_lib = static_library('markup', 'markup.cppm', 'markup.cpp',
+    link_with: [data_lib],
+    dependencies: [std_dep],
 )
 
 concerts_lib = static_library('concerts',
@@ -72,7 +77,7 @@ reply_handler_lib = static_library('reply_handler', 'reply_handler.cppm',
 )
 
 reconcile_sekai = executable('reconcile_sekai', 'reconcile_sekai.cpp',
-    link_with: [data_lib],
+    link_with: [markup_lib],
     dependencies: [std_dep],
     link_args: ['-lstdc++exp'],
 )
@@ -136,7 +141,7 @@ exe = executable('songbot', src,
                  dependencies: [std_dep, systemd_dep],
                  install: true,
                  sources: project_version,
-                 link_with: [concerts_lib, reply_handler_lib, vocadb_queries_lib, vocadb_lib],
+                 link_with: [concerts_lib, markup_lib, reply_handler_lib, vocadb_queries_lib, vocadb_lib],
                  link_args: ['-lstdc++exp'],
                  export_dynamic: true
                 )

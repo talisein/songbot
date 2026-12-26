@@ -21,6 +21,7 @@ import std;
 import dpp;
 import reply_handler;
 import concerts;
+import songs;
 import songbot.errors;
 
 class context;
@@ -28,6 +29,7 @@ class context;
 std::vector<std::string> get_header_lines(const Concert& concert);
 bool can_post_setlist_publicly(const dpp::slashcommand_t& event, const context& ctx);
 bool is_concert_spoiler(const Concert& concert);
+void track_singer_emoji(std::ostream& os, const SetlistTrack& track, const Song& song);
 
 /* Builder for a setlist Discord reply. Inherits dpp::component (the body
  * cot_container) and tracks character count so build_messages() can split

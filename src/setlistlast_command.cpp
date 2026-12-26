@@ -24,6 +24,7 @@ import uni_algo;
 
 #include "setlistlast_command.hpp"
 #include "context.hpp"
+#include "setlist_message.hpp"
 #include "formatters.hpp"
 
 namespace {

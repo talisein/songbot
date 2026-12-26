@@ -16,11 +16,11 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-/* How a song reads in Discord */
-module songs;
+module markup;
 
 import std;
 import magic_enum;
+import songs;
 import text;
 import uni_algo;
 
