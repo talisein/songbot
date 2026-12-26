@@ -15,16 +15,34 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+module commands;
 
+import std;
+import :factories;
 import bot;
 import dpp;
+import prometheus;
 import concerts;
 import songs;
 import markup;
 import songbot.errors;
 import magic_enum;
 
-#include "freqtour_command.hpp"
+namespace {
+    class freqtour_command : public iface_command
+    {
+    public:
+        freqtour_command(context &ctx) noexcept;
+
+        dpp::slashcommand get_command() override;
+
+        dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
+        std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
+
+        prometheus::Counter* freqtour_success_counter;
+        prometheus::Counter* freqtour_failure_counter;
+    };
+}
 
 freqtour_command::freqtour_command(context &ctx) noexcept :
     iface_command(ctx, "freqtour", "List the most frequent live songs for a concert series")
@@ -118,4 +136,10 @@ std::expected<dpp::interaction_response, std::error_code>
 freqtour_command::on_autocomplete(const dpp::autocomplete_t& event)
 {
   return std::unexpected(std::make_error_code(std::errc::invalid_argument));
+}
+
+std::unique_ptr<iface_command>
+make_freqtour_command(context& ctx)
+{
+    return std::make_unique<freqtour_command>(ctx);
 }

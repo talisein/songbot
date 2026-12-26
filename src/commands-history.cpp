@@ -15,25 +15,16 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+/* When a song was played */
+module commands:history;
 
-#pragma once
-
-import bot;
-import dpp;
-import prometheus;
 import std;
+import songs;
 
-
-class freqtour_command : public iface_command
+struct concert_history
 {
-public:
-    freqtour_command(context &ctx) noexcept;
-
-    dpp::slashcommand get_command() override;
-
-    dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
-    std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
-
-    prometheus::Counter* freqtour_success_counter;
-    prometheus::Counter* freqtour_failure_counter;
+    std::string main_text;
+    std::string priors_text;
 };
+
+concert_history build_concert_history(const Song& song);

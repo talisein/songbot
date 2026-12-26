@@ -15,15 +15,33 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+module commands;
 
+import std;
+import :factories;
 import bot;
 import dpp;
+import prometheus;
 import concerts;
 import songs;
 import markup;
 import songbot.errors;
 
-#include "freq_command.hpp"
+namespace {
+    class freq_command : public iface_command
+    {
+    public:
+        freq_command(context &ctx) noexcept;
+
+        dpp::slashcommand get_command() override;
+
+        dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
+        std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
+
+        prometheus::Counter* freq_success_counter;
+        prometheus::Counter* freq_failure_counter;
+    };
+}
 
 freq_command::freq_command(context &ctx) noexcept :
     iface_command(ctx, "freq", "List the most frequent live songs")
@@ -65,4 +83,10 @@ std::expected<dpp::interaction_response, std::error_code>
 freq_command::on_autocomplete(const dpp::autocomplete_t& event)
 {
   return std::unexpected(std::make_error_code(std::errc::invalid_argument));
+}
+
+std::unique_ptr<iface_command>
+make_freq_command(context& ctx)
+{
+    return std::make_unique<freq_command>(ctx);
 }

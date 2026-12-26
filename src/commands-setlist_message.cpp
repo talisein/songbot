@@ -15,19 +15,22 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-#pragma once
+/* How a setlist reads and what it is sent as */
+module commands:setlist_message;
 
-import bot;
 import std;
+import bot;
 import dpp;
 import concerts;
 import songs;
-import songbot.errors;
 
 std::vector<std::string> get_header_lines(const Concert& concert);
 bool can_post_setlist_publicly(const dpp::slashcommand_t& event, const context& ctx);
 bool is_concert_spoiler(const Concert& concert);
-void track_singer_emoji(std::ostream& os, const SetlistTrack& track, const Song& song);
+
+/* What to add to a song's line */
+using line_suffix = std::string (*)(const Concert& concert, const Song& song);
+std::vector<std::string> get_setlist_lines(const Concert& concert, line_suffix suffix = nullptr);
 
 /* Builder for a setlist Discord reply. Inherits dpp::component (the body
  * cot_container) and tracks character count so build_messages() can split

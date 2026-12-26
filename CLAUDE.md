@@ -52,7 +52,7 @@ An interface declares each table as a `std::span` and an implementation unit def
 
 Each Discord slash command is a class derived from `iface_command` in the module `bot` (`src/bot.cppm`), which also has what the commands run on: the `context` with the connection, metrics and log, and the helpers for replying. It is built on the small modules `config`, `systemd` and `netstat`. `bot` knows no command: `make_commands()` in `src/commands.cpp` creates them and `main.cpp` hands them over. Commands implement `on_slashcommand()` (a `dpp::task<void>` coroutine) and optionally `on_autocomplete()`.
 
-New commands follow the pattern: create `src/{name}_command.hpp` and `src/{name}_command.cpp`, then register in `commands.cpp` and add to `meson.build`.
+To add one, create `src/{name}_command.cpp`, an implementation unit of `commands` with the class in an anonymous namespace and a `make_{name}_command()` after it. Declare that in `src/commands-factories.cpp`, call it in `src/commands.cpp`, and add the file to `meson.build`. What several commands share is declared in the internal partitions `src/commands-*.cpp` and defined in the file of the same name without the prefix.
 
 ### Data Pipeline
 

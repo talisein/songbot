@@ -15,16 +15,33 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+module commands;
 
+import std;
+import :factories;
 import bot;
 import dpp;
+import prometheus;
 import concerts;
 import songs;
 import songbot.errors;
 import localvoid;
 
-#include "lvchart_command.hpp"
+namespace {
+    class lvchart_command : public iface_command
+    {
+    public:
+        lvchart_command(context &ctx) noexcept;
 
+        dpp::slashcommand get_command() override;
+
+        dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
+        std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
+
+        prometheus::Counter* lvchart_success_counter;
+        prometheus::Counter* lvchart_failure_counter;
+    };
+}
 
 lvchart_command::lvchart_command(context &ctx) noexcept :
     iface_command(ctx, "lvchart", "Localvoid's Weekly Vocaloid Song Chart")
@@ -123,4 +140,10 @@ std::expected<dpp::interaction_response, std::error_code>
 lvchart_command::on_autocomplete(const dpp::autocomplete_t& event)
 {
   return std::unexpected(std::make_error_code(std::errc::invalid_argument));
+}
+
+std::unique_ptr<iface_command>
+make_lvchart_command(context& ctx)
+{
+    return std::make_unique<lvchart_command>(ctx);
 }

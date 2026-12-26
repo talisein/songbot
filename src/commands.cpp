@@ -15,33 +15,25 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-import std;
+module commands;
 
-#include "commands.hpp"
-#include "setlist_command.hpp"
-#include "song_command.hpp"
-#include "last_command.hpp"
-#include "lastp_command.hpp"
-#include "setlistlast_command.hpp"
-#include "freq_command.hpp"
-#include "freqtour_command.hpp"
-#include "nextlive_command.hpp"
-#include "lvchart_command.hpp"
-#include "producer_command.hpp"
+import std;
+import :factories;
+import bot;
 
 command_map
 make_commands(context& ctx)
 {
     command_map commands;
-    commands.emplace("setlist", std::make_unique<setlist_command>(ctx));
-    commands.emplace("song", std::make_unique<song_command>(ctx));
-    commands.emplace("last", std::make_unique<last_command>(ctx));
-    commands.emplace("lastp", std::make_unique<lastp_command>(ctx));
-    commands.emplace("setlistlast", std::make_unique<setlistlast_command>(ctx));
-    commands.emplace("freq", std::make_unique<freq_command>(ctx));
-    commands.emplace("freqtour", std::make_unique<freqtour_command>(ctx));
-    commands.emplace("nextlive", std::make_unique<nextlive_command>(ctx));
-    commands.emplace("lvchart", std::make_unique<lvchart_command>(ctx));
-    commands.emplace("producer", std::make_unique<producer_command>(ctx));
+    commands.emplace("setlist", make_setlist_command(ctx));
+    commands.emplace("song", make_song_command(ctx));
+    commands.emplace("last", make_last_command(ctx));
+    commands.emplace("lastp", make_lastp_command(ctx));
+    commands.emplace("setlistlast", make_setlistlast_command(ctx));
+    commands.emplace("freq", make_freq_command(ctx));
+    commands.emplace("freqtour", make_freqtour_command(ctx));
+    commands.emplace("nextlive", make_nextlive_command(ctx));
+    commands.emplace("lvchart", make_lvchart_command(ctx));
+    commands.emplace("producer", make_producer_command(ctx));
     return commands;
 }

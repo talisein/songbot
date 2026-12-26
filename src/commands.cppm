@@ -15,25 +15,11 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+/* The slash commands */
+export module commands;
 
-#pragma once
-
-import bot;
-import dpp;
-import prometheus;
 import std;
+import bot;
 
-
-class lvchart_command : public iface_command
-{
-public:
-    lvchart_command(context &ctx) noexcept;
-
-    dpp::slashcommand get_command() override;
-
-    dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
-    std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
-
-    prometheus::Counter* lvchart_success_counter;
-    prometheus::Counter* lvchart_failure_counter;
-};
+/* By name. ctx must outlive them. */
+export command_map make_commands(context& ctx);

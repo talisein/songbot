@@ -15,9 +15,14 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+module commands;
 
+import std;
+import :factories;
+import :setlist_message;
 import bot;
 import dpp;
+import prometheus;
 import songs;
 import markup;
 import concerts;
@@ -26,8 +31,33 @@ import songbot.errors;
 import vocadb;
 import vocadb.queries;
 
-#include "producer_command.hpp"
-#include "setlist_message.hpp"
+namespace {
+    class producer_command : public iface_command
+    {
+    public:
+        producer_command(context &ctx) noexcept;
+
+        dpp::slashcommand get_command() override;
+
+        dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
+
+        std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
+
+    private:
+        std::expected<dpp::interaction_response, std::error_code> on_autocomplete_impl(const dpp::autocomplete_t& event);
+
+        prometheus::Counter* producer_success_counter;
+        prometheus::Counter* producer_failure_counter;
+        prometheus::Counter* producer_reveal_success_counter;
+        prometheus::Counter* producer_reveal_failure_counter;
+
+        prometheus::Counter* ac_producer_success_counter;
+        prometheus::Counter* ac_producer_no_match_counter;
+        prometheus::Counter* ac_producer_failure_counter;
+
+        prometheus::Histogram* autocomplete_latency;
+    };
+}
 
 namespace
 {
@@ -307,4 +337,10 @@ producer_command::on_autocomplete(const dpp::autocomplete_t& event)
         }
     }
     return res;
+}
+
+std::unique_ptr<iface_command>
+make_producer_command(context& ctx)
+{
+    return std::make_unique<producer_command>(ctx);
 }

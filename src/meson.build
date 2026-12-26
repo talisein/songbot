@@ -150,13 +150,42 @@ export_json_exe = executable('songbot-export-json', ['export_json_main.cpp', 'ex
     link_args: ['-lstdc++exp'],
 )
 
-src = ['main.cpp', 'commands.cpp', 'setlist_message.cpp', 'setlist_shared.cpp', 'setlist_command.cpp', 'setlistlast_command.cpp', 'last_shared.cpp', 'last_command.cpp', 'lastp_command.cpp', 'song_command.cpp', 'freq_command.cpp', 'freqtour_command.cpp', 'nextlive_command.cpp', 'lvchart_command.cpp', 'producer_command.cpp']
+commands_lib = static_library('commands',
+    'commands.cppm',
+    'commands.cpp',
+    # Declarations several commands share. The file without the prefix, if
+    # any, defines them.
+    'commands-factories.cpp',
+    'commands-history.cpp',
+    'commands-setlist_message.cpp',
+    'commands-song_card.cpp',
+    'history.cpp',
+    'setlist_message.cpp',
+    'song_card.cpp',
+    'freq_command.cpp',
+    'freqtour_command.cpp',
+    'last_command.cpp',
+    'lastp_command.cpp',
+    'lvchart_command.cpp',
+    'nextlive_command.cpp',
+    'producer_command.cpp',
+    'setlist_command.cpp',
+    'song_command.cpp',
+    cpp_internal_partitions: [
+        'commands-factories.cpp',
+        'commands-history.cpp',
+        'commands-setlist_message.cpp',
+        'commands-song_card.cpp',
+    ],
+    link_with: [concerts_lib, markup_lib, bot_lib, vocadb_queries_lib],
+    dependencies: [std_dep],
+)
 
-exe = executable('songbot', src,
+exe = executable('songbot', 'main.cpp',
                  dependencies: [std_dep],
                  install: true,
                  sources: project_version,
-                 link_with: [concerts_lib, markup_lib, bot_lib, vocadb_queries_lib, vocadb_lib],
+                 link_with: [commands_lib, vocadb_lib],
                  link_args: ['-lstdc++exp'],
                  export_dynamic: true
                 )

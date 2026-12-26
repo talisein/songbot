@@ -25,9 +25,9 @@
 import std;
 import dpp;
 import bot;
+import commands;
 import systemd;
 
-#include "commands.hpp"
 #include "version.hpp"
 
 namespace

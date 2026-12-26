@@ -15,11 +15,11 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+/* What /song, /last and /lastp share: finding the song and showing it */
+module commands:song_card;
 
-#pragma once
-
-import bot;
 import std;
+import bot;
 import dpp;
 import songs;
 
@@ -28,12 +28,6 @@ struct pic_details
     std::span<const std::uint8_t> pic;
     std::string_view mime_type;
     std::string_view ext;
-};
-
-struct concert_history
-{
-    std::string main_text;
-    std::string priors_text;
 };
 
 struct vocadb_enrichment
@@ -45,8 +39,6 @@ struct vocadb_enrichment
 std::expected<Song, std::string>
 resolve_song_from_param(std::string_view param, context* ctx,
                         std::function<std::expected<Song, std::string>(std::string_view)> name_fallback);
-
-concert_history build_concert_history(const Song& song);
 
 vocadb_enrichment enrich_from_vocadb(const Song& song, context* ctx);
 

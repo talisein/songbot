@@ -15,16 +15,34 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
+module commands;
 
+import std;
+import :factories;
 import bot;
 import dpp;
+import prometheus;
 import concerts;
 import songs;
 import songbot.errors;
 import vocadb;
 import magic_enum;
 
-#include "nextlive_command.hpp"
+namespace {
+    class nextlive_command : public iface_command
+    {
+    public:
+        nextlive_command(context &ctx) noexcept;
+
+        dpp::slashcommand get_command() override;
+
+        dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
+        std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
+
+        prometheus::Counter* nextlive_success_counter;
+        prometheus::Counter* nextlive_failure_counter;
+    };
+}
 
 namespace {
     std::string
@@ -133,4 +151,10 @@ std::expected<dpp::interaction_response, std::error_code>
 nextlive_command::on_autocomplete(const dpp::autocomplete_t& event)
 {
   return std::unexpected(std::make_error_code(std::errc::invalid_argument));
+}
+
+std::unique_ptr<iface_command>
+make_nextlive_command(context& ctx)
+{
+    return std::make_unique<nextlive_command>(ctx);
 }
