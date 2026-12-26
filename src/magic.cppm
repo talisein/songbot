@@ -96,8 +96,11 @@ export namespace magic
         }
         size_t count = 4096UZ;
         std::string buf;
-        if (auto is_buf = is.rdbuf(); is_buf && is_buf->in_avail() > count) {
-            count = is_buf->in_avail();
+        if (auto is_buf = is.rdbuf()) {
+            /* -1 if nothing more can be read */
+            if (const auto avail = is_buf->in_avail(); std::cmp_greater(avail, count)) {
+                count = static_cast<size_t>(avail);
+            }
         }
         buf.resize_and_overwrite(count, [&](char* ptr, size_t count) {
             is.read(ptr, count);

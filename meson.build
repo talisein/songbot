@@ -7,6 +7,7 @@ project('songbot', ['c', 'cpp'],
         default_options : ['c_std=c23',
                            'cpp_std=c++26',
                            'buildtype=release',
+                           'werror=true',
                            'optimization=g'])
 
 
