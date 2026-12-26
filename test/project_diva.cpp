@@ -1,7 +1,7 @@
 import std;
 import boost.ut;
 import songs;
-import project_diva;
+import games;
 import songbot.errors;
 
 int main()

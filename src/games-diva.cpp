@@ -16,16 +16,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-export module project_diva:tracks;
+module games;
 
-import :types;
 import std;
 import songs;
 import songbot.errors;
 import tables;
 
 using std::nullopt;
-export constexpr std::array diva_tracks = std::to_array<GameTrack>({
+constexpr std::array diva_table = std::to_array<GameTrack>({
     /* Base game */
     { DIVA, "World is Mine" },
     { DIVA, "Jaded" },
@@ -1015,7 +1014,17 @@ export constexpr std::array diva_tracks = std::to_array<GameTrack>({
     { DIVA_MEGA39, "Stay with me" },
   });
 
-export std::expected<Song, std::error_code>
+constinit const std::span<const GameTrack> diva_tracks {diva_table};
+
+namespace {
+    constexpr bool song_matches_track(const Song& s, const GameTrack& track)
+    {
+        return s.name == track.song &&
+               track.producer.transform([&](const auto& p) { return s.producer == p; }).value_or(true);
+    }
+}
+
+std::expected<Song, std::error_code>
 find_song_for_track(const GameTrack& track)
 {
     auto matches = songs | std::views::filter([&](const Song& s) { return song_matches_track(s, track); });
@@ -1030,12 +1039,12 @@ find_song_for_track(const GameTrack& track)
     return first;
 }
 
-export bool song_is_game_track(const Song& song)
+bool song_is_game_track(const Song& song)
 {
     return std::ranges::any_of(diva_tracks, [&](const GameTrack& t) { return song_matches_track(song, t); });
 }
 
-export std::vector<DivaGames> get_song_games(const Song& song)
+std::vector<DivaGames> get_song_games(const Song& song)
 {
     std::vector<DivaGames> result;
     for (const auto& track : diva_tracks) {
@@ -1052,7 +1061,7 @@ constexpr auto game_song_exists = [](const GameTrack& track) constexpr {
 
 constexpr auto missing_songs_buf = tables::materialize<[]() consteval -> std::string {
     std::string result;
-    for (const auto& t : diva_tracks) {
+    for (const auto& t : diva_table) {
         if (!game_song_exists(t)) {
             if (!result.empty()) result += '\n';
             result += t.song;
@@ -1061,5 +1070,5 @@ constexpr auto missing_songs_buf = tables::materialize<[]() consteval -> std::st
     return result;
 }>();
 
-static_assert(std::ranges::all_of(diva_tracks, game_song_exists),
+static_assert(std::ranges::all_of(diva_table, game_song_exists),
               std::string_view(missing_songs_buf.data(), missing_songs_buf.size()));

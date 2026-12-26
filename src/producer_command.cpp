@@ -20,7 +20,7 @@ import text;
 import reply_handler;
 import songs;
 import concerts;
-import project_diva;
+import games;
 import songbot.errors;
 import vocadb.api;
 import vocadb.songs;

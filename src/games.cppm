@@ -16,13 +16,12 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-export module project_diva:types;
+/* The songs in the Project DIVA and Project SEKAI games */
+export module games;
 
 import std;
 import magic_enum;
 import songs;
-
-using namespace std::literals;
 
 export enum DivaGames
 {
@@ -91,8 +90,48 @@ export constexpr std::string_view diva_game_short_name(DivaGames g) noexcept
     }
 }
 
-constexpr bool song_matches_track(const Song& s, const GameTrack& track)
+export extern const std::span<const GameTrack> diva_tracks;
+
+export std::expected<Song, std::error_code> find_song_for_track(const GameTrack& track);
+export bool song_is_game_track(const Song& song);
+export std::vector<DivaGames> get_song_games(const Song& song);
+
+export enum SekaiUnit
 {
-    return s.name == track.song &&
-           track.producer.transform([&](const auto& p) { return s.producer == p; }).value_or(true);
-}
+  VSG,
+  LEO,
+  MMJ,
+  VBS,
+  WxS,
+  N25,
+  OTHER
+};
+
+export struct SekaiTrack
+{
+  using sv = std::string_view;
+  using osv = std::optional<std::string_view>;
+  using osi = std::optional<std::uint64_t>;
+
+  constexpr SekaiTrack(osi id, SekaiUnit unit, sv song,
+                       osv producer = std::nullopt,
+                       osv remix = std::nullopt,
+                       osi remix_id = std::nullopt) noexcept :
+    id(id),
+    unit(unit),
+    song(song),
+    producer(producer),
+    remix(remix),
+    remix_id(remix_id)
+  {
+  }
+
+  osi id;
+  SekaiUnit unit;
+  sv song;
+  osv producer;
+  osv remix;
+  osi remix_id;
+};
+
+export extern const std::span<const SekaiTrack> sekai_tracks;

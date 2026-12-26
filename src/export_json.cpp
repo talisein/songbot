@@ -21,8 +21,7 @@ import nlohmann.json;
 import magic_enum;
 import songs;
 import concerts;
-import project_diva;
-import project_sekai;
+import games;
 import vocadb.api;
 import vocadb.songs;
 

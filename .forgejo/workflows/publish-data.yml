@@ -23,7 +23,7 @@ on:
     paths:
       - 'src/songs.cppm'
       - 'src/concerts*.cppm'
-      - 'src/project_*'
+      - 'src/games*'
       - 'src/errors.cppm'
       - 'src/tables.cppm'
       - 'src/text*'

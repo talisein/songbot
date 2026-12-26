@@ -16,18 +16,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-export module project_sekai:tracks;
+module games;
 
-import :types;
 import std;
-import songs;
-import songbot.errors;
 
 namespace {
   constexpr auto no = std::nullopt;
 }
 
-export constexpr std::array sekai_tracks = std::to_array<SekaiTrack>({
+constexpr std::array sekai_table = std::to_array<SekaiTrack>({
     /* Pre-Existing Songs */
     { 1, VSG,     "Tell Your World" },
     { 43, VSG,    "Next Nest" },
@@ -759,3 +756,5 @@ export constexpr std::array sekai_tracks = std::to_array<SekaiTrack>({
     { 737, VSG,   "Doukaai" }, // miss
     { 738, VSG,   "Strata de Machiawase" }, // miss
   });
+
+constinit const std::span<const SekaiTrack> sekai_tracks {sekai_table};

@@ -1,7 +1,7 @@
 import std;
 import songs;
 import concerts;
-import project_diva;
+import games;
 
 int main()
 {

@@ -18,7 +18,7 @@
 
 import std;
 import songs;
-import project_sekai;
+import games;
 
 static bool icontains(std::string_view haystack, std::string_view needle)
 {
@@ -43,7 +43,7 @@ static std::vector<Song> search_songs(std::string_view term)
 
 int main(int argc, char* argv[])
 {
-    const std::string filepath = argc > 1 ? argv[1] : "../src/project_sekai_tracks.cppm";
+    const std::string filepath = argc > 1 ? argv[1] : "../src/games-sekai.cpp";
 
     std::vector<std::pair<std::string, std::string>> replacements;
     std::set<std::string> seen_wikis;
@@ -137,7 +137,7 @@ int main(int argc, char* argv[])
             hunks.push_back({lo, hi});
     }
 
-    std::print("--- a/src/project_sekai_tracks.cppm\n+++ b/src/project_sekai_tracks.cppm\n");
+    std::print("--- a/src/games-sekai.cpp\n+++ b/src/games-sekai.cpp\n");
     for (const auto& [lo, hi] : hunks) {
         std::print("@@ -{},{} +{},{} @@\n", lo + 1, hi - lo, lo + 1, hi - lo);
         for (int i = lo; i < hi; ++i) {

@@ -18,7 +18,7 @@
 
 import concerts;
 import songs;
-import project_diva;
+import games;
 import vocadb.api;
 import vocadb.songs;
 import localvoid;
