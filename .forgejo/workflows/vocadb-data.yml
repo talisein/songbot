@@ -99,7 +99,7 @@ jobs:
           set -euo pipefail
           for try in 1 2 3; do
             rc=0
-            build/src/vocadb/vocadb-scraper vocadb || rc=$?
+            build/src/vocadb-scraper vocadb || rc=$?
             missing=$(tools/vocadb-missing.py)
             [ "$rc" -ne 0 ] || [ -n "$missing" ] || break
             echo "Try $try: the scraper exited with $rc. Still missing:"

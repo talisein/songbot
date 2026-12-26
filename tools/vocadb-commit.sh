@@ -18,7 +18,7 @@ export GIT_COMMITTER_NAME=$GIT_AUTHOR_NAME GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
 find res -name '*.tmp' -delete
 
 # res/localvoid is lvchart_update.yml's
-git add -- res/json ':(glob)res/song_pic_*' ':(glob)res/release_event_pic_*' src/vocadb/gen
+git add -- res/json ':(glob)res/song_pic_*' ':(glob)res/release_event_pic_*' src/gen
 if git diff --cached --quiet; then
   echo "Nothing new to commit"
   exit 0

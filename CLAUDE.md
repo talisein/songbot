@@ -31,7 +31,7 @@ The project uses C++26 modules extensively. There are three categories:
 
 1. **Domain modules** (`src/*.cppm`) — `songs`, `concerts`, `errors` and the games — define the core data types and logic. `text` (casefolding, markdown) and `tables` (building constexpr tables) are their helpers. See "Where the Data Is".
 2. **Wrapper modules** (`src/prometheus.cppm`, `src/uni_algo.cppm`) — wrap third-party library headers into modules for clean importing. `dpp` and `magic_enum` are not among them: they are the libraries' own module files (D++'s `include/dpp/dpp.cppm`, magic_enum's `/usr/share/magic_enum/magic_enum.cppm`), compiled from the subproject or the installed package.
-3. **Generated data modules** (`src/vocadb/gen/*.cppm`) — `vocadb_songs`, `release_events`, `localvoid_charts` — contain the actual constexpr arrays of song and concert data. These are checked into the repo and should not be hand-edited; regenerate via the scraper.
+3. **Generated data modules** (`src/gen/*.cppm`) — `vocadb_songs`, `release_events`, `localvoid_charts` — contain the actual constexpr arrays of song and concert data. These are checked into the repo and should not be hand-edited; regenerate via the scraper.
 
 Modules are built by Meson's own C++ modules support: a `.cppm` goes in a library's sources, and whatever imports the module lists that library in `link_with`. `import std` comes from `std_dep`, which every target takes. A header unit (`import "x.h"`) is declared in the `cpp_header_units` of the target importing it.
 
@@ -56,7 +56,7 @@ New commands follow the pattern: create `src/{name}_command.hpp` and `src/{name}
 
 ### Data Pipeline
 
-The scraper tool (`src/vocadb/`) fetches from the VocaDB API and lvchart.com into `res/`, and generates the `.cppm` files in the `gen/` directory. The generated data is committed to avoid scraping on every build. `vocadb-scraper vocadb` and `vocadb-scraper lvchart` do one half each; without an argument it does both.
+The scraper tool (`src/scraper*`) fetches from the VocaDB API and lvchart.com into `res/`, and generates the `.cppm` files in the `gen/` directory. The generated data is committed to avoid scraping on every build. `vocadb-scraper vocadb` and `vocadb-scraper lvchart` do one half each; without an argument it does both.
 
 CI runs it, so there is no need to build it to add a song or concert:
 
@@ -82,4 +82,4 @@ Tests live in `test/` and use Boost.UT. Tests exercise the constexpr data struct
 
 - C++26 standard; use modules (`import`) rather than headers where possible
 - Async command handlers must be `dpp::task<void>` coroutines
-- Song/concert data additions go in `src/vocadb/gen/` (via scraper) or by hand-editing the constexpr arrays if small
+- Song/concert data additions go in `src/gen/` (via scraper) or by hand-editing the constexpr arrays if small
