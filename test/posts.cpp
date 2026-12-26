@@ -123,4 +123,32 @@ int main()
         expect(format_parameters({{"song", "ワールドイズマイン"}, {"producer", R"(a "b" \c)"}}) ==
                R"({"producer":"a \"b\" \\c","song":"ワールドイズマイン"})"s);
     };
+
+    "Parameters are read back"_test = [] {
+        for (const auto& parameters : {post_parameters{}, post_parameters{{"event", "ME2026EU"}, {"spoiler_cover", "false"}},
+                                       post_parameters{{"song", "ワールドイズマイン"}, {"producer", R"(a "b" \c)"}}}) {
+            expect(parse_parameters(format_parameters(parameters)) == parameters);
+        }
+        for (const auto json : {""sv, "{"sv, "[]"sv, "null"sv, R"({"event":39})"sv}) {
+            expect(not parse_parameters(json).has_value()) << json;
+        }
+    };
+
+    "The content hash is FNV-1a"_test = [] {
+        /* Stored, so it must never change */
+        static_assert(hash_content("") == 0xcbf29ce484222325);
+        static_assert(hash_content("a") == 0xaf63dc4c8601ec8c);
+        static_assert(hash_content("foobar") == 0x85944171f73967e8);
+        static_assert(hash_content("bar", hash_content("foo")) == hash_content("foobar"));
+        expect(hash_content("\xff") != hash_content("\x7f"));
+    };
+
+    "A text is shortened by whole lines"_test = [] {
+        expect(shorten("one\ntwo\n", "more", 13) == "one\ntwo\nmore"s);
+        expect(shorten("one\ntwo\n", "more", 12) == "one\nmore"s);
+        expect(shorten("one\ntwo", "more", 11) == "one\nmore"s);
+        expect(shorten("one\ntwo\n", "more", 8) == "more"s);
+        expect(shorten("one\n", "more", 0) == "more"s);
+        expect(shorten("", "more", 100) == "more"s);
+    };
 }

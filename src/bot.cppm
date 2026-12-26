@@ -116,6 +116,15 @@ public:
 
     virtual std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) = 0;
 
+    /* What a public post of this command with these parameters should say now, in
+     * at most so many messages (at least one). Called for each pinned post every
+     * hour: if a message differs from what was sent, it is edited. So the same
+     * data has to give the same messages, and nothing here may ask Discord.
+     *
+     * No messages leaves the post as it is, which is all that commands do that
+     * don't override this. */
+    virtual std::vector<dpp::message> render_post(const post_parameters& parameters, std::size_t max_messages);
+
 protected:
     context * const ctx;
     const std::string_view cmd_name;
@@ -138,6 +147,13 @@ public:
     recent_posts posted;
 
     channel_checks pin_checks;
+
+    /* Whether update_pins() is running */
+    std::atomic<bool> updating_pins = false;
+
+    /* The edits that Discord refused, as message ID and content hash, so as not
+     * to try the same again. Only for update_pins(). */
+    std::map<std::uint64_t, std::uint64_t> refused_edits;
 
     /* If a database is configured and usable. Before bot, because the bot's
      * threads use it until they are gone. */
@@ -184,6 +200,8 @@ private:
     dpp::task<void> on_message_delete(const dpp::message_delete_t& event);
     dpp::task<void> on_message_delete_bulk(const dpp::message_delete_bulk_t& event);
     dpp::task<void> forget_message(dpp::snowflake id);
+    dpp::job update_pins();
+    dpp::task<bool> update_message(dpp::message message, const post_message& sent, dpp::snowflake channel_id);
 
 public:
     prometheus::Family<prometheus::Counter>* slashcommand_counter;
@@ -238,6 +256,10 @@ context::log_warning(std::format_string<Args...> fmt, Args&&... args)
 /* Whether the user may have a reply posted to the channel: the owner, anyone
  * in a DM, and in a server who may pin messages */
 export bool can_post_publicly(const dpp::slashcommand_t& event, const context& ctx);
+
+/* Of all that Discord shows of it. For a message not sent yet: once it has an ID
+ * or a channel, the hash is another. */
+export std::uint64_t content_hash(const dpp::message& message);
 
 /* Awaits a reply, and logs and counts how it went */
 export template <typename Awaitable>

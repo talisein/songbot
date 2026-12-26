@@ -214,6 +214,8 @@ int main()
         expect(eq(1, changes.pinned));
         expect(eq(0, changes.unpinned));
         expect(eq(1UZ, wait(store.co_pinned_posts())->size()));
+        expect(wait(store.co_set_content_hash(id, 3939)) == true);
+        expect(wait(store.co_pinned_posts())->at(0).messages.at(0).content_hash == 3939u);
         expect(eq(1, wait(store.co_set_pins(channel, {}, {}))->unpinned));
         expect(wait(store.co_pinned_posts())->empty());
         expect(eq(1UZ, wait(store.co_posts_in(channel))->size()));

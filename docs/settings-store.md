@@ -131,13 +131,13 @@ it is `/data/songbot.db`, on the volume `songbot-data`.
 
 ### Pinned posts
 
-If somebody pins a message that a command posted in public, the store keeps what it is. The bot only records this so
-far. It is meant for editing those messages at startup, when a setlist has grown.
+If somebody pins a message that a command posted in public, the store keeps what it is. Pinned
+setlists are then kept up to date: see "Updating them".
 
 | Table | Columns |
 |---|---|
 | `post` | `id`, `command`, `parameters` (JSON), `channel_id`, `guild_id` (0 in a DM) |
-| `post_message` | `message_id`, `post_id`, `number` (from 1), `pinned` |
+| `post_message` | `message_id`, `post_id`, `number` (from 1), `pinned`, `content_hash` (of what was last sent, or null) |
 
 - `post_publicly()` sends a command's messages and remembers them in `recent_posts`, **in memory**. Discord
   sends `CHANNEL_PINS_UPDATE` for a pin or unpin, which only names the channel. `context::check_pins()` then asks for
@@ -151,12 +151,27 @@ far. It is meant for editing those messages at startup, when a setlist has grown
 - Unpinning keeps the rows, so that the post is recognized if it is pinned again. Deleting its last message removes it.
 - The parameters have to be enough to write the post again: what was found, not what the user typed.
 
-For whoever writes the editing:
-
-- **`pinned` can be wrong.** Pins, unpins and deletions while the bot is down are missed. `check_pins()` for each
-  channel with a post would catch up with the first two. Erase messages that turn out to be gone (404).
-- **A setlist can outgrow its messages.** Another one can't be put between those that are there.
+- **`pinned` can be wrong.** Pins, unpins and deletions while the bot is down are missed.
 - There are no such events where the bot isn't a member, nor with `public_key` set, which means no gateway.
+
+#### Updating them
+
+`context::update_pins()` runs at startup, which is when there is new data, and every hour, for what changes with time:
+the spoiler cover goes 36 hours after the last show. It has the command write each pinned post again, with
+`iface_command::render_post()`, and edits the messages whose hash isn't the stored one. **If nothing has changed, it asks
+Discord nothing**, so running it often costs nothing.
+
+- Only `/setlist` and `/setlistlast` have a `render_post()`. Another command only has to override it. The same data must
+  give exactly what the command posts, or every pin gets an edit; and nothing in it may change by the hour, such as the
+  days remaining in `/nextlive`.
+- **A change to the layout, or to the JSON that D++ makes, edits every pinned setlist once.** So does the first start
+  with the column `content_hash`, for posts stored before.
+- All messages of a post are compared, not only the pinned ones: a line more in one can move another to the next.
+- **A setlist can outgrow its messages**, and another can't be put between those that are there. The last one then ends
+  with a link to the setlist on mikutime.link, whose anchors are the names of the enumerators of `ConcertTour`.
+- A message that is gone (404) is erased. An edit that is refused otherwise (4xx) isn't tried again until the content
+  changes or the bot restarts. After any other failure, the next hour's run tries again.
+- A message that was unpinned while the bot was down may still be edited.
 
 ### Backup
 

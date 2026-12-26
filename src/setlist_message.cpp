@@ -26,6 +26,8 @@ import markup;
 import uni_algo;
 import songs;
 import text;
+import bot;
+import magic_enum;
 
 namespace {
     constexpr std::size_t DISCORD_REPLY_LIMIT = 4000UZ;
@@ -261,7 +263,8 @@ setlist_message::build_messages(
     bool use_ephemeral,
     std::optional<std::string> reveal_button_id,
     std::optional<std::string> no_spoiler_button_id,
-    bool suppress_spoiler)
+    bool suppress_spoiler,
+    std::optional<std::size_t> max_messages)
 {
     const std::size_t header_size = std::ranges::fold_left(
         std::views::transform(header_lines, &std::string::size),
@@ -283,6 +286,15 @@ setlist_message::build_messages(
     }
     if (!current.view().empty()) {
         chunks.emplace_back(current.view());
+    }
+
+    if (max_messages && *max_messages > 0 && chunks.size() > *max_messages) {
+        chunks.resize(*max_messages);
+        /* The site has them by the name of the enumerator, not tour_to_string() */
+        const auto note = std::format("-# There is more: [the full setlist](https://mikutime.link/setlists/#{})\n",
+                                      magic_enum::enum_name(concert.short_name));
+        chunks.back() = shorten(chunks.back(), note,
+                                DISCORD_REPLY_LIMIT - (chunks.size() == 1 ? header_size : 0UZ));
     }
 
     std::vector<dpp::message> result;

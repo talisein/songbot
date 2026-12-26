@@ -290,4 +290,48 @@ int main()
         expect(changed(db.set_pins(10, {1}, {make_post(10, {1})})) == "+1 -0"s);
         expect(eq(1UZ, db.pinned_posts().size()));
     };
+
+    "What a message was last sent as is stored"_test = [] {
+        constexpr auto max = std::numeric_limits<std::uint64_t>::max();
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        {
+            settings_db db{path};
+            auto p = make_post(10, {1, 2});
+            p.messages[0].content_hash = max;
+            db.set_pins(10, {1}, {p});
+            const auto messages = db.pinned_posts().at(0).messages;
+            expect(messages.at(0).content_hash == max);
+            expect(not messages.at(1).content_hash.has_value());
+
+            expect(db.set_content_hash(1, 39));
+            expect(db.set_content_hash(2, max - 1));
+            expect(not db.set_content_hash(3, 39));
+            /* A check of the pins doesn't bring the old one back */
+            db.set_pins(10, {1, 2}, {p});
+        }
+        settings_db db{path};
+        const auto posts = db.pinned_posts();
+        expect(fatal(eq(1UZ, posts.size())));
+        expect(messages_of(posts[0]) == "1:1* 2:2*"s);
+        expect(posts[0].messages.at(0).content_hash == 39u);
+        expect(posts[0].messages.at(1).content_hash == max - 1);
+    };
+
+    "A file from before content hashes gains them and keeps its posts"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        {
+            settings_db db{path};
+            db.set_pins(10, {1}, {make_post(10, {1, 2})});
+        }
+        expect(sql(path, "ALTER TABLE post_message DROP COLUMN content_hash").empty());
+        settings_db db{path};
+        const auto posts = db.pinned_posts();
+        expect(fatal(eq(1UZ, posts.size())));
+        expect(messages_of(posts[0]) == "1:1* 2:2"s);
+        expect(not posts[0].messages.at(0).content_hash.has_value());
+        expect(db.set_content_hash(1, 39));
+        expect(sql(path, "SELECT content_hash FROM post_message ORDER BY number") == std::vector{"39"s, "NULL"s});
+    };
 }

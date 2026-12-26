@@ -62,6 +62,9 @@ public:
     pin_changes set_pins(std::uint64_t channel_id, const std::set<std::uint64_t>& pinned,
                          const std::vector<post>& recent);
 
+    /* What the message says now. Whether it is stored. */
+    bool set_content_hash(std::uint64_t message_id, std::uint64_t hash);
+
     /* For a deleted message. The post goes with its last one. */
     bool erase_message(std::uint64_t message_id);
 

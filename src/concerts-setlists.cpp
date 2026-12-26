@@ -2133,7 +2133,7 @@ constexpr std::array setlist_table = std::to_array<const SetlistTrack>({
         { MWY2026, 1, "Rolling Girl"},
         { MWY2026, 2, "Darling Dance"},
         { MWY2026, 3, "My Stage With You"},
-        { MWY2026, 4, "God-ish", nullopt, "Day 1"},
+        { MWY2026, 4, "God-ish", nullopt, "Day 1&Chengdu"},
         { MWY2026, 4, "stargazeR", nullopt, "Night 1"},
         { MWY2026, 4, "Culture", nullopt, "Day 2"},
         { MWY2026, 4, "Vampire", nullopt, "Night 2"},

@@ -41,6 +41,7 @@ public:
     [[nodiscard]] dpp::message to_message(bool use_ephemeral,
                                           std::optional<std::string> reveal_button_id,
                                           std::optional<std::string> no_spoiler_button_id = std::nullopt) const;
+    /* With max_messages, a longer setlist ends with a link to the rest */
     [[nodiscard]] static std::vector<dpp::message> build_messages(
         const Concert& concert,
         const std::vector<std::string>& header_lines,
@@ -48,7 +49,8 @@ public:
         bool use_ephemeral,
         std::optional<std::string> reveal_button_id,
         std::optional<std::string> no_spoiler_button_id = std::nullopt,
-        bool suppress_spoiler = false);
+        bool suppress_spoiler = false,
+        std::optional<std::size_t> max_messages = std::nullopt);
 
 private:
     std::size_t header_char_count = 0;

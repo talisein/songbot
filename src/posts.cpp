@@ -30,6 +30,34 @@ format_parameters(const post_parameters& parameters)
     return object.dump();
 }
 
+std::optional<post_parameters>
+parse_parameters(std::string_view json)
+{
+    const auto object = nlohmann::json::parse(json, nullptr, false /* no exceptions */);
+    if (!object.is_object()) {
+        return std::nullopt;
+    }
+    post_parameters parameters;
+    for (auto it = object.begin(); it != object.end(); ++it) {
+        if (!it.value().is_string()) {
+            return std::nullopt;
+        }
+        parameters[it.key()] = it.value().get<std::string>();
+    }
+    return parameters;
+}
+
+std::string
+shorten(std::string_view text, std::string_view note, std::size_t limit)
+{
+    while (!text.empty() && text.size() + note.size() >= limit) {
+        text.remove_suffix(1); // a newline, if the last line has one
+        const auto newline = text.rfind('\n');
+        text = text.substr(0, newline == text.npos ? 0 : newline + 1);
+    }
+    return std::format("{}{}", text, note);
+}
+
 std::optional<std::uint64_t>
 message_id_from(std::string_view response_body)
 {

@@ -36,6 +36,7 @@ namespace {
         dpp::slashcommand get_command() override;
         dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
         std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
+        std::vector<dpp::message> render_post(const post_parameters& parameters, std::size_t max_messages) override;
 
     private:
         std::expected<dpp::interaction_response, std::error_code> on_autocomplete_impl(const dpp::autocomplete_t& event);
@@ -168,6 +169,25 @@ setlist_command::reply_multimessage(const dpp::slashcommand_t& event,
     }
 
     co_return {};
+}
+
+/* The parameters are those that reply_multimessage() posts with, and the messages
+ * have to be built the same way */
+std::vector<dpp::message>
+setlist_command::render_post(const post_parameters& parameters, std::size_t max_messages)
+{
+    const auto event = parameters.find("event");
+    if (event == parameters.end()) {
+        return {};
+    }
+    const auto concert = lookup_concert(std::string_view{event->second});
+    if (!concert) {
+        return {};
+    }
+    const auto cover = parameters.find("spoiler_cover");
+    const bool suppress_spoiler = cover != parameters.end() && cover->second == "false";
+    return setlist_message::build_messages(*concert, get_header_lines(*concert), get_setlist_lines(*concert, suffix),
+                                           false, std::nullopt, std::nullopt, suppress_spoiler, max_messages);
 }
 
 dpp::task<std::expected<void, std::error_code>>

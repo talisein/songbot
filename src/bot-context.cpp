@@ -33,6 +33,20 @@ namespace
     /* A healthy shard is ACKed every ~41s; this allows for a reconnect or two */
     constexpr auto max_heartbeat_ack_age = std::chrono::minutes{3};
 
+    /* What pinned posts should say mostly changes with the bot's data, and so with
+     * a restart. This is for what changes with time, such as the spoiler cover. */
+    constexpr std::chrono::seconds update_pins_interval = std::chrono::hours{1};
+
+    /* For a message whose post has become shorter */
+    dpp::message
+    continued_above()
+    {
+        auto message = dpp::message().set_flags(dpp::message_flags::m_using_components_v2);
+        message.add_component_v2(
+            dpp::component().set_type(dpp::cot_text_display).set_content("-# This part has moved to the message above."));
+        return message;
+    }
+
     /* Timers run on the cluster's event loop, as does the reconnect monitor
      * that replaces shards, so the shard list is stable during this call. */
     void
@@ -121,6 +135,11 @@ dpp::task<void> context::on_ready(const dpp::ready_t& event)
 
         update_connection_metrics();
         bot->start_timer([this](dpp::timer) { update_connection_metrics(); }, 5 /* Seconds */);
+
+        if (store) {
+            update_pins();
+            bot->start_timer([this](dpp::timer) { update_pins(); }, update_pins_interval.count());
+        }
 
         if (config.public_key) {
             bot->enable_webhook_server(config.public_key.value(), "0.0.0.0", 3939);
@@ -294,6 +313,85 @@ dpp::task<void> context::check_pins(dpp::snowflake channel_id)
     } catch (const dpp::task_cancelled_exception&) {
         /* As in on_slashcommand */
     }
+}
+
+/* Edits the pinned posts that should say something else by now. Everything is
+ * rendered from the bot's own data and compared by its hash, so if nothing has
+ * changed, Discord isn't asked anything. */
+dpp::job context::update_pins()
+{
+    if (updating_pins.exchange(true)) {
+        co_return;
+    }
+    try {
+        const auto posts = co_await store->co_pinned_posts();
+        if (!posts) {
+            log_error("Couldn't read the pinned posts: {}", posts.error().message());
+        } else {
+            int edited = 0;
+            for (const auto& p : *posts) {
+                const auto command = commands.find(p.command);
+                const auto parameters = parse_parameters(p.parameters);
+                if (command == commands.end() || !parameters) {
+                    log_warning("Can't tell what a pinned post of /{} with {} should say", p.command, p.parameters);
+                    continue;
+                }
+                const auto rendered =
+                    command->second->render_post(*parameters, static_cast<std::size_t>(p.messages.back().number));
+                if (rendered.empty()) {
+                    continue;
+                }
+                /* Also those that aren't pinned: a line more in one can move
+                 * another to the next */
+                for (const auto& sent : p.messages) {
+                    const auto index = static_cast<std::size_t>(sent.number - 1);
+                    auto message = index < rendered.size() ? rendered[index] : continued_above();
+                    const bool was_edited = co_await update_message(std::move(message), sent, p.channel_id);
+                    edited += was_edited;
+                }
+            }
+            if (edited) {
+                log_info("Updated {} messages of pinned posts", edited);
+            }
+        }
+    } catch (const dpp::task_cancelled_exception&) {
+        /* As in on_slashcommand */
+    } catch (const std::exception& e) {
+        log_error("Couldn't update the pinned posts: {}", e.what());
+    }
+    updating_pins = false;
+}
+
+/* Whether it needed an edit and got it */
+dpp::task<bool>
+context::update_message(dpp::message message, const post_message& sent, dpp::snowflake channel_id)
+{
+    const auto hash = content_hash(message);
+    if (sent.content_hash == hash) {
+        co_return false;
+    }
+    if (const auto it = refused_edits.find(sent.id); it != refused_edits.end() && it->second == hash) {
+        co_return false;
+    }
+
+    message.id = sent.id;
+    message.channel_id = channel_id;
+    const auto conf = co_await bot->co_message_edit(message);
+    if (conf.is_error()) {
+        constexpr int not_found = 404, too_many_requests = 429;
+        const int status = conf.http_info.status;
+        log_warning("Couldn't edit message {} in channel {}: {}", message.id.str(), channel_id.str(), conf.get_error());
+        if (status == not_found) {
+            co_await forget_message(sent.id);
+        } else if (status >= 400 && status < 500 && status != too_many_requests) {
+            refused_edits.insert_or_assign(sent.id, hash);
+        }
+        co_return false;
+    }
+    if (const auto res = co_await store->co_set_content_hash(sent.id, hash); !res) {
+        log_error("Couldn't store that message {} was edited: {}", message.id.str(), res.error().message());
+    }
+    co_return true;
 }
 
 dpp::task<void> context::forget_message(dpp::snowflake id)

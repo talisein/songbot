@@ -27,6 +27,9 @@ export struct post_message
     std::uint64_t id;
     int number; // from 1
     bool pinned = false;
+    /* Of what Discord was last sent, to know when to edit it. Not known for a
+     * message stored before there was this. */
+    std::optional<std::uint64_t> content_hash;
 };
 
 export struct post
@@ -42,6 +45,24 @@ export using post_parameters = std::map<std::string, std::string>;
 
 /* As a JSON object, with the keys in order */
 export std::string format_parameters(const post_parameters& parameters);
+
+/* The reverse, or nothing if it isn't an object of strings */
+export std::optional<post_parameters> parse_parameters(std::string_view json);
+
+/* FNV-1a. Stored, so unlike std::hash it has to be the same in every build. To
+ * hash several strings, pass on the hash of those before. */
+export constexpr std::uint64_t
+hash_content(std::string_view text, std::uint64_t hash = 0xcbf29ce484222325)
+{
+    for (const char c : text) {
+        hash = (hash ^ static_cast<unsigned char>(c)) * 0x100000001b3;
+    }
+    return hash;
+}
+
+/* The text with the note after it, without as many of its last lines as it takes
+ * to stay below the limit in bytes */
+export std::string shorten(std::string_view text, std::string_view note, std::size_t limit);
 
 /* The ID in the message object that Discord answers with, if it is one */
 export std::optional<std::uint64_t> message_id_from(std::string_view response_body);

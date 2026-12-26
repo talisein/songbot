@@ -88,6 +88,13 @@ auto settings_store::co_set_pins(dpp::snowflake channel_id, std::set<std::uint64
     })), resume);
 }
 
+auto settings_store::co_set_content_hash(dpp::snowflake message_id, std::uint64_t hash) -> result<bool>
+{
+    return as_task(worker.run("set_content_hash", checked([this, message_id, hash] {
+        return db.set_content_hash(message_id, hash);
+    })), resume);
+}
+
 auto settings_store::co_erase_message(dpp::snowflake message_id) -> result<bool>
 {
     return as_task(worker.run("erase_message", checked([this, message_id] {

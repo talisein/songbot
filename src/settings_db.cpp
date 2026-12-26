@@ -53,7 +53,13 @@ namespace
         std::int64_t post_id;
         int number;
         bool pinned;
+        std::optional<std::int64_t> content_hash;
     };
+
+    std::optional<std::int64_t> to_column(std::optional<std::uint64_t> hash)
+    {
+        return hash.transform([](std::uint64_t h) { return static_cast<std::int64_t>(h); });
+    }
 
     /* For another process holding the file, such as the backup */
     constexpr int busy_timeout_ms = 5000;
@@ -76,7 +82,9 @@ namespace
     {
         std::map<std::int64_t, std::vector<post_message>> messages;
         for (const auto& row : storage.template get_all<post_message_row>(order_by(&post_message_row::number))) {
-            messages[row.post_id].push_back({static_cast<std::uint64_t>(row.message_id), row.number, row.pinned});
+            messages[row.post_id].push_back(
+                {static_cast<std::uint64_t>(row.message_id), row.number, row.pinned,
+                 row.content_hash.transform([](std::int64_t h) { return static_cast<std::uint64_t>(h); })});
         }
         std::vector<post> posts;
         for (auto& row : storage.template get_all<post_row>()) {
@@ -194,13 +202,26 @@ settings_db::set_pins(std::uint64_t channel_id, const std::set<std::uint64_t>& p
                                  static_cast<std::int64_t>(r.guild_id)});
         for (const auto& message : r.messages) {
             const bool now = is_pinned(message);
-            storage.replace(post_message_row{static_cast<std::int64_t>(message.id), post_id, message.number, now});
+            storage.replace(post_message_row{static_cast<std::int64_t>(message.id), post_id, message.number, now,
+                                             to_column(message.content_hash)});
             changes.pinned += now;
         }
     }
 
     transaction.commit();
     return changes;
+}
+
+bool
+settings_db::set_content_hash(std::uint64_t message_id, std::uint64_t hash)
+{
+    auto row = p->storage.get_optional<post_message_row>(static_cast<std::int64_t>(message_id));
+    if (!row) {
+        return false;
+    }
+    row->content_hash = to_column(hash);
+    p->storage.update(*row);
+    return true;
 }
 
 bool

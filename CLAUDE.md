@@ -58,7 +58,7 @@ To add one, create `src/{name}_command.cpp`, an implementation unit of `commands
 
 An SQLite file, awaitable from commands: the modules `settings`, `settings_db`, `db_worker`, `async` and `dpp_sender`. It has room for settings of Discord users and servers, which no command uses yet, and keeps which public posts are pinned (with the module `posts`). The bot runs without it if no database is configured. Read `docs/settings-store.md` before using or changing it: how to call it and add queries, the tables, and the plans for backup and metrics.
 
-A command posts in public with `post_publicly()`, not `reply_and_followup()`, so that a pin is recognized.
+A command posts in public with `post_publicly()`, not `reply_and_followup()`, so that a pin is recognized. If the command overrides `render_post()`, as the setlists do, its pinned posts are edited when what they should say changes.
 
 ### Data Pipeline
 

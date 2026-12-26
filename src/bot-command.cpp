@@ -43,6 +43,22 @@ iface_command::get_command()
     return cmd;
 }
 
+std::vector<dpp::message>
+iface_command::render_post(const post_parameters&, std::size_t)
+{
+    return {};
+}
+
+std::uint64_t
+content_hash(const dpp::message& message)
+{
+    auto hash = hash_content(message.build_json());
+    for (const auto& file : message.file_data) {
+        hash = hash_content(file.content, hash_content(file.name, hash));
+    }
+    return hash;
+}
+
 bool
 can_post_publicly(const dpp::slashcommand_t& event, const context& ctx)
 {
@@ -111,6 +127,9 @@ post_publicly(const dpp::interaction_create_t& event, std::vector<dpp::message> 
     if (ctx->store) {
         auto sent = co_await collect_messages(event, std::move(follow_ups));
         if (sent) {
+            for (auto&& [message, content] : std::views::zip(*sent, messages)) {
+                message.content_hash = content_hash(content);
+            }
             ctx->posted.add({std::string(command), format_parameters(parameters), event.command.channel_id,
                              event.command.guild_id, std::move(*sent)});
         } else {
