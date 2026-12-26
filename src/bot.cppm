@@ -137,6 +137,8 @@ public:
     /* Only what was posted since the start, and only with a store */
     recent_posts posted;
 
+    channel_checks pin_checks;
+
     /* If a database is configured and usable. Before bot, because the bot's
      * threads use it until they are gone. */
     std::optional<settings_store> store;
@@ -177,7 +179,8 @@ private:
     dpp::task<void> on_ready(const dpp::ready_t& event);
     dpp::task<void> on_slashcommand(const dpp::slashcommand_t& event);
     void on_autocomplete(const dpp::autocomplete_t& event);
-    dpp::task<void> on_message_update(const dpp::message_update_t& event);
+    dpp::task<void> on_channel_pins_update(const dpp::channel_pins_update_t& event);
+    dpp::task<void> check_pins(dpp::snowflake channel_id);
     dpp::task<void> on_message_delete(const dpp::message_delete_t& event);
     dpp::task<void> on_message_delete_bulk(const dpp::message_delete_bulk_t& event);
     dpp::task<void> forget_message(dpp::snowflake id);

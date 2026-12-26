@@ -55,8 +55,8 @@ public:
     /* Drops the oldest post if there are too many */
     void add(post p);
 
-    /* The post that this message is part of */
-    std::optional<post> find(std::uint64_t message_id) const;
+    /* Oldest first */
+    std::vector<post> in_channel(std::uint64_t channel_id) const;
 
     /* For a deleted message. The others keep their numbers. */
     void forget(std::uint64_t message_id);
@@ -66,4 +66,21 @@ private:
     std::uint64_t next_key = 0;
     std::map<std::uint64_t, post> posts; // oldest first
     std::unordered_map<std::uint64_t, std::uint64_t> key_of_message;
+};
+
+/* Makes checks of the same channel run one after the other: with two at once, the
+ * one with the older answer could finish last. A check that is asked for during
+ * another is made up for by the running one, which starts over. */
+export class channel_checks
+{
+public:
+    /* Whether to check now. If not, a running check has been told. */
+    bool begin(std::uint64_t channel_id);
+
+    /* After each check: whether to do another. If not, it is over. */
+    bool again(std::uint64_t channel_id);
+
+private:
+    std::mutex mutex;
+    std::map<std::uint64_t, bool> running; // and whether to start over
 };

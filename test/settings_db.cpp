@@ -55,6 +55,8 @@ namespace
         return messages;
     }
 
+    std::string changed(const pin_changes& c) { return std::format("+{} -{}", c.pinned, c.unpinned); }
+
     std::vector<std::string> count_rows(const std::filesystem::path& path)
     {
         return sql(path, "SELECT (SELECT count(*) FROM post), (SELECT count(*) FROM post_message)");
@@ -169,7 +171,8 @@ int main()
         settings_db db{path};
         /* The second message has the lower ID, so the order can't come from that */
         const auto p = make_post(10, {200, 100});
-        expect(db.pin(100, p));
+        /* 39 is somebody else's */
+        expect(changed(db.set_pins(10, {39, 100}, {p})) == "+1 -0"s);
         auto posts = db.pinned_posts();
         expect(fatal(eq(1UZ, posts.size())));
         expect(posts[0].command == "setlist"s);
@@ -180,21 +183,26 @@ int main()
         expect(sql(path, "SELECT id FROM post") == std::vector{"200"s});
 
         /* Again, and the other one */
-        expect(db.pin(100, p));
-        expect(db.pin(200, p));
+        expect(changed(db.set_pins(10, {39, 100}, {p})) == "+0 -0"s);
+        expect(changed(db.set_pins(10, {39, 100, 200}, {p})) == "+1 -0"s);
         posts = db.pinned_posts();
         expect(fatal(eq(1UZ, posts.size())));
         expect(messages_of(posts[0]) == "200:1* 100:2*"s);
         expect(count_rows(path) == std::vector{"1"s, "2"s});
+
+        /* One swapped for the other */
+        expect(changed(db.set_pins(10, {200}, {p})) == "+0 -1"s);
+        expect(changed(db.set_pins(10, {100}, {p})) == "+1 -1"s);
+        expect(messages_of(db.pinned_posts().at(0)) == "200:1 100:2*"s);
     };
 
-    "A message of no known post is not stored"_test = [] {
+    "Only pinned posts of the channel are stored"_test = [] {
         temp_dir dir;
         const auto path = dir.path / "t.db";
         settings_db db{path};
-        expect(not db.pin(1, std::nullopt));
-        expect(not db.pin(1, make_post(10, {2})));
-        expect(not db.unpin(1));
+        expect(changed(db.set_pins(10, {1}, {})) == "+0 -0"s);
+        expect(changed(db.set_pins(10, {1}, {make_post(10, {2}), make_post(20, {1})})) == "+0 -0"s);
+        expect(changed(db.set_pins(10, {}, {make_post(10, {2})})) == "+0 -0"s);
         expect(not db.erase_message(1));
         expect(count_rows(path) == std::vector{"0"s, "0"s});
     };
@@ -204,21 +212,15 @@ int main()
         const auto path = dir.path / "t.db";
         {
             settings_db db{path};
-            const auto p = make_post(10, {1, 2});
-            db.pin(1, p);
-            db.pin(2, p);
-            expect(db.unpin(1));
-            expect(eq(1UZ, db.pinned_posts().size()));
-            expect(db.unpin(2));
-            expect(db.unpin(2));
+            db.set_pins(10, {1, 2}, {make_post(10, {1, 2})});
+            expect(changed(db.set_pins(10, {}, {})) == "+0 -2"s);
             expect(db.pinned_posts().empty());
+            expect(messages_of(db.posts_in(10).at(0)) == "1:1 2:2"s);
             expect(count_rows(path) == std::vector{"1"s, "2"s});
         }
         settings_db db{path};
-        expect(db.pin(2, std::nullopt));
-        const auto posts = db.pinned_posts();
-        expect(fatal(eq(1UZ, posts.size())));
-        expect(messages_of(posts[0]) == "1:1 2:2*"s);
+        expect(changed(db.set_pins(10, {2}, {})) == "+1 -0"s);
+        expect(messages_of(db.pinned_posts().at(0)) == "1:1 2:2*"s);
     };
 
     "A post goes with its last message"_test = [] {
@@ -227,7 +229,7 @@ int main()
             const auto path = dir.path / "t.db";
             settings_db db{path};
             const std::uint64_t second = 3 - first;
-            db.pin(second, make_post(10, {1, 2}));
+            db.set_pins(10, {second}, {make_post(10, {1, 2})});
             expect(db.erase_message(first));
             const auto posts = db.pinned_posts();
             expect(fatal(eq(1UZ, posts.size())));
@@ -238,13 +240,14 @@ int main()
         }
     };
 
-    "The same setlist can be pinned in two channels"_test = [] {
+    "The pins of one channel don't touch another's"_test = [] {
         temp_dir dir;
         settings_db db{dir.path / "t.db"};
-        db.pin(1, make_post(10, {1}));
-        db.pin(2, make_post(20, {2}));
+        db.set_pins(10, {1}, {make_post(10, {1})});
+        db.set_pins(20, {2}, {make_post(20, {2})});
         expect(eq(2UZ, db.pinned_posts().size()));
-        db.unpin(1);
+        expect(eq(1UZ, db.posts_in(10).size()));
+        db.set_pins(10, {}, {});
         const auto posts = db.pinned_posts();
         expect(fatal(eq(1UZ, posts.size())));
         expect(eq(20UZ, posts[0].channel_id));
@@ -256,7 +259,8 @@ int main()
         constexpr auto max = std::numeric_limits<std::uint64_t>::max();
         auto p = make_post(max - 1, {max, 1234567890123456789});
         p.guild_id = max - 2;
-        expect(db.pin(max, p));
+        expect(changed(db.set_pins(max - 1, {max}, {p})) == "+1 -0"s);
+        expect(eq(1UZ, db.posts_in(max - 1).size()));
         const auto posts = db.pinned_posts();
         expect(fatal(eq(1UZ, posts.size())));
         expect(eq(max - 1, posts[0].channel_id));
@@ -268,7 +272,7 @@ int main()
         temp_dir dir;
         const auto path = dir.path / "t.db";
         settings_db db{path};
-        db.pin(1, make_post(10, {1, 2}));
+        db.set_pins(10, {1}, {make_post(10, {1, 2})});
         expect(sql(path, "SELECT \"table\", \"from\", \"to\" FROM pragma_foreign_key_list('post_message')") ==
                std::vector{"post"s, "post_id"s, "id"s});
         expect(sql(path, "PRAGMA foreign_key_check").empty());
@@ -283,7 +287,7 @@ int main()
                    "INSERT INTO setting VALUES (0, 39, 'k', 'v')").empty());
         settings_db db{path};
         expect(db.get(user, 39, "k") == "v"s);
-        expect(db.pin(1, make_post(10, {1})));
+        expect(changed(db.set_pins(10, {1}, {make_post(10, {1})})) == "+1 -0"s);
         expect(eq(1UZ, db.pinned_posts().size()));
     };
 }

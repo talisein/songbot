@@ -215,23 +215,81 @@ dpp::task<void> context::on_slashcommand(const dpp::slashcommand_t& event)
     co_return;
 }
 
-/* Discord sends this when a message is pinned or unpinned, as well as edited */
-dpp::task<void> context::on_message_update(const dpp::message_update_t& event)
+/* When a message is pinned or unpinned, but not when a pinned one is deleted.
+ * It doesn't say which. */
+dpp::task<void> context::on_channel_pins_update(const dpp::channel_pins_update_t& event)
 {
-    if (event.msg.author.id != bot->me.id) {
+    const auto channel_id = event.pin_channel.id;
+    if (!pin_checks.begin(channel_id)) {
         co_return;
     }
-    const auto id = event.msg.id;
-    const bool pinned = event.msg.pinned;
+    do {
+        co_await check_pins(channel_id);
+    } while (pin_checks.again(channel_id));
+}
+
+/* Stores which of the bot's posts in the channel are pinned */
+dpp::task<void> context::check_pins(dpp::snowflake channel_id)
+{
     try {
-        const auto res = co_await record_pin(*store, posted, id, pinned);
-        if (!res) {
-            log_error("Couldn't store that message {} is {}: {}", id.str(), pinned ? "pinned" : "not pinned",
-                      res.error().message());
-        } else if (*res == pin_result::recorded) {
-            log_info("Message {} is pinned", id.str());
-        } else if (*res == pin_result::unknown && pinned) {
-            log_info("Message {} is pinned, but I don't remember posting it", id.str());
+        const auto stored = co_await store->co_posts_in(channel_id);
+        if (!stored) {
+            log_error("Couldn't read the posts in channel {}: {}", channel_id.str(), stored.error().message());
+            co_return;
+        }
+        if (stored->empty() && posted.in_channel(channel_id).empty()) {
+            co_return;
+        }
+
+        /* Latest first, in pages. The times are in whole seconds, so the next
+         * page starts with the last second of this one again. */
+        constexpr std::uint64_t page_size = 50;
+        std::set<std::uint64_t> pinned;
+        std::optional<std::time_t> before;
+        for (bool more = true; more;) {
+            const auto conf = co_await bot->co_channel_pins_get(channel_id, before, page_size);
+            if (conf.is_error()) {
+                log_warning("Couldn't get the pins of channel {}: {}", channel_id.str(), conf.get_error());
+                co_return;
+            }
+            const auto page = conf.get<dpp::message_pin_map>();
+            more = false;
+            for (const auto& [id, pin] : page) {
+                more |= pinned.insert(static_cast<std::uint64_t>(id)).second;
+                before = std::min(before.value_or(pin.pinned_at + 1), pin.pinned_at + 1);
+            }
+            more = more && page.size() >= page_size;
+        }
+
+        /* Without the permission to read old messages, Discord says that there
+         * are no pins. Getting one message needs the same permission, and is
+         * refused without it. */
+        if (pinned.empty()) {
+            std::optional<std::uint64_t> supposed;
+            for (const auto& p : *stored) {
+                for (const auto& message : p.messages) {
+                    if (message.pinned) {
+                        supposed = message.id;
+                    }
+                }
+            }
+            if (!supposed) {
+                co_return;
+            }
+            const auto conf = co_await bot->co_message_get(*supposed, channel_id);
+            constexpr int not_found = 404;
+            if (conf.is_error() && conf.http_info.status != not_found) {
+                log_warning("Can't see the pins of channel {}: {}", channel_id.str(), conf.get_error());
+                co_return;
+            }
+        }
+
+        const auto changes = co_await store->co_set_pins(channel_id, std::move(pinned), posted.in_channel(channel_id));
+        if (!changes) {
+            log_error("Couldn't store the pins of channel {}: {}", channel_id.str(), changes.error().message());
+        } else if (changes->pinned || changes->unpinned) {
+            log_info("Channel {}: {} of my messages pinned, {} unpinned", channel_id.str(), changes->pinned,
+                     changes->unpinned);
         }
     } catch (const dpp::task_cancelled_exception&) {
         /* As in on_slashcommand */
@@ -319,7 +377,7 @@ context::setup_store()
     }
     log_info("Using the database {}", config.database->string());
 
-    bot->on_message_update(std::bind_front<&context::on_message_update>(this));
+    bot->on_channel_pins_update(std::bind_front<&context::on_channel_pins_update>(this));
     bot->on_message_delete(std::bind_front<&context::on_message_delete>(this));
     bot->on_message_delete_bulk(std::bind_front<&context::on_message_delete_bulk>(this));
 }

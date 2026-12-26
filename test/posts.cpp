@@ -15,13 +15,14 @@ namespace
         return p;
     }
 
-    /* As "id:number ...", which boost.ut can print */
-    std::string messages_of(const std::optional<post>& p)
+    /* As "id:number ...", with a | between posts, which boost.ut can print */
+    std::string messages_in(const recent_posts& recent, std::uint64_t channel_id)
     {
         std::string messages;
-        if (p) {
-            for (const auto& m : p->messages) {
-                messages += std::format("{}{}:{}", messages.empty() ? "" : " ", m.id, m.number);
+        for (const auto& p : recent.in_channel(channel_id)) {
+            messages += messages.empty() ? "" : "|";
+            for (const auto& m : p.messages) {
+                messages += std::format(" {}:{}", m.id, m.number);
             }
         }
         return messages;
@@ -32,52 +33,55 @@ int main()
 {
     using namespace boost::ut;
 
-    "A post is found by each of its messages"_test = [] {
+    "Posts are found by their channel, oldest first"_test = [] {
         recent_posts recent;
         recent.add(make_post(10, {3, 1, 2}));
-        for (std::uint64_t id : {1, 2, 3}) {
-            const auto p = recent.find(id);
-            expect(fatal(p.has_value()));
-            expect(p->command == "setlist"s);
-            expect(eq(10UZ, p->channel_id));
-            expect(messages_of(p) == "3:1 1:2 2:3"s);
-        }
-        expect(not recent.find(4).has_value());
-    };
-
-    "Two posts of the same setlist are apart"_test = [] {
-        recent_posts recent;
-        recent.add(make_post(10, {1}));
-        recent.add(make_post(20, {2}));
-        expect(eq(10UZ, recent.find(1).value().channel_id));
-        expect(eq(20UZ, recent.find(2).value().channel_id));
+        recent.add(make_post(20, {4}));
+        recent.add(make_post(10, {5}));
+        expect(messages_in(recent, 10) == " 3:1 1:2 2:3| 5:1"s);
+        expect(messages_in(recent, 20) == " 4:1"s);
+        expect(recent.in_channel(30).empty());
+        expect(recent.in_channel(20).at(0).command == "setlist"s);
     };
 
     "Forgetting a message keeps the numbers of the others"_test = [] {
         recent_posts recent;
         recent.add(make_post(10, {1, 2, 3}));
         recent.forget(1);
-        expect(not recent.find(1).has_value());
-        expect(messages_of(recent.find(3)) == "2:2 3:3"s);
+        expect(messages_in(recent, 10) == " 2:2 3:3"s);
         recent.forget(39);
         recent.forget(2);
         recent.forget(3);
-        expect(not recent.find(2).has_value());
-        expect(not recent.find(3).has_value());
+        expect(recent.in_channel(10).empty());
     };
 
     "The oldest post is dropped when there are too many"_test = [] {
         recent_posts recent;
         recent.add(make_post(10, {1, 2}));
         for (std::uint64_t i = 0; i < recent_posts::capacity - 1; ++i) {
-            recent.add(make_post(10, {100 + i}));
+            recent.add(make_post(20, {100 + i}));
         }
-        expect(recent.find(1).has_value());
-        recent.add(make_post(10, {50}));
-        expect(not recent.find(1).has_value());
-        expect(not recent.find(2).has_value());
-        expect(recent.find(100).has_value());
-        expect(recent.find(50).has_value());
+        expect(eq(1UZ, recent.in_channel(10).size()));
+        recent.add(make_post(20, {50}));
+        expect(recent.in_channel(10).empty());
+        expect(eq(recent_posts::capacity, recent.in_channel(20).size()));
+        /* The IDs are gone too */
+        recent.forget(1);
+        expect(eq(recent_posts::capacity, recent.in_channel(20).size()));
+    };
+
+    "Checks of a channel don't overlap, and none is lost"_test = [] {
+        channel_checks checks;
+        expect(checks.begin(10));
+        expect(checks.begin(20));
+        expect(not checks.begin(10));
+        expect(not checks.begin(10));
+        expect(checks.again(10)); // once for both
+        expect(not checks.again(20));
+        expect(not checks.begin(10));
+        expect(checks.again(10));
+        expect(not checks.again(10));
+        expect(checks.begin(10));
     };
 
     "Threads can add at the same time"_test = [] {
@@ -94,12 +98,13 @@ int main()
                 });
             }
         }
-        std::size_t found = 0;
-        for (std::uint64_t id = 0; id < threads * each; ++id) {
-            const auto p = recent.find(id);
-            found += p && p->channel_id == id / each;
+        std::set<std::uint64_t> found;
+        for (std::uint64_t t = 0; t < threads; ++t) {
+            for (const auto& p : recent.in_channel(t)) {
+                found.insert(p.messages.at(0).id);
+            }
         }
-        expect(eq(threads * each, found));
+        expect(eq(threads * each, found.size()));
     };
 
     "The message ID is read from Discord's answer"_test = [] {

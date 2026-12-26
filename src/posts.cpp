@@ -64,15 +64,13 @@ recent_posts::add(post p)
     }
 }
 
-std::optional<post>
-recent_posts::find(std::uint64_t message_id) const
+std::vector<post>
+recent_posts::in_channel(std::uint64_t channel_id) const
 {
     std::scoped_lock lock{mutex};
-    const auto it = key_of_message.find(message_id);
-    if (it == key_of_message.end()) {
-        return std::nullopt;
-    }
-    return posts.at(it->second);
+    return posts | std::views::values |
+        std::views::filter([&](const post& p) { return p.channel_id == channel_id; }) |
+        std::ranges::to<std::vector>();
 }
 
 void
@@ -89,4 +87,31 @@ recent_posts::forget(std::uint64_t message_id)
     if (entry->second.messages.empty()) {
         posts.erase(entry);
     }
+}
+
+bool
+channel_checks::begin(std::uint64_t channel_id)
+{
+    std::scoped_lock lock{mutex};
+    const auto [it, inserted] = running.try_emplace(channel_id, false);
+    if (!inserted) {
+        it->second = true;
+    }
+    return inserted;
+}
+
+bool
+channel_checks::again(std::uint64_t channel_id)
+{
+    std::scoped_lock lock{mutex};
+    const auto it = running.find(channel_id);
+    if (it == running.end()) {
+        return false;
+    }
+    if (it->second) {
+        it->second = false;
+        return true;
+    }
+    running.erase(it);
+    return false;
 }

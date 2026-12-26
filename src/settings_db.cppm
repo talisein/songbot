@@ -30,6 +30,13 @@ export enum class setting_scope : int
     guild = 1,
 };
 
+/* How many messages of the bot's */
+export struct pin_changes
+{
+    int pinned = 0;
+    int unpinned = 0;
+};
+
 export class settings_db
 {
 public:
@@ -48,17 +55,18 @@ public:
     /* Whether there was one */
     bool erase(setting_scope scope, std::uint64_t owner_id, const std::string& key);
 
-    /* Marks the message as pinned. If the file doesn't have it yet, that takes
-     * the post it is part of, which is stored with all its messages. Returns
-     * whether the file has it now. */
-    bool pin(std::uint64_t message_id, const std::optional<post>& p);
-
-    /* The post stays, to be known if it is pinned again. Whether the file has
-     * the message. */
-    bool unpin(std::uint64_t message_id);
+    /* Makes this what is pinned in the channel. The file gets those of the recent
+     * posts that it doesn't have and that have a pinned message, with all their
+     * messages. A post stays when it is unpinned, to be known if it is pinned
+     * again. */
+    pin_changes set_pins(std::uint64_t channel_id, const std::set<std::uint64_t>& pinned,
+                         const std::vector<post>& recent);
 
     /* For a deleted message. The post goes with its last one. */
     bool erase_message(std::uint64_t message_id);
+
+    /* Pinned or not, with all their messages */
+    std::vector<post> posts_in(std::uint64_t channel_id);
 
     /* Those with a pinned message, with all their messages */
     std::vector<post> pinned_posts();

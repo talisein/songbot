@@ -114,7 +114,7 @@ post_publicly(const dpp::interaction_create_t& event, std::vector<dpp::message> 
             ctx->posted.add({std::string(command), format_parameters(parameters), event.command.channel_id,
                              event.command.guild_id, std::move(*sent)});
         } else {
-            ctx->log_warning("/{}: no ID for a message just posted, so pinning it won't be noticed", command);
+            ctx->log_warning("/{}: no ID for a message just posted, so a pin of it won't be recorded", command);
         }
     }
     co_return {};

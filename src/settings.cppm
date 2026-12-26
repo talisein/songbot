@@ -54,9 +54,9 @@ public:
     result<bool> co_erase(setting_scope scope, dpp::snowflake owner, std::string key);
 
     /* As in settings_db */
-    result<bool> co_pin(dpp::snowflake message_id, std::optional<post> p);
-    result<bool> co_unpin(dpp::snowflake message_id);
+    result<pin_changes> co_set_pins(dpp::snowflake channel_id, std::set<std::uint64_t> pinned, std::vector<post> recent);
     result<bool> co_erase_message(dpp::snowflake message_id);
+    result<std::vector<post>> co_posts_in(dpp::snowflake channel_id);
     result<std::vector<post>> co_pinned_posts();
 
     /* Finishes what is queued and refuses the rest. Call it when the bot has
@@ -66,15 +66,3 @@ public:
     /* See db_worker */
     std::chrono::steady_clock::duration oldest_operation_age() const;
 };
-
-export enum class pin_result
-{
-    recorded,
-    unpinned,
-    unknown, // not a post that the store or recent_posts has
-};
-
-/* Stores that a message of the bot's is pinned, or no longer is. Both references
- * must outlive the task. */
-export dpp::task<std::expected<pin_result, std::error_code>>
-record_pin(settings_store& store, const recent_posts& recent, dpp::snowflake message_id, bool pinned);

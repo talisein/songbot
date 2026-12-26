@@ -71,6 +71,22 @@ namespace
                                 foreign_key(&post_message_row::post_id).references(&post_row::id)));
     }
 
+    /* All of them: there are only as many as were ever pinned */
+    std::vector<post> read_posts(auto& storage)
+    {
+        std::map<std::int64_t, std::vector<post_message>> messages;
+        for (const auto& row : storage.template get_all<post_message_row>(order_by(&post_message_row::number))) {
+            messages[row.post_id].push_back({static_cast<std::uint64_t>(row.message_id), row.number, row.pinned});
+        }
+        std::vector<post> posts;
+        for (auto& row : storage.template get_all<post_row>()) {
+            posts.push_back({std::move(row.command), std::move(row.parameters),
+                             static_cast<std::uint64_t>(row.channel_id), static_cast<std::uint64_t>(row.guild_id),
+                             std::move(messages[row.id])});
+        }
+        return posts;
+    }
+
     constexpr bool keeps_data(sync_schema_result r)
     {
         /* Not a list of the bad ones: a result that is new to us isn't safe */
@@ -144,44 +160,47 @@ settings_db::erase(setting_scope scope, std::uint64_t owner_id, const std::strin
     return p->storage.changes() > 0;
 }
 
-bool
-settings_db::pin(std::uint64_t message_id, const std::optional<post>& p)
+pin_changes
+settings_db::set_pins(std::uint64_t channel_id, const std::set<std::uint64_t>& pinned, const std::vector<post>& recent)
 {
-    auto& storage = this->p->storage;
-    const auto id = static_cast<std::int64_t>(message_id);
-
+    auto& storage = p->storage;
+    pin_changes changes;
     auto transaction = storage.transaction_guard();
-    if (auto row = storage.get_optional<post_message_row>(id)) {
-        row->pinned = true;
-        storage.update(*row);
-    } else if (p && std::ranges::contains(p->messages, message_id, &post_message::id)) {
-        const auto post_id = static_cast<std::int64_t>(p->messages.front().id);
-        /* replace() because insert() leaves the primary key to SQLite */
-        storage.replace(post_row{post_id, p->command, p->parameters, static_cast<std::int64_t>(p->channel_id),
-                                 static_cast<std::int64_t>(p->guild_id)});
-        for (const auto& message : p->messages) {
-            storage.replace(post_message_row{static_cast<std::int64_t>(message.id), post_id, message.number,
-                                             message.id == message_id});
-        }
-    } else {
-        return false;
-    }
-    transaction.commit();
-    return true;
-}
 
-bool
-settings_db::unpin(std::uint64_t message_id)
-{
-    auto row = p->storage.get_optional<post_message_row>(static_cast<std::int64_t>(message_id));
-    if (!row) {
-        return false;
+    for (const auto& known : posts_in(channel_id)) {
+        for (const auto& message : known.messages) {
+            const bool now = pinned.contains(message.id);
+            if (now != message.pinned) {
+                auto row = storage.get<post_message_row>(static_cast<std::int64_t>(message.id));
+                row.pinned = now;
+                storage.update(row);
+                ++(now ? changes.pinned : changes.unpinned);
+            }
+        }
     }
-    if (row->pinned) {
-        row->pinned = false;
-        p->storage.update(*row);
+
+    const auto is_pinned = [&](const post_message& m) { return pinned.contains(m.id); };
+    const auto is_stored = [&](const post_message& m) {
+        return storage.get_optional<post_message_row>(static_cast<std::int64_t>(m.id)).has_value();
+    };
+    for (const auto& r : recent) {
+        if (r.channel_id != channel_id || std::ranges::none_of(r.messages, is_pinned) ||
+            std::ranges::any_of(r.messages, is_stored)) {
+            continue;
+        }
+        const auto post_id = static_cast<std::int64_t>(r.messages.front().id);
+        /* replace() because insert() leaves the primary key to SQLite */
+        storage.replace(post_row{post_id, r.command, r.parameters, static_cast<std::int64_t>(r.channel_id),
+                                 static_cast<std::int64_t>(r.guild_id)});
+        for (const auto& message : r.messages) {
+            const bool now = is_pinned(message);
+            storage.replace(post_message_row{static_cast<std::int64_t>(message.id), post_id, message.number, now});
+            changes.pinned += now;
+        }
     }
-    return true;
+
+    transaction.commit();
+    return changes;
 }
 
 bool
@@ -204,21 +223,17 @@ settings_db::erase_message(std::uint64_t message_id)
 }
 
 std::vector<post>
+settings_db::posts_in(std::uint64_t channel_id)
+{
+    auto posts = read_posts(p->storage);
+    std::erase_if(posts, [&](const post& r) { return r.channel_id != channel_id; });
+    return posts;
+}
+
+std::vector<post>
 settings_db::pinned_posts()
 {
-    std::map<std::int64_t, std::vector<post_message>> messages;
-    for (const auto& row : p->storage.get_all<post_message_row>(order_by(&post_message_row::number))) {
-        messages[row.post_id].push_back({static_cast<std::uint64_t>(row.message_id), row.number, row.pinned});
-    }
-
-    std::vector<post> posts;
-    for (auto& row : p->storage.get_all<post_row>()) {
-        auto& own = messages[row.id];
-        if (std::ranges::contains(own, true, &post_message::pinned)) {
-            posts.push_back({std::move(row.command), std::move(row.parameters),
-                             static_cast<std::uint64_t>(row.channel_id), static_cast<std::uint64_t>(row.guild_id),
-                             std::move(own)});
-        }
-    }
+    auto posts = read_posts(p->storage);
+    std::erase_if(posts, [](const post& r) { return !std::ranges::contains(r.messages, true, &post_message::pinned); });
     return posts;
 }

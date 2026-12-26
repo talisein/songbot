@@ -139,18 +139,22 @@ far. It is meant for editing those messages at startup, when a setlist has grown
 | `post` | `id`, `command`, `parameters` (JSON), `channel_id`, `guild_id` (0 in a DM) |
 | `post_message` | `message_id`, `post_id`, `number` (from 1), `pinned` |
 
-- `post_publicly()` sends a command's messages and remembers them in `recent_posts`, **in memory**. Discord sends
-  `MESSAGE_UPDATE` for a pin, and `record_pin()` then stores the post with all its messages.
-- So a post from before the last restart isn't recognized, unless it was pinned before. The bot logs that.
+- `post_publicly()` sends a command's messages and remembers them in `recent_posts`, **in memory**. Discord
+  sends `CHANNEL_PINS_UPDATE` for a pin or unpin, which only names the channel. `context::check_pins()` then asks for
+  the channel's pins, and `set_pins()` stores the pinned posts with all their messages.
+- So a post from before the last restart isn't recognized, unless it was pinned before.
+- **An empty list of pins may be a lie:** Discord sends that, and no error, to a bot without Read Message History.
+  `check_pins()` believes it only if it may get one of the messages it took for pinned.
+- Not `MESSAGE_UPDATE`, which has the message: it comes for every edit in every server, and D++ logs a warning for each
+  without the intent for message content.
 - `post.id` is the ID of the first message the post had when it was stored. It stays when that message is deleted.
 - Unpinning keeps the rows, so that the post is recognized if it is pinned again. Deleting its last message removes it.
 - The parameters have to be enough to write the post again: what was found, not what the user typed.
 
 For whoever writes the editing:
 
-- **`pinned` can be wrong.** Pins, unpins and deletions while the bot is down are missed, and two events in quick
-  succession may be handled in either order. Ask Discord for each message, and erase those that are gone (404) or out
-  of reach (403).
+- **`pinned` can be wrong.** Pins, unpins and deletions while the bot is down are missed. `check_pins()` for each
+  channel with a post would catch up with the first two. Erase messages that turn out to be gone (404).
 - **A setlist can outgrow its messages.** Another one can't be put between those that are there.
 - There are no such events where the bot isn't a member, nor with `public_key` set, which means no gateway.
 
