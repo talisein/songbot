@@ -17,14 +17,12 @@
 */
 #pragma once
 
+import bot;
 import std;
 import dpp;
-import reply_handler;
 import concerts;
 import songs;
 import songbot.errors;
-
-class context;
 
 std::vector<std::string> get_header_lines(const Concert& concert);
 bool can_post_setlist_publicly(const dpp::slashcommand_t& event, const context& ctx);
@@ -65,26 +63,3 @@ private:
     };
     std::optional<Thumbnail> thumbnail;
 };
-
-template<typename Event>
-dpp::task<std::expected<void, std::error_code>>
-reply_and_followup(const Event& event, std::ranges::forward_range auto&& rng, context* ctx)
-    requires std::same_as<std::ranges::range_value_t<decltype(rng)>, dpp::message>
-{
-    /* Nothing to send; an empty setlist yields no messages */
-    if (std::ranges::empty(rng)) {
-        co_return std::unexpected(make_error_code(songbot_error::setlist_not_populated));
-    }
-    if (auto e = co_await util::reply_handler_new(event.co_reply(*std::ranges::begin(rng)), ctx, nullptr, nullptr);
-        !e.has_value())
-    {
-        co_return e;
-    }
-    for (const auto& msg : rng | std::views::drop(1)) {
-        auto e = co_await util::reply_handler_new(event.co_follow_up(msg), ctx, nullptr, nullptr);
-        if (!e.has_value()) {
-            co_return e;
-        }
-    }
-    co_return {};
-}

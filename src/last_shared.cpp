@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import bot;
+import dpp;
 import concerts;
 import songs;
 import markup;
@@ -24,7 +26,6 @@ import vocadb;
 import localvoid;
 
 #include "last_shared.hpp"
-#include "context.hpp"
 
 namespace
 {

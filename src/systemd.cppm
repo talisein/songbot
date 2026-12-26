@@ -15,15 +15,12 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-
-#pragma once
+/* Telling systemd how the bot is doing */
+export module systemd;
 
 import std;
-import dpp;
 
-namespace systemd {
+export namespace systemd {
     int notify(int unset_environment, const char* state);
     int watchdog_enabled(int unset_environment, long unsigned *usec);
-
-    void sd_logger(const dpp::log_t& log);
 }

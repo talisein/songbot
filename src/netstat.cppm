@@ -16,15 +16,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-#pragma once
-
-import std;
-
 /* The network namespace's protocol counters, as /proc/net/snmp and
  * /proc/net/netstat show them to this process. Inside the container that is
  * the container's own namespace: the bot's side of pasta, which the host's
  * node-exporter cannot see. */
-namespace netstat {
+export module netstat;
+
+import std;
+
+export namespace netstat {
     struct counter
     {
         std::string group;

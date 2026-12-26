@@ -16,7 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import reply_handler;
+import bot;
+import dpp;
 import songs;
 import markup;
 import concerts;
@@ -27,8 +28,6 @@ import vocadb.queries;
 
 #include "producer_command.hpp"
 #include "setlist_message.hpp"
-#include "context.hpp"
-#include "formatters.hpp"
 
 namespace
 {
@@ -103,7 +102,7 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
 
     if (!error_message.empty()) {
         auto msg = dpp::message(error_message).set_flags(dpp::message_flags::m_ephemeral);
-        auto e = co_await util::reply_handler_new(event.co_reply(msg), ctx, producer_success_counter, producer_failure_counter);
+        auto e = co_await handle_reply(event.co_reply(msg), ctx, producer_success_counter, producer_failure_counter);
         co_return std::unexpected(e.error_or(songbot_error::no_match));
     }
 
@@ -254,10 +253,10 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
         producer_reveal_success_counter->Increment();
         auto success_msg = dpp::message().set_flags(dpp::message_flags::m_using_components_v2 | dpp::message_flags::m_ephemeral);
         success_msg.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content("Posted to channel!"));
-        co_return co_await util::reply_handler_new(event.co_edit_original_response(success_msg), ctx, producer_reveal_success_counter, producer_reveal_failure_counter);
+        co_return co_await handle_reply(event.co_edit_original_response(success_msg), ctx, producer_reveal_success_counter, producer_reveal_failure_counter);
     } else {
         auto expired = build_msgs(true, std::nullopt);
-        co_return co_await util::reply_handler_new(event.co_edit_original_response(*std::ranges::begin(expired)), ctx, producer_success_counter, producer_failure_counter);
+        co_return co_await handle_reply(event.co_edit_original_response(*std::ranges::begin(expired)), ctx, producer_success_counter, producer_failure_counter);
     }
 
     co_return {};

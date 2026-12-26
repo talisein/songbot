@@ -15,13 +15,17 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-#pragma once
+/* The bot's config file and secrets */
+export module config;
 
-struct bot_config
+import std;
+
+export struct bot_config
 {
     std::string api_token;
     std::optional<std::string> public_key;
     std::optional<std::uint64_t> owner_id;
 };
 
-std::expected<bot_config, std::exception_ptr> get_config(std::string_view filename = "config.ini");
+/* From the file, and what it leaves out from the credentials directory */
+export std::expected<bot_config, std::exception_ptr> get_config(std::string_view filename = "config.ini");

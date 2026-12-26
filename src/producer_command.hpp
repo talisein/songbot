@@ -18,10 +18,11 @@
 
 #pragma once
 
+import bot;
+import dpp;
 import prometheus;
 import std;
 
-#include "iface_command.hpp"
 
 class producer_command : public iface_command
 {

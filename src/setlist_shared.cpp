@@ -16,16 +16,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import bot;
+import dpp;
 import songs;
-import reply_handler;
 import concerts;
 import songbot.errors;
 import uni_algo;
 
 #include "setlist_shared.hpp"
 #include "setlist_message.hpp"
-#include "context.hpp"
-#include "formatters.hpp"
 
 setlist_base_command::setlist_base_command(context& ctx, std::string_view cmd_name, std::string_view cmd_desc) noexcept :
     iface_command(ctx, cmd_name, cmd_desc)
@@ -69,7 +68,7 @@ setlist_base_command::reply_multimessage(const dpp::slashcommand_t& event,
         if (res.error() == make_error_code(songbot_error::setlist_not_populated)) {
             dpp::message m{std::format("I don't have the setlist for {} yet. Check back after the show!", concert.name)};
             m.set_flags(dpp::message_flags::m_ephemeral);
-            co_await util::reply_handler_new(event.co_reply(m), ctx, nullptr, nullptr);
+            co_await handle_reply(event.co_reply(m), ctx, nullptr, nullptr);
         }
         co_return res;
     }
@@ -102,13 +101,13 @@ setlist_base_command::reply_multimessage(const dpp::slashcommand_t& event,
 
         auto success_msg = dpp::message().set_flags(dpp::message_flags::m_using_components_v2 | dpp::message_flags::m_ephemeral);
         success_msg.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content("Setlist posted to channel!"));
-        co_return co_await util::reply_handler_new(event.co_edit_original_response(success_msg), ctx, reveal_success_counter, reveal_failure_counter);
+        co_return co_await handle_reply(event.co_edit_original_response(success_msg), ctx, reveal_success_counter, reveal_failure_counter);
     } else { // Buttons expiring. Replace the first message without buttons.
         auto expired_msgs = setlist_message::build_messages(concert, headers, body_lines, true, std::nullopt);
         if (std::ranges::empty(expired_msgs)) {
             co_return std::unexpected(make_error_code(songbot_error::setlist_not_populated));
         }
-        co_return co_await util::reply_handler_new(event.co_edit_original_response(*std::ranges::begin(expired_msgs)), ctx, reveal_success_counter, reveal_failure_counter);
+        co_return co_await handle_reply(event.co_edit_original_response(*std::ranges::begin(expired_msgs)), ctx, reveal_success_counter, reveal_failure_counter);
     }
 
     co_return {};
@@ -124,7 +123,7 @@ setlist_base_command::on_slashcommand(const dpp::slashcommand_t event)
             dpp::message m{std::format("I'm sorry, I don't know about a concert named '{}'", concert_str)};
             m.set_flags(dpp::message_flags::m_ephemeral);
 
-            auto res = co_await util::reply_handler_new(event.co_reply(m), ctx, success_counter, failure_counter);
+            auto res = co_await handle_reply(event.co_reply(m), ctx, success_counter, failure_counter);
             co_return std::unexpected(res.error_or(songbot_error::no_match));
         }
 

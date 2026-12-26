@@ -16,7 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import reply_handler;
+import bot;
+import dpp;
 import concerts;
 import songs;
 import songbot.errors;
@@ -24,8 +25,6 @@ import vocadb;
 import magic_enum;
 
 #include "nextlive_command.hpp"
-#include "context.hpp"
-#include "formatters.hpp"
 
 namespace {
     std::string
@@ -79,7 +78,7 @@ nextlive_command::on_slashcommand(const dpp::slashcommand_t event)
   const auto next = next_live_event(std::chrono::floor<std::chrono::seconds>(now), requested_tour);
   if (!next) {
     auto msg = dpp::message("I'm not yet aware of the next event.").set_flags(dpp::message_flags::m_ephemeral);
-    co_return co_await util::reply_handler_new(event.co_reply(msg), ctx, nextlive_success_counter, nextlive_failure_counter);
+    co_return co_await handle_reply(event.co_reply(msg), ctx, nextlive_success_counter, nextlive_failure_counter);
   }
 
   const auto e = *next;
@@ -127,7 +126,7 @@ nextlive_command::on_slashcommand(const dpp::slashcommand_t event)
     msg.add_component_v2(text);
   }
 
-  co_return co_await util::reply_handler_new(event.co_reply(msg), ctx, nextlive_success_counter, nextlive_failure_counter);
+  co_return co_await handle_reply(event.co_reply(msg), ctx, nextlive_success_counter, nextlive_failure_counter);
 }
 
 std::expected<dpp::interaction_response, std::error_code>

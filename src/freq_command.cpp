@@ -16,15 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import bot;
+import dpp;
 import concerts;
 import songs;
 import markup;
 import songbot.errors;
 
 #include "freq_command.hpp"
-#include "context.hpp"
-#include "formatters.hpp"
-#include "paged_widget.hpp"
 
 freq_command::freq_command(context &ctx) noexcept :
     iface_command(ctx, "freq", "List the most frequent live songs")

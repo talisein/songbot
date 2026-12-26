@@ -18,12 +18,12 @@
 
 #pragma once
 
+import bot;
 import std;
 import dpp;
 import prometheus;
 import concerts;
 
-#include "iface_command.hpp"
 
 class setlist_base_command : public iface_command {
 public:

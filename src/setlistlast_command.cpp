@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import bot;
+import dpp;
 import songs;
 import text;
 import concerts;
@@ -23,9 +25,7 @@ import songbot.errors;
 import uni_algo;
 
 #include "setlistlast_command.hpp"
-#include "context.hpp"
 #include "setlist_message.hpp"
-#include "formatters.hpp"
 
 namespace {
     static std::vector<std::string>

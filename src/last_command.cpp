@@ -16,15 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import reply_handler;
+import bot;
+import dpp;
 import songs;
 import markup;
 import songbot.errors;
 
 #include "last_command.hpp"
 #include "last_shared.hpp"
-#include "context.hpp"
-#include "formatters.hpp"
 
 namespace
 {
@@ -81,7 +80,7 @@ last_command::on_slashcommand(const dpp::slashcommand_t event)
 
     if (!song_result) {
         auto msg = dpp::message(song_result.error()).set_flags(dpp::message_flags::m_ephemeral);
-        auto e = co_await util::reply_handler_new(event.co_reply(msg), ctx, last_success_counter, last_failure_counter);
+        auto e = co_await handle_reply(event.co_reply(msg), ctx, last_success_counter, last_failure_counter);
         co_return std::unexpected(e.error_or(songbot_error::no_match));
     }
 
@@ -104,7 +103,7 @@ last_command::on_slashcommand(const dpp::slashcommand_t event)
         card.set_bottom(std::format("-# {}", history.priors_text));
     card.apply_to(msg);
 
-    co_return co_await util::reply_handler_new(event.co_reply(msg), ctx, last_success_counter, last_failure_counter);
+    co_return co_await handle_reply(event.co_reply(msg), ctx, last_success_counter, last_failure_counter);
 }
 
 std::expected<dpp::interaction_response, std::error_code>

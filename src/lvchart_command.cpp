@@ -16,15 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import bot;
+import dpp;
 import concerts;
 import songs;
 import songbot.errors;
 import localvoid;
 
 #include "lvchart_command.hpp"
-#include "context.hpp"
-#include "formatters.hpp"
-#include "paged_widget.hpp"
 
 
 lvchart_command::lvchart_command(context &ctx) noexcept :
@@ -77,7 +76,7 @@ lvchart_command::on_slashcommand(const dpp::slashcommand_t event)
     if (total_in_songs == 0) {
         auto msg = dpp::message("I'm sorry, the latest Localvoid chart has no songs in it.").set_flags(dpp::message_flags::m_ephemeral);
         lvchart_failure_counter->Increment();
-        co_await util::reply_handler_new(event.co_reply(msg), ctx, nullptr, nullptr);
+        co_await handle_reply(event.co_reply(msg), ctx, nullptr, nullptr);
         co_return std::unexpected(songbot_error::lvchart_no_songs);
     }
     const std::ptrdiff_t max_view_width = std::format(l, "{:+Ld}", std::views::filter(songs, is_not_out).begin()->at("viewIncrease").template get<std::ptrdiff_t>()).size();

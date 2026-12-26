@@ -1,7 +1,7 @@
 import std;
 import boost.ut;
 
-#include "netstat.hpp"
+import netstat;
 
 int main()
 {

@@ -16,7 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import reply_handler;
+import bot;
+import dpp;
 import concerts;
 import songs;
 import markup;
@@ -24,9 +25,6 @@ import songbot.errors;
 import magic_enum;
 
 #include "freqtour_command.hpp"
-#include "context.hpp"
-#include "formatters.hpp"
-#include "paged_widget.hpp"
 
 freqtour_command::freqtour_command(context &ctx) noexcept :
     iface_command(ctx, "freqtour", "List the most frequent live songs for a concert series")
@@ -79,7 +77,7 @@ freqtour_command::on_slashcommand(const dpp::slashcommand_t event)
       if (!series_opt.has_value()) {
         dpp::message m{std::format("I'm sorry, I don't know about a concert series named '{}'", series_str)};
         m.set_flags(dpp::message_flags::m_ephemeral);
-        auto e = co_await util::reply_handler_new(event.co_reply(m), ctx, freqtour_success_counter, freqtour_failure_counter);
+        auto e = co_await handle_reply(event.co_reply(m), ctx, freqtour_success_counter, freqtour_failure_counter);
         co_return std::unexpected(e.error_or(songbot_error::no_match));
       } else {
         queried_frequencies = freqs_for_series(*series_opt);

@@ -28,10 +28,9 @@ export_json_test = executable('export_json_test', ['export_json.cpp', '../src/ex
                               install: get_option('install_tests'))
 test('export_json', export_json_test, args: [ut_args])
 
-netstat_test = executable('netstat_test', ['netstat.cpp', '../src/netstat.cpp'],
-                          link_with: [ut_lib],
+netstat_test = executable('netstat_test', 'netstat.cpp',
+                          link_with: [ut_lib, netstat_lib],
                           dependencies: [std_dep],
-                          include_directories: include_directories('../src'),
                           install: get_option('install_tests'))
 test('netstat', netstat_test, args: [ut_args])
 

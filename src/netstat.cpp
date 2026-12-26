@@ -16,7 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-#include "netstat.hpp"
+module netstat;
+
+import std;
 
 namespace {
     std::vector<std::string_view>

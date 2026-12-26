@@ -18,6 +18,9 @@
 
 #pragma once
 
+import bot;
+import dpp;
+
 #include "setlist_shared.hpp"
 
 class setlist_command : public setlist_base_command {

@@ -18,11 +18,10 @@
 
 #pragma once
 
+import bot;
 import std;
 import dpp;
 import songs;
-
-class context;
 
 struct pic_details
 {

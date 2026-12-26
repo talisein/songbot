@@ -16,13 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import bot;
+import dpp;
 import concerts;
 import vocadb;
 import markup;
 import uni_algo;
 
 #include "setlist_message.hpp"
-#include "context.hpp"
 
 namespace {
     constexpr std::size_t DISCORD_REPLY_LIMIT = 4000UZ;

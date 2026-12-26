@@ -23,9 +23,11 @@
 #include <execinfo.h>
 
 import std;
+import dpp;
+import bot;
+import systemd;
 
-#include "context.hpp"
-#include "sd_notify.hpp"
+#include "commands.hpp"
 #include "version.hpp"
 
 namespace
@@ -123,7 +125,8 @@ main()
 
     std::locale::global(std::locale(""));
 
-    context ctx("config.ini");
+    context ctx("config.ini", {BUILD_GIT_COMMIT, BUILD_GIT_COMMIT_MSG});
+    ctx.commands = make_commands(ctx);
 
     int sfd = signalfd(-1, &mask, 0);
     if (sfd == -1) {

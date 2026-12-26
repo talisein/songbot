@@ -1,0 +1,325 @@
+/*
+    Songbot: Hatsune Miku Concert Database for Discord
+    Copyright (C) 2025  Andrew Potter
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+/* What the commands run on: the Discord connection, metrics, the log, and
+ * helpers for replying. It knows no command, only their base class. */
+export module bot;
+
+import std;
+import dpp;
+import prometheus;
+import config;
+import songbot.errors;
+
+namespace std {
+
+template<>
+struct formatter<dpp::error_detail>
+{
+public:
+    using context_type = std::format_context;
+
+    template <class ParseContext>
+    constexpr auto parse(ParseContext& ctx) -> ParseContext::iterator
+    {
+        auto it = ctx.begin();
+        if (it != ctx.end() && *it != '}') {
+            throw std::format_error("Invalid format args for dpp::error_detail.");
+        }
+
+        return it;
+    }
+
+    template <class FmtContext>
+    constexpr auto format(const dpp::error_detail& ed, FmtContext& ctx) const -> FmtContext::iterator
+    {
+        return std::format_to(ctx.out(), ctx.locale(), "dpp::error_detail{{ code={}, field={}, object={}, reason={} }}",
+                              ed.code, ed.field, ed.object, ed.reason);
+    }
+
+};
+
+
+template<>
+struct formatter<dpp::error_info>
+{
+private:
+    bool dev_output = false;
+public:
+    using context_type = std::format_context;
+
+    template <class ParseContext>
+    constexpr auto parse(ParseContext& ctx) -> ParseContext::iterator {
+        auto it = ctx.begin();
+        if (it != ctx.end() && *it == 'd') {
+            dev_output = true;
+            ++it;
+        }
+
+        if (it != ctx.end() && *it != '}') {
+            throw std::format_error("Invalid format args for dpp::error_info.");
+        }
+
+        return it;
+    }
+
+    template <class FmtContext>
+    constexpr auto format(const dpp::error_info& ei, FmtContext& ctx) const -> FmtContext::iterator {
+        if (dev_output) {
+            return std::format_to(ctx.out(), ctx.locale(), "dpp::error_info{{ code={}, errors={}, human_readable={}, message={} }}",
+                                  ei.code, std::views::all(ei.errors), ei.human_readable, ei.message);
+        } else {
+            return std::ranges::copy(ei.human_readable, ctx.out()).out;
+        }
+    }
+
+};
+
+} // namespace std
+
+export struct build_version
+{
+    std::string_view commit;
+    std::string_view message;
+};
+
+export class context;
+
+export constexpr std::size_t AUTOCOMPLETE_MAX_CHOICES = 25UZ;
+
+export class iface_command
+{
+public:
+    iface_command(context& ctx, std::string_view cmd_name, std::string_view cmd_description) noexcept;
+
+    virtual dpp::slashcommand get_command();
+
+    virtual ~iface_command() = default;
+
+    virtual dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) = 0;
+
+    virtual std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) = 0;
+
+protected:
+    context * const ctx;
+    const std::string_view cmd_name;
+    const std::string_view cmd_description;
+};
+
+export using command_map = std::map<std::string_view, std::unique_ptr<iface_command>>;
+
+export class context
+{
+public:
+    context(std::string_view config_filename, build_version version);
+
+    const build_version version;
+    bot_config config;
+    std::unique_ptr<prometheus::Exposer> metric_exposer;
+    std::shared_ptr<prometheus::Registry> metric_registry;
+
+    std::unique_ptr<dpp::cluster> bot;
+
+    /* By name. Fill this before starting the bot. */
+    command_map commands;
+
+    std::default_random_engine rng_engine;
+    std::uniform_int_distribution<std::uint64_t> key_dist;
+    std::string keygen() {
+        return std::to_string(key_dist(rng_engine));
+    }
+
+    template<auto severity, typename... Args>
+    void log(Args&&... args);
+
+    template<typename... Args>
+    void log_error(std::format_string<Args...> fmt, Args&&... args);
+
+    template<typename... Args>
+    void log_info(std::format_string<Args...> fmt, Args&&... args);
+
+    template<typename... Args>
+    void log_debug(std::format_string<Args...> fmt, Args&&... args);
+
+    template<typename... Args>
+    void log_warning(std::format_string<Args...> fmt, Args&&... args);
+
+    dpp::task<void> notify_owner_shutdown(std::string_view signame);
+private:
+    void setup_metrics();
+    void setup_bot();
+    void update_connection_metrics();
+
+    dpp::task<void> on_ready(const dpp::ready_t& event);
+    dpp::task<void> on_slashcommand(const dpp::slashcommand_t& event);
+    void on_autocomplete(const dpp::autocomplete_t& event);
+
+public:
+    prometheus::Family<prometheus::Counter>* slashcommand_counter;
+    prometheus::Counter* slashcommand_unknown_counter;
+    prometheus::Family<prometheus::Counter>* autocompletion_counter;
+    prometheus::Counter* ac_unknown_counter;
+
+    prometheus::Family<prometheus::Histogram>* autocomplete_latency;
+
+    prometheus::Family<prometheus::Gauge>* netns_snmp;
+    prometheus::Family<prometheus::Gauge>* gateway_socket;
+    /* What gateway_socket held last time, keyed {shard, field}, so a field
+     * that disappears (the socket closed) is removed instead of going stale */
+    std::map<std::pair<std::string, std::string>, prometheus::Gauge*> gateway_socket_gauges;
+};
+
+template<auto severity, typename... Args>
+void
+context::log(Args&&... args)
+{
+    bot->log(severity, std::format(std::forward<Args>(args)...));
+}
+
+template<typename... Args>
+void
+context::log_error(std::format_string<Args...> fmt, Args&&... args)
+{
+    log<dpp::ll_error>(std::move(fmt), std::forward<Args>(args)...);
+}
+
+template<typename... Args>
+void
+context::log_info(std::format_string<Args...> fmt, Args&&... args)
+{
+    log<dpp::ll_info>(std::move(fmt), std::forward<Args>(args)...);
+}
+
+template<typename... Args>
+void
+context::log_debug(std::format_string<Args...> fmt, Args&&... args)
+{
+    log<dpp::ll_debug>(std::move(fmt), std::forward<Args>(args)...);
+}
+
+template<typename... Args>
+void
+context::log_warning(std::format_string<Args...> fmt, Args&&... args)
+{
+    log<dpp::ll_warning>(std::move(fmt), std::forward<Args>(args)...);
+}
+
+/* Awaits a reply, and logs and counts how it went */
+export template <typename Awaitable>
+dpp::task<std::expected<void, std::error_code>>
+handle_reply(Awaitable&& awaitable, context* ctx, prometheus::Counter* success_counter, prometheus::Counter* failure_counter, std::source_location src = std::source_location::current()) {
+  if (auto conf = co_await awaitable; conf.is_error())
+  {
+    if (failure_counter) failure_counter->Increment();
+    ctx->log_error("{}:{} reply error: {:d}", src.function_name(), src.line(), conf.get_error());
+    co_return std::unexpected(songbot_error::reply_failure);
+  }
+  if (success_counter) success_counter->Increment();
+  co_return {};
+}
+
+/* Replies with the first message and follows up with the rest */
+export template<typename Event>
+dpp::task<std::expected<void, std::error_code>>
+reply_and_followup(const Event& event, std::ranges::forward_range auto&& rng, context* ctx)
+    requires std::same_as<std::ranges::range_value_t<decltype(rng)>, dpp::message>
+{
+    /* Nothing to send; an empty setlist yields no messages */
+    if (std::ranges::empty(rng)) {
+        co_return std::unexpected(songbot_error::setlist_not_populated);
+    }
+    if (auto e = co_await handle_reply(event.co_reply(*std::ranges::begin(rng)), ctx, nullptr, nullptr);
+        !e.has_value())
+    {
+        co_return e;
+    }
+    for (const auto& msg : rng | std::views::drop(1)) {
+        auto e = co_await handle_reply(event.co_follow_up(msg), ctx, nullptr, nullptr);
+        if (!e.has_value()) {
+            co_return e;
+        }
+    }
+    co_return {};
+}
+
+/* A reply with Next and Previous buttons until nobody has used them for five
+ * minutes. make_page gets the index to start from. */
+export template<std::invocable<std::size_t> MakePageFn>
+    requires std::convertible_to<std::invoke_result_t<MakePageFn, std::size_t>, std::string>
+dpp::task<std::expected<void, std::error_code>>
+run_paged_widget(
+    const dpp::slashcommand_t& event,
+    context* ctx,
+    std::size_t total_count,
+    std::size_t step,
+    MakePageFn&& make_page,
+    prometheus::Counter* success_counter,
+    prometheus::Counter* failure_counter)
+{
+    const auto next_key = ctx->keygen();
+    const auto prev_key = ctx->keygen();
+    std::size_t start_idx = 0;
+
+    auto make_msg = [&](bool include_buttons) {
+        auto msg = dpp::message()
+            .set_flags(dpp::message_flags::m_using_components_v2 | dpp::message_flags::m_ephemeral)
+            .suppress_embeds(true);
+        auto action_row = dpp::component().set_type(dpp::cot_action_row);
+        if (start_idx > 0)
+            action_row.add_component_v2(dpp::component().set_type(dpp::cot_button)
+                .set_style(dpp::cos_primary)
+                .set_label(std::format("Prev {}", step))
+                .set_id(prev_key));
+        if ((start_idx + step) < total_count)
+            action_row.add_component_v2(dpp::component().set_type(dpp::cot_button)
+                .set_style(dpp::cos_primary)
+                .set_label(std::format("Next {}", step))
+                .set_id(next_key));
+        msg.add_component_v2(dpp::component().set_type(dpp::cot_text_display)
+            .set_content(std::string(make_page(start_idx))));
+        if (include_buttons)
+            msg.add_component_v2(action_row);
+        return msg;
+    };
+
+    if (auto e = co_await handle_reply(event.co_reply(make_msg(true)), ctx, nullptr, failure_counter); !e)
+        co_return e;
+
+    do {
+        auto result = co_await dpp::when_any{
+            event.owner->co_sleep(5 * 60),
+            event.owner->on_button_click.when([next_key, prev_key](const auto& click) {
+                return click.custom_id == next_key || click.custom_id == prev_key;
+            })};
+        if (result.index() == 0) {
+            co_return co_await handle_reply(
+                event.co_edit_original_response(make_msg(false)), ctx, success_counter, failure_counter);
+        } else {
+            const auto& click = result.template get<1>();
+            if (click.custom_id == next_key)
+                start_idx = std::clamp(std::saturating_add(start_idx, step), 0UZ, std::saturating_sub(total_count, 1UZ));
+            else
+                start_idx = std::saturating_sub(start_idx, step);
+            if (auto e = co_await handle_reply(
+                    click.co_reply(dpp::ir_deferred_update_message, dpp::message{}), ctx, nullptr, failure_counter); !e)
+                co_return e;
+            if (auto e = co_await handle_reply(
+                    event.co_edit_original_response(make_msg(true)), ctx, nullptr, failure_counter); !e)
+                co_return e;
+        }
+    } while (true);
+}

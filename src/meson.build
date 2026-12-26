@@ -71,8 +71,23 @@ concerts_lib = static_library('concerts',
     override_options: data_options,
 )
 
-reply_handler_lib = static_library('reply_handler', 'reply_handler.cppm',
-    link_with: [data_lib, dpp_module_lib, prometheus_lib],
+netstat_lib = static_library('netstat', 'netstat.cppm', 'netstat.cpp',
+    dependencies: [std_dep],
+)
+
+systemd_lib = static_library('systemd_module', 'systemd.cppm', 'systemd.cpp',
+    dependencies: [std_dep, systemd_dep],
+)
+
+config_lib = static_library('config', 'config.cppm', 'config.cpp',
+    dependencies: [std_dep],
+)
+
+bot_lib = static_library('bot',
+    'bot.cppm',
+    'bot-command.cpp',
+    'bot-context.cpp',
+    link_with: [concerts_lib, dpp_module_lib, prometheus_lib, config_lib, netstat_lib, systemd_lib],
     dependencies: [std_dep],
 )
 
@@ -135,13 +150,13 @@ export_json_exe = executable('songbot-export-json', ['export_json_main.cpp', 'ex
     link_args: ['-lstdc++exp'],
 )
 
-src = ['main.cpp', 'context.cpp', 'sd_notify.cpp', 'netstat.cpp', 'config_file.cpp', 'iface_command.cpp', 'setlist_message.cpp', 'setlist_shared.cpp', 'setlist_command.cpp', 'setlistlast_command.cpp', 'last_shared.cpp', 'last_command.cpp', 'lastp_command.cpp', 'song_command.cpp', 'freq_command.cpp', 'freqtour_command.cpp', 'nextlive_command.cpp', 'lvchart_command.cpp', 'producer_command.cpp']
+src = ['main.cpp', 'commands.cpp', 'setlist_message.cpp', 'setlist_shared.cpp', 'setlist_command.cpp', 'setlistlast_command.cpp', 'last_shared.cpp', 'last_command.cpp', 'lastp_command.cpp', 'song_command.cpp', 'freq_command.cpp', 'freqtour_command.cpp', 'nextlive_command.cpp', 'lvchart_command.cpp', 'producer_command.cpp']
 
 exe = executable('songbot', src,
-                 dependencies: [std_dep, systemd_dep],
+                 dependencies: [std_dep],
                  install: true,
                  sources: project_version,
-                 link_with: [concerts_lib, markup_lib, reply_handler_lib, vocadb_queries_lib, vocadb_lib],
+                 link_with: [concerts_lib, markup_lib, bot_lib, vocadb_queries_lib, vocadb_lib],
                  link_args: ['-lstdc++exp'],
                  export_dynamic: true
                 )

@@ -16,25 +16,16 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+module bot;
+
 import std;
+import dpp;
+import prometheus;
 import songs;
 import concerts;
-
-#include "sd_notify.hpp"
-#include "netstat.hpp"
-#include "context.hpp"
-#include "setlist_command.hpp"
-#include "setlistlast_command.hpp"
-#include "song_command.hpp"
-#include "last_command.hpp"
-#include "lastp_command.hpp"
-#include "freq_command.hpp"
-#include "freqtour_command.hpp"
-#include "nextlive_command.hpp"
-#include "lvchart_command.hpp"
-#include "producer_command.hpp"
-#include "version.hpp"
-#include "formatters.hpp"
+import config;
+import netstat;
+import systemd;
 
 namespace
 {
@@ -83,11 +74,10 @@ namespace
             }
         }
     };
-
-
 }
 
-context::context(std::string_view config_filename) :
+context::context(std::string_view config_filename, build_version version) :
+    version(version),
     metric_registry(std::make_shared<prometheus::Registry>()),
     rng_engine([] {
         std::random_device rd;
@@ -113,8 +103,8 @@ dpp::task<void> context::on_ready(const dpp::ready_t& event)
     if (dpp::run_once<struct register_healthcheck_timer>()) {
         systemd::notify(0, "READY=1");
         systemd::notify(0, "STATUS=Mikumiku Setlists is ready for interaction");
-        if (uint64_t usec = 0; systemd::watchdog_enabled(0, &usec) > 0) {
-            uint64_t sec = usec / 1000 / 1000 / 2;
+        if (std::uint64_t usec = 0; systemd::watchdog_enabled(0, &usec) > 0) {
+            std::uint64_t sec = usec / 1000 / 1000 / 2;
             if (sec > 5) {
                 log_info("Setting up watchdog timer with interval {}s", sec);
                 bot->start_timer([this](dpp::timer) { on_healthcheck_timer(*bot); }, sec /* Seconds */);
@@ -159,7 +149,7 @@ dpp::task<void> context::on_ready(const dpp::ready_t& event)
     if (dpp::run_once<struct notify_owner_on_restart>() && config.owner_id) {
         dpp::snowflake id { *config.owner_id };
 
-        dpp::message msg { std::format("*Pi-pi-pi*! Mikumiku Setlists starting up! Version {} `{}` ready to chat!", BUILD_GIT_COMMIT, BUILD_GIT_COMMIT_MSG) };
+        dpp::message msg { std::format("*Pi-pi-pi*! Mikumiku Setlists starting up! Version {} `{}` ready to chat!", version.commit, version.message) };
         auto dm_conf = co_await bot->co_direct_message_create(id, msg);
         if (dm_conf.is_error()) {
             log_error("Failed to send dm: {}", dm_conf.get_error());
@@ -188,7 +178,7 @@ context::notify_owner_shutdown(std::string_view signame)
   if (config.owner_id) {
     dpp::snowflake id { *config.owner_id };
 
-    dpp::message msg { std::format("*Pu-pu-pu*! Mikumiku Setlists ver. {} `{}` shutting down due to SIG{}", BUILD_GIT_COMMIT, BUILD_GIT_COMMIT_MSG, signame) };
+    dpp::message msg { std::format("*Pu-pu-pu*! Mikumiku Setlists ver. {} `{}` shutting down due to SIG{}", version.commit, version.message, signame) };
     auto dm_conf = co_await bot->co_direct_message_create(id, msg);
     if (dm_conf.is_error()) {
       log_error("Failed to send dm: {}", dm_conf.get_error());
@@ -248,17 +238,6 @@ context::setup_bot()
     }
 
     bot->on_log(cerr_logger{});
-
-    commands.emplace("setlist", std::make_unique<setlist_command>(*this));
-    commands.emplace("song", std::make_unique<song_command>(*this));
-    commands.emplace("last", std::make_unique<last_command>(*this));
-    commands.emplace("lastp", std::make_unique<lastp_command>(*this));
-    commands.emplace("setlistlast", std::make_unique<setlistlast_command>(*this));
-    commands.emplace("freq", std::make_unique<freq_command>(*this));
-    commands.emplace("freqtour", std::make_unique<freqtour_command>(*this));
-    commands.emplace("nextlive", std::make_unique<nextlive_command>(*this));
-    commands.emplace("lvchart", std::make_unique<lvchart_command>(*this));
-    commands.emplace("producer", std::make_unique<producer_command>(*this));
 
     bot->on_slashcommand(std::bind_front<&context::on_slashcommand>(this));
 

@@ -16,9 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import std;
+module config;
 
-#include "config_file.hpp"
+import std;
 
 static
 std::string
