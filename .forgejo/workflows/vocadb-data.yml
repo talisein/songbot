@@ -23,6 +23,7 @@ on:
   pull_request:
     paths-ignore:
       - 'docs/**'
+      - 'README.md'
   # Retries whatever an earlier run could not fetch
   schedule:
     - cron: '30 15 * * *'

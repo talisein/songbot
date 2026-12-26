@@ -14,13 +14,14 @@ on:
     # silently stops building the day somebody puts a real build tool there.
     #
     # site/ is the concert-data website, published by publish-data.yml; no
-    # part of it goes into the image. docs/ and CLAUDE.md are notes, and stay
+    # part of it goes into the image. docs/, README.md and CLAUDE.md are notes, and stay
     # that way: nothing that is built belongs in docs/.
     paths-ignore:
       - '.forgejo/**'
       - 'renovate.json5'
       - 'site/**'
       - 'docs/**'
+      - 'README.md'
       - 'CLAUDE.md'
 
   workflow_call:

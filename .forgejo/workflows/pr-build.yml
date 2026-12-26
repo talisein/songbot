@@ -21,6 +21,7 @@ on:
     # Only skips a pull request that changes nothing else
     paths-ignore:
       - 'docs/**'
+      - 'README.md'
 
 jobs:
   build:
