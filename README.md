@@ -110,6 +110,6 @@ License
 
 GNU General Public License v3.0 or later — see [COPYING](COPYING).
 
-The bot links [sqlite_orm](https://git.miku/rpms/sqlite_orm), which is AGPL-3.0
-and patched there. Whoever runs the bot must offer its Discord users the source
-of both.
+The bot links [sqlite_orm](https://github.com/talisein/rpms-sqlite-orm), which is
+AGPL-3.0 and patched there. Whoever runs the bot must offer its Discord users the
+source of both.
