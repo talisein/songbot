@@ -17,6 +17,7 @@
 */
 
 import songs;
+import text;
 import util;
 import concerts;
 import vocadb.events;
@@ -67,15 +68,15 @@ namespace {
                               track.variant.transform([](const auto& v) { return std::format("`{}` ", v); }).value_or(""s));
             if (song->vocadb_id || track.remix_id) {
               auto id = track.remix_id.or_else([&] { return song->vocadb_id; });
-              ss << '[' << util::escape_markdown(song->name, true);
+              ss << '[' << text::escape_markdown(song->name, true);
               if (track.remix) {
-                ss << ' ' << util::escape_markdown(*track.remix, true);
+                ss << ' ' << text::escape_markdown(*track.remix, true);
               }
               ss << "](https://vocadb.net/S/" << *id << ')';
             } else {
-                ss << util::escape_markdown(song->name);
+                ss << text::escape_markdown(song->name);
                 if (track.remix) {
-                  ss << ' ' << util::escape_markdown(*track.remix);
+                  ss << ' ' << text::escape_markdown(*track.remix);
                 }
             }
 
@@ -83,7 +84,7 @@ namespace {
                 ss << " ";
                 track_singer_emoji(ss, track, *song);
             }
-            ss << " by " << util::escape_markdown(song->producer);
+            ss << " by " << text::escape_markdown(song->producer);
 
             if (std::ranges::empty(rng)) {
                 ss << " **LIVE DEBUT**";

@@ -29,7 +29,7 @@ meson-with-modules compile -C build
 
 The project uses C++26 modules extensively. There are three categories:
 
-1. **Domain modules** (`src/*.cppm`) — `songs`, `concerts`, `util`, `errors` — define the core data types and logic.
+1. **Domain modules** (`src/*.cppm`) — `songs`, `concerts`, `errors` and the games — define the core data types and logic. `text` (casefolding, markdown) and `tables` (building constexpr tables) are their helpers.
 2. **Wrapper modules** (`src/prometheus.cppm`, `src/uni_algo.cppm`) — wrap third-party library headers into modules for clean importing. `dpp` and `magic_enum` are not among them: they are the libraries' own module files (D++'s `include/dpp/dpp.cppm`, magic_enum's `/usr/share/magic_enum/magic_enum.cppm`), compiled from the subproject or the installed package.
 3. **Generated data modules** (`src/vocadb/gen/*.cppm`) — `vocadb_songs`, `release_events`, `localvoid_charts` — contain the actual constexpr arrays of song and concert data. These are checked into the repo and should not be hand-edited; regenerate via the scraper.
 

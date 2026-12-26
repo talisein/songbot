@@ -22,7 +22,6 @@ import :types;
 import std;
 import songs;
 import songbot.errors;
-import util;
 
 namespace {
   constexpr auto no = std::nullopt;

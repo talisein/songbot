@@ -5,7 +5,6 @@ module;
 
 export module magic;
 import std;
-import util;
 
 namespace magic
 {
@@ -26,6 +25,22 @@ namespace magic
         std::error_code ec{err_code, std::generic_category()};
         std::system_error sys_ex(ec, std::format("libmagic failed: {}", err_msg ? err_msg : "Unknown magic error"));
         return sys_ex;
+    }
+
+    std::error_code iostate_to_error_code(std::ios_base::iostate state) {
+        if (state & std::ios_base::badbit) {
+            return std::make_error_code(std::io_errc::stream);
+        }
+
+        if (state & std::ios_base::failbit) {
+            return std::make_error_code(std::errc::io_error);
+        }
+
+        if (state & std::ios_base::eofbit) {
+            return std::make_error_code(std::errc::no_message);
+        }
+
+        return {};
     }
 
 }
@@ -77,7 +92,7 @@ export namespace magic
     {
         if (!is.good()) {
             throw std::ios_base::failure("Provided input stream is not ready for read",
-                                         util::iostate_to_error_code(is.rdstate()));
+                                         iostate_to_error_code(is.rdstate()));
         }
         size_t count = 4096UZ;
         std::string buf;
@@ -88,7 +103,7 @@ export namespace magic
             is.read(ptr, count);
             if (!is.good() && !is.eof()) {
             throw std::ios_base::failure("Error while reading istream",
-                                         util::iostate_to_error_code(is.rdstate()));
+                                         iostate_to_error_code(is.rdstate()));
 
             }
             return static_cast<size_t>(is.gcount());

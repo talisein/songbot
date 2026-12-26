@@ -23,7 +23,8 @@ export module songs;
 import std;
 import uni_algo;
 import magic_enum;
-import util;
+import tables;
+import text;
 
 using namespace std::literals;
 
@@ -107,7 +108,7 @@ export struct Song
         emoji_override(emoji_override)
     {
     }
-    constexpr Song() noexcept = default; // Needed for util::materialize
+    constexpr Song() noexcept = default; // Needed for tables::materialize
     std::optional<std::string_view> jp_name;
     std::optional<std::string_view> romanji_name;
     std::string_view name; // en
@@ -766,7 +767,7 @@ constexpr std::vector<Song> generate_songs_incomplete()
 }
 
 constexpr auto casefolded_song_names_tuple = [] {
-  constexpr auto all_chars_data = util::generate_casefolded_fields<generate_songs_incomplete, 2, 4,
+  constexpr auto all_chars_data = tables::generate_casefolded_fields<generate_songs_incomplete, 2, 4,
                                                                      &Song::jp_name, &Song::romanji_name, &Song::name, &Song::producer>();
 
     constexpr auto total_chars = std::get<2>(all_chars_data);
@@ -783,7 +784,7 @@ constexpr auto casefolded_song_names_tuple = [] {
 
 consteval std::vector<Song> generate_songs()
 {
-    auto res = util::merge_casefolded_fields_from_tuple<Song, generate_songs_incomplete,
+    auto res = tables::merge_casefolded_fields_from_tuple<Song, generate_songs_incomplete,
                                                         2, 4,
                                                         &Song::cf_jp_name,
                                                         &Song::cf_romanji_name,
@@ -793,7 +794,7 @@ consteval std::vector<Song> generate_songs()
     return res;
 }
 
-export constexpr std::array songs = util::materialize<generate_songs>();
+export constexpr std::array songs = tables::materialize<generate_songs>();
 
 /* There must not be any duplicate songnames in songs. Its sorted, so just check adjacency. */
 constexpr auto songs_have_same_names = [](auto l, auto r) constexpr {
@@ -833,7 +834,7 @@ export struct AltName
         alt_name(alt_name),
         name(name)
     { }
-    constexpr AltName() noexcept = default; // Needed for util::materialize
+    constexpr AltName() noexcept = default; // Needed for tables::materialize
     std::string_view alt_name;
     std::string_view name;
     std::string_view cf_alt_name;
@@ -944,7 +945,7 @@ constexpr std::vector<AltName> generate_altnames_incomplete()
 }
 
 constexpr auto casefolded_altnames_tuple = [] {
-    constexpr auto all_chars_data = util::generate_casefolded_fields<generate_altnames_incomplete, 0, 1,
+    constexpr auto all_chars_data = tables::generate_casefolded_fields<generate_altnames_incomplete, 0, 1,
                                                                      &AltName::alt_name>();
 
     constexpr auto total_chars = std::get<2>(all_chars_data);
@@ -961,14 +962,14 @@ constexpr auto casefolded_altnames_tuple = [] {
 
 consteval std::vector<AltName> generate_altnames()
 {
-    auto res = util::merge_casefolded_fields_from_tuple<AltName, generate_altnames_incomplete,
+    auto res = tables::merge_casefolded_fields_from_tuple<AltName, generate_altnames_incomplete,
                                                         0, 1,
                                                         &AltName::cf_alt_name>(casefolded_altnames_tuple);
     std::ranges::stable_sort(res, {}, &AltName::cf_alt_name);
     return res;
 }
 
-export constexpr std::array alt_names = util::materialize<generate_altnames>();
+export constexpr std::array alt_names = tables::materialize<generate_altnames>();
 
 export void
 song_singer_emoji(std::ostream& os, const Song& song)
@@ -1006,19 +1007,19 @@ public:
             out << '[';
         }
         if (song.jp_name) {
-            out << util::escape_markdown(una::norm::to_nfc_utf8(*song.jp_name), is_linktext) << ' ';
+            out << text::escape_markdown(una::norm::to_nfc_utf8(*song.jp_name), is_linktext) << ' ';
             if (song.romanji_name && *song.cf_romanji_name != song.cf_name) {
-                out << "(" << util::escape_markdown(una::norm::to_nfc_utf8(*song.romanji_name), is_linktext) << ") ";
+                out << "(" << text::escape_markdown(una::norm::to_nfc_utf8(*song.romanji_name), is_linktext) << ") ";
             }
             out << "/ ";
         } else {
             // romanji but no jp could be other languages (Venus at the fingertips)
             if (song.romanji_name) {
-                out << util::escape_markdown(una::norm::to_nfc_utf8(*song.romanji_name), is_linktext) << " / ";
+                out << text::escape_markdown(una::norm::to_nfc_utf8(*song.romanji_name), is_linktext) << " / ";
             }
 
         }
-        out << util::escape_markdown(song.name, is_linktext);
+        out << text::escape_markdown(song.name, is_linktext);
         if (is_linktext) {
             /* to_string avoids locale-dependent digit grouping in URLs */
             out << "](https://vocadb.net/S/" << std::to_string(*song.vocadb_id) << ')';
@@ -1035,7 +1036,7 @@ public:
                 }
             }
         }
-        out << " by " << util::escape_markdown(song.producer);
+        out << " by " << text::escape_markdown(song.producer);
         if (song.singer == NO_VIRTUAL_SINGER
             && (song.minor_roles || song.emoji_override))
         {
@@ -1058,7 +1059,7 @@ lookup1(auto&& rng, std::optional<std::string_view> producer = std::nullopt)
 
     if (!producer) return std::nullopt;
 
-    auto producer_rng = rng | util::make_needle_filter<&Song::producer>(*producer);
+    auto producer_rng = rng | tables::make_needle_filter<&Song::producer>(*producer);
 
     if (std::ranges::distance(producer_rng) == 1)
         return *std::ranges::begin(producer_rng);
@@ -1069,7 +1070,7 @@ lookup1(auto&& rng, std::optional<std::string_view> producer = std::nullopt)
 export [[nodiscard]] constexpr
 std::optional<Song> lookup_song(std::string_view needle, std::optional<std::string_view> producer = std::nullopt)
 {
-    const auto casefolded_needle = util::to_nfkc_casefold(needle);
+    const auto casefolded_needle = text::to_nfkc_casefold(needle);
     if (auto rng = std::ranges::equal_range(songs, casefolded_needle, std::ranges::less{}, &Song::cf_name);
         !std::ranges::empty(rng))
     {
@@ -1077,24 +1078,24 @@ std::optional<Song> lookup_song(std::string_view needle, std::optional<std::stri
     }
 
     /* Romanji */
-    if (auto rng = songs | util::make_needle_filter<&Song::cf_romanji_name>(casefolded_needle);
+    if (auto rng = songs | tables::make_needle_filter<&Song::cf_romanji_name>(casefolded_needle);
         !std::ranges::empty(rng))
     {
         return lookup1(std::move(rng), producer);
     }
 
     /* Alt name */
-    if (auto alt_rng = alt_names | util::make_needle_filter<&AltName::cf_alt_name>(casefolded_needle);
+    if (auto alt_rng = alt_names | tables::make_needle_filter<&AltName::cf_alt_name>(casefolded_needle);
         !std::ranges::empty(alt_rng))
     {
         if (std::ranges::distance(alt_rng) != 1) return std::nullopt;
 
-        auto rng = songs | util::make_needle_filter<&Song::name>(std::ranges::begin(alt_rng)->name);
+        auto rng = songs | tables::make_needle_filter<&Song::name>(std::ranges::begin(alt_rng)->name);
         return lookup1(std::move(rng), producer);
     }
 
     /* Try japanese */
-    if (auto rng = songs | util::make_needle_filter<&Song::cf_jp_name>(casefolded_needle);
+    if (auto rng = songs | tables::make_needle_filter<&Song::cf_jp_name>(casefolded_needle);
         !std::ranges::empty(rng))
     {
         return lookup1(std::move(rng), producer);
@@ -1106,7 +1107,7 @@ std::optional<Song> lookup_song(std::string_view needle, std::optional<std::stri
 export [[nodiscard]] constexpr
 std::optional<Song> lookup_song_strict(std::string_view needle, std::optional<std::string_view> producer = std::nullopt)
 {
-    const auto casefolded_needle = util::to_nfkc_casefold(needle);
+    const auto casefolded_needle = text::to_nfkc_casefold(needle);
     if (auto rng = std::ranges::equal_range(songs, casefolded_needle, std::ranges::less{}, &Song::cf_name);
         !std::ranges::empty(rng))
     {
@@ -1128,7 +1129,7 @@ static_assert(std::ranges::all_of(alt_names, [](const AltName& a) { return looku
 export [[nodiscard]]
 std::vector<Song> match_songs(std::string_view needle)
 {
-    auto cf_needle = util::to_nfkc_casefold(needle);
+    auto cf_needle = text::to_nfkc_casefold(needle);
     const auto name_matches_needle = [needle = cf_needle]
         (const Song& song) constexpr {
         return std::ranges::contains_subrange(song.cf_name, needle);
@@ -1190,7 +1191,7 @@ export [[nodiscard]]
 std::vector<std::tuple<std::int64_t, Song>> match_songs_indexed(std::string_view needle)
 {
   auto indexed_songs = std::views::enumerate(songs);
-  auto cf_needle = util::to_nfkc_casefold(needle);
+  auto cf_needle = text::to_nfkc_casefold(needle);
 
   const auto name_matches_needle = [needle = cf_needle]
     (const auto& pair) constexpr {
@@ -1258,7 +1259,7 @@ std::vector<std::tuple<std::int64_t, Song>> match_songs_indexed(std::string_view
 export [[nodiscard]]
 std::vector<Song> match_producers(std::string_view needle)
 {
-  auto cf_needle = util::to_nfkc_casefold(needle);
+  auto cf_needle = text::to_nfkc_casefold(needle);
   const auto producer_matches_needle = [needle = cf_needle]
     (const Song& song) constexpr {
     return std::ranges::contains_subrange(song.cf_producer, needle);
@@ -1272,7 +1273,7 @@ export [[nodiscard]]
 std::vector<std::tuple<std::int64_t, Song>> match_producers_indexed(std::string_view needle)
 {
   auto indexed_songs = std::views::enumerate(songs);
-  auto cf_needle = util::to_nfkc_casefold(needle);
+  auto cf_needle = text::to_nfkc_casefold(needle);
 
   const auto producer_matches_needle = [needle = cf_needle]
     (const auto& pair) constexpr {

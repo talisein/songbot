@@ -16,7 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import util;
 import concerts;
 import songs;
 import project_diva;
@@ -68,7 +67,7 @@ concert_history build_concert_history(const Song& song)
     using namespace std::literals;
     concert_history result;
 
-    auto prev_concerts_rng = std::views::filter(std::views::reverse(setlists), util::bind_front<exact_song_track_match>(song)) |
+    auto prev_concerts_rng = std::views::filter(std::views::reverse(setlists), std::bind_front<exact_song_track_match>(song)) |
         std::views::filter(is_past_spoiler_window);
     std::ostringstream ss;
     std::ostringstream priors;

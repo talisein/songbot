@@ -6,6 +6,7 @@ import :data;
 import std;
 import songs;
 import songbot.errors;
+import text;
 import util;
 import uni_algo;
 import magic_enum;
@@ -34,10 +35,10 @@ std::optional<Concert> lookup_concert(std::string_view tour)
 export [[nodiscard]]
 std::vector<Concert> match_concerts(std::string_view needle)
 {
-    const auto name_matches_needle = [needle = util::to_nfkc_casefold(needle)]
+    const auto name_matches_needle = [needle = text::to_nfkc_casefold(needle)]
         (const Concert& concert) constexpr {
-        return std::ranges::contains_subrange(util::to_nfkc_casefold(tour_to_string(concert.short_name)), needle) ||
-               std::ranges::contains_subrange(util::to_nfkc_casefold(concert.name), needle);
+        return std::ranges::contains_subrange(text::to_nfkc_casefold(tour_to_string(concert.short_name)), needle) ||
+               std::ranges::contains_subrange(text::to_nfkc_casefold(concert.name), needle);
     };
     return concerts | std::views::filter(name_matches_needle) | std::ranges::to<std::vector>();
 }

@@ -22,7 +22,7 @@ import :types;
 import std;
 import songs;
 import songbot.errors;
-import util;
+import tables;
 
 using std::nullopt;
 export constexpr std::array diva_tracks = std::to_array<GameTrack>({
@@ -1050,7 +1050,7 @@ constexpr auto game_song_exists = [](const GameTrack& track) constexpr {
     return std::ranges::any_of(songs, [&](const Song& s) { return song_matches_track(s, track); });
 };
 
-constexpr auto missing_songs_buf = util::materialize<[]() consteval -> std::string {
+constexpr auto missing_songs_buf = tables::materialize<[]() consteval -> std::string {
     std::string result;
     for (const auto& t : diva_tracks) {
         if (!game_song_exists(t)) {

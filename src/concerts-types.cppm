@@ -19,7 +19,7 @@
 export module concerts:types;
 
 import std;
-import util;
+import text;
 import magic_enum;
 
 using namespace std::literals;
@@ -157,11 +157,11 @@ tour_to_string(ConcertTour tour)
 export constexpr std::optional<ConcertTour>
 tour_from_string(std::string_view tour)
 {
-    auto needle = util::to_nfkc_casefold(tour);
+    auto needle = text::to_nfkc_casefold(tour);
     constexpr auto tours = magic_enum::enum_values<ConcertTour>();
     auto it = std::ranges::find(tours,
                                 needle,
-                                [](ConcertTour tour) constexpr { return util::to_nfkc_casefold(tour_to_string(tour)); });
+                                [](ConcertTour tour) constexpr { return text::to_nfkc_casefold(tour_to_string(tour)); });
     if (it != std::ranges::end(tours))
         return *it;
     return std::nullopt;

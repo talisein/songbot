@@ -16,7 +16,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import util;
 import reply_handler;
 import songs;
 import songbot.errors;

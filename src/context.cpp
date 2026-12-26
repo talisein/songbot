@@ -17,7 +17,6 @@
 */
 
 import std;
-import util;
 import songs;
 import concerts;
 
@@ -261,11 +260,11 @@ context::setup_bot()
     commands.emplace("lvchart", std::make_unique<lvchart_command>(*this));
     commands.emplace("producer", std::make_unique<producer_command>(*this));
 
-    bot->on_slashcommand(util::bind_front<&context::on_slashcommand>(this));
+    bot->on_slashcommand(std::bind_front<&context::on_slashcommand>(this));
 
-    bot->on_ready(util::bind_front<&context::on_ready>(this));
+    bot->on_ready(std::bind_front<&context::on_ready>(this));
 
-    bot->on_autocomplete(util::bind_front<&context::on_autocomplete>(this));
+    bot->on_autocomplete(std::bind_front<&context::on_autocomplete>(this));
 }
 
 void

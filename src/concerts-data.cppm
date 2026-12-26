@@ -4,7 +4,7 @@ import :types;
 import :raw_data;
 import std;
 import songs;
-import util;
+import tables;
 
 export constexpr auto exact_song_track_match = [](const Song& song, const SetlistTrack& track) constexpr {
   return song.name == track.song && song.producer == track.producer.value_or(song.producer);
@@ -71,15 +71,15 @@ namespace {
     }
 }
 
-export constexpr std::array song_frequencies = util::materialize<generate_song_frequency<>>();
+export constexpr std::array song_frequencies = tables::materialize<generate_song_frequency<>>();
 
-export constexpr auto setlists_by_song = util::materialize<[]() {
+export constexpr auto setlists_by_song = tables::materialize<[]() {
     auto copy = setlists;
     std::ranges::sort(copy, {}, &SetlistTrack::song);
     return copy;
 }>();
-export constexpr std::array song_frequencies_expo = util::materialize<generate_song_frequency<is_miku_expo>>();
-export constexpr std::array song_frequencies_mirai = util::materialize<generate_song_frequency<is_mirai>>();
-export constexpr std::array song_frequencies_mwy = util::materialize<generate_song_frequency<is_miku_with_you>>();
-export constexpr std::array song_frequencies_mikupa = util::materialize<generate_song_frequency<is_mikupa>>();
-export constexpr std::array song_frequencies_snowmiku = util::materialize<generate_song_frequency<is_snow_miku>>();
+export constexpr std::array song_frequencies_expo = tables::materialize<generate_song_frequency<is_miku_expo>>();
+export constexpr std::array song_frequencies_mirai = tables::materialize<generate_song_frequency<is_mirai>>();
+export constexpr std::array song_frequencies_mwy = tables::materialize<generate_song_frequency<is_miku_with_you>>();
+export constexpr std::array song_frequencies_mikupa = tables::materialize<generate_song_frequency<is_mikupa>>();
+export constexpr std::array song_frequencies_snowmiku = tables::materialize<generate_song_frequency<is_snow_miku>>();

@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import util;
+import text;
 import reply_handler;
 import songs;
 import concerts;
@@ -39,7 +39,7 @@ namespace
   // contain needle (case-insensitive). Empty needle matches all producers.
   std::vector<vocadb::artist_t> match_vocadb_artists(std::string_view needle)
   {
-    auto cf_needle = util::to_nfkc_casefold(needle);
+    auto cf_needle = text::to_nfkc_casefold(needle);
     std::map<std::uint64_t, vocadb::artist_t> artist_map;
 
     for (const auto& vsong : vocadb::songs) {
@@ -51,11 +51,11 @@ namespace
 
         bool matches = cf_needle.empty();
         if (!matches && a.name.has_value()) {
-          auto cf = util::to_nfkc_casefold(*a.name);
+          auto cf = text::to_nfkc_casefold(*a.name);
           matches = std::ranges::contains_subrange(cf, cf_needle);
         }
         if (!matches && a.additional_names.has_value()) {
-          auto cf = util::to_nfkc_casefold(*a.additional_names);
+          auto cf = text::to_nfkc_casefold(*a.additional_names);
           matches = std::ranges::contains_subrange(cf, cf_needle);
         }
 

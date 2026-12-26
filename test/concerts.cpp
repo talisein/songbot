@@ -3,7 +3,7 @@ import boost.ut;
 import songs;
 import concerts;
 import songbot.errors;
-import util;
+import tables;
 import magic_enum;
 
 int main()
@@ -35,7 +35,7 @@ int main()
 
     "Every setlist position in a series must exist."_test = [] {
         auto setlist_positions_skipped = [](const Concert& concert) -> bool {
-            auto tracks = get_setlists() | util::make_needle_filter<&SetlistTrack::concert_short_name>(concert.short_name) | std::ranges::to<std::vector>();
+            auto tracks = get_setlists() | tables::make_needle_filter<&SetlistTrack::concert_short_name>(concert.short_name) | std::ranges::to<std::vector>();
             std::ranges::stable_sort(tracks, {}, &SetlistTrack::pos);
             auto rng = std::views::slide(tracks, 2);
             for (auto pair : rng) {

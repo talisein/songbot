@@ -36,6 +36,9 @@ data_options = ['warning_level=0']
 # Songs and games
 data_lib = static_library('data',
     'errors.cppm',
+    'text.cppm',
+    'text.cpp',
+    'tables.cppm',
     'util.cppm',
     'songs.cppm',
     'project_diva.cppm',

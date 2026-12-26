@@ -38,7 +38,6 @@ if get_option('build_anidb_sourcegen')
 
   magic_dep = dependency('libmagic')
   magic_lib = static_library('magic_module', 'magic.cppm',
-      link_with: [data_lib],
       dependencies: [std_dep, magic_dep],
   )
 
