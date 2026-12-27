@@ -1093,9 +1093,9 @@ constexpr std::array setlist_table = std::to_array<const SetlistTrack>({
         { MWY2018, 21, "World is Mine" },
         { MWY2018, 22, "letter song" },
         /* The evening in Beijing was ended before these */
-        { MWY2018, 23, "Pick Me Up", nullopt, "Beijing Day, Chengdu&Shanghai" },
-        { MWY2018, 24, "Tell Your World", nullopt, "Beijing Day, Chengdu&Shanghai" },
-        { MWY2018, 25, "ODDS&ENDS", nullopt, "Beijing Day, Chengdu&Shanghai" },
+        { MWY2018, 23, "Pick Me Up", nullopt, "Except Beijing Night" },
+        { MWY2018, 24, "Tell Your World", nullopt, "Except Beijing Night" },
+        { MWY2018, 25, "ODDS&ENDS", nullopt, "Except Beijing Night" },
         { ME2018EU, 1, "Thousand Cherry Blossoms" },
         { ME2018EU, 2, "Ghost Rule" },
         { ME2018EU, 3, "Secret Police" },
