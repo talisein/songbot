@@ -93,6 +93,16 @@ int main()
         expect(eq("Amsterdam"s, amsterdam->at("city").get<std::string>()));
     };
 
+    "Events say what they played"_test = [&] {
+        const auto& events = parsed["events.json"]["data"];
+        auto seoul = std::ranges::find_if(events, [](const json& e) { return e.at("key") == "ME2025/2025-11-30/1"; });
+        expect(fatal(seoul != events.end()));
+        expect(eq("Miku Expo 2025, Seoul Day 2"s, seoul->at("label").get<std::string>()));
+        expect(eq(json::array({"Set A"}), seoul->at("variants")));
+        expect(not seoul->contains("online"));
+        expect(not seoul->contains("location_link"));
+    };
+
     "Setlist tracks resolve to VocaDB ids"_test = [&] {
         const auto& c = parsed["concerts.json"]["data"];
         auto me14in = std::ranges::find_if(c, [](const json& j) { return j.at("tour") == "ME2014IN"; });
@@ -134,7 +144,11 @@ int main()
         for (auto pos = shows_inc.find("{.tour = "); pos != std::string::npos;
              pos = shows_inc.find("{.tour = ", pos + 1))
             ++initializers;
-        expect(eq(get_live_events().size(), initializers));
+        const auto since = std::ranges::count_if(parsed["events.json"]["data"], [](const json& e) {
+            return e.at("start_local").get<std::string>() >= "2026-03-20";
+        });
+        expect(eq(static_cast<std::size_t>(since), initializers));
+        expect(not shows_inc.contains("ME2025"sv)) << "mikuexpocountdown doesn't know the earlier tours";
         expect(shows_inc.contains(
             "{.tour = \"ME2026EU\", .vocadb_id = 12222, .city = \"London\", .venue = \"The O2\", .tz = \"Europe/London\",\n"
             " .start = local_days{2026y/11/12} + 20h, .duration = 120min},\n"sv));

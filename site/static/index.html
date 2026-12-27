@@ -104,7 +104,7 @@
 }</code></pre>
 
 <h2 id="events"><a href="events.json">/events.json</a></h2>
-<p>Individual scheduled shows with exact start times.</p>
+<p>Every show, past and scheduled, and which variants of the setlist it played.</p>
 <table>
   <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
   <tr><td><code>tour</code></td><td>string</td><td>Matches <code>concerts[].tour</code></td></tr>
@@ -116,11 +116,18 @@
   <tr><td><code>duration_minutes</code></td><td>integer</td><td>Expected show length; 120 unless known otherwise</td></tr>
   <tr><td><code>location_name</code></td><td>string</td><td>Venue</td></tr>
   <tr><td><code>city</code></td><td>string</td><td>City the venue is in</td></tr>
-  <tr><td><code>location_link</code></td><td>string</td><td>Map link</td></tr>
+  <tr><td><code>location_link</code></td><td>string <span class="opt">optional</span></td><td>Map link; not for older shows</td></tr>
+  <tr><td><code>key</code></td><td>string</td><td>Identifies the show, e.g. <code>ME2025/2025-11-30/1</code>: tour, local date, number of the show that day</td></tr>
+  <tr><td><code>label</code></td><td>string</td><td>The show's name for people, e.g. <code>Miku Expo 2025, Seoul Day 2</code></td></tr>
+  <tr><td><code>variants</code></td><td>array of strings <span class="opt">optional</span></td><td>The show played the setlist's tracks with one of these as <code>variant</code>, and those without a <code>variant</code></td></tr>
+  <tr><td><code>online</code></td><td>boolean <span class="opt">optional</span></td><td><code>true</code> if there was no venue</td></tr>
+  <tr><td><code>time_known</code></td><td>boolean <span class="opt">optional</span></td><td><code>false</code> if only the date is right, and the time is a placeholder</td></tr>
 </table>
 <pre><code>{
   "city": "London",
   "duration_minutes": 120,
+  "key": "ME2026EU/2026-11-12/1",
+  "label": "Miku Expo 2026 EU, London",
   "location_link": "https://maps.app.goo.gl/wc6fh8pVJogAUaWcA",
   "location_name": "The O2",
   "start_local": "2026-11-12T20:00:00",
@@ -128,11 +135,12 @@
   "start_utc": "2026-11-12T20:00:00Z",
   "tour": "ME2026EU",
   "tz": "Europe/London",
+  "variants": ["Set A"],
   "vocadb_event_id": 12222
 }</code></pre>
 
 <h2 id="shows"><a href="shows.inc">/shows.inc</a></h2>
-<p>The same shows as <code>events.json</code>, as C++ designated initializers for
+<p>The shows of <code>events.json</code> from 20 March 2026 on, as C++ designated initializers for
 programs that compile the schedule in. Declare a struct with exactly these
 members, in this order, and include the file inside a braced array
 initializer with <code>std::chrono</code> and <code>std::chrono_literals</code> in

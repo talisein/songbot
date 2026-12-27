@@ -149,6 +149,14 @@ export struct live_event
     std::string_view location_link;
     /* nullopt means default_show_duration */
     std::optional<std::chrono::minutes> duration;
+    /* Which of the setlist's variants this show played, each spelled exactly
+       as in SetlistTrack::variant */
+    std::vector<std::string_view> variants;
+    /* What people call the city, if not `city`: Magical Mirai's "Tokyo" is in Chiba */
+    std::string_view known_as;
+    bool online = false;
+    /* If false, only the date is known and the time is made up */
+    bool time_known = true;
 };
 
 export constexpr std::chrono::minutes default_show_duration = std::chrono::hours{2};
@@ -159,7 +167,9 @@ export struct SetlistTrack
     int pos;
     std::string_view song;
     std::optional<std::string_view> producer;
-    std::optional<std::string_view> variant; // E.g. setlist A, setlist B.
+    /* E.g. "Set A", "Osaka", "Day 2&3". Played only at the shows that list it
+       in live_event::variants; without one, played at every show. */
+    std::optional<std::string_view> variant;
     std::optional<std::string_view> remix; // E.g. -Reloaded-
     std::optional<std::uint64_t> remix_id; // vocadb id for reloaded
     std::optional<std::string_view> emoji_override; // Darkness
@@ -214,6 +224,25 @@ export [[nodiscard]] std::optional<std::chrono::sys_seconds> latest_show_start(C
 export [[nodiscard]]
 std::optional<live_event> next_live_event(std::chrono::sys_seconds now, std::optional<ConcertTour> tour = std::nullopt);
 export [[nodiscard]] bool is_past_spoiler_window(const SetlistTrack& track);
+
+/* The shows of a tour, in chronological order */
+export [[nodiscard]] std::vector<live_event> get_shows(ConcertTour tour);
+export [[nodiscard]] bool played_at(const SetlistTrack& track, const live_event& show);
+/* In the order of the table, which isn't always that of the positions */
+export [[nodiscard]] std::vector<SetlistTrack> get_setlist(const live_event& show);
+
+/* For people, e.g. "Miku Expo 2025" */
+export [[nodiscard]] std::string_view tour_title(ConcertTour tour);
+/* For people, e.g. "Miku Expo 2025, Seoul Day 2" or "Magical Mirai 2025, Osaka Night 3" */
+export [[nodiscard]] std::string show_label(const live_event& show);
+
+/* For storage, e.g. "ME2025/2025-11-30/1": the tour's enumerator, the local
+ * date, and the number of the show on that day. THESE GET STORED, SO THEY MUST
+ * NOT CHANGE: don't rename an enumerator, correct a date, or add an earlier
+ * show to a day without converting what is stored. Times, venues, cities and
+ * labels aren't part of it. */
+export [[nodiscard]] std::string show_key(const live_event& show);
+export [[nodiscard]] std::optional<live_event> lookup_show(std::string_view key);
 
 /* The day this interface was compiled, which in the container can be earlier
  * than the day the concert data was. */

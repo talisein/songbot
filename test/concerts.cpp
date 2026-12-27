@@ -66,6 +66,122 @@ int main()
         expect(eq("Chengdu"sv, next_mwy->city));
     };
 
+    "every past concert has shows, on its dates"_test = [] {
+        using namespace std::chrono;
+        for (const auto& concert : get_concerts()) {
+            const auto shows = get_shows(concert.short_name);
+            const auto name = magic_enum::enum_name(concert.short_name);
+            if (sys_days{concert.date} < floor<days>(system_clock::now())) {
+                expect(not shows.empty()) << name;
+            }
+            for (const auto& show : shows) {
+                const year_month_day date{floor<days>(show.start_time.get_local_time())};
+                expect(date >= concert.date && date <= concert.last_date.value_or(concert.date)) << show_key(show);
+                expect(show.time_known || show.start_time.get_sys_time() < system_clock::now()) << show_key(show);
+            }
+        }
+    };
+
+    "setlists and shows have the same variants"_test = [] {
+        for (const auto& track : get_setlists()) {
+            expect(std::ranges::any_of(get_shows(track.concert_short_name), std::bind_front(played_at, track)))
+                << magic_enum::enum_name(track.concert_short_name) << track.pos << track.song << "was at no show";
+        }
+        for (const auto& show : get_live_events()) {
+            const auto setlist = get_setlist(show.tour);
+            /* It hasn't been played yet */
+            if (setlist.empty()) continue;
+            for (const auto variant : show.variants) {
+                expect(std::ranges::contains(setlist, std::optional{variant}, &SetlistTrack::variant))
+                    << show_key(show) << "has a variant that isn't in the setlist:" << variant;
+            }
+        }
+    };
+
+    "every show has one song at each position"_test = [] {
+        using positions = std::set<int>;
+        /* Shows that really had none, or more than one, there */
+        const auto exceptions = [](const live_event& show, std::string_view key) -> positions {
+            switch (show.tour) {
+                /* At the matinee another act played four songs numbered 1 to 4 */
+                case SANKYUGD: return key == "SANKYUGD/2010-03-09/1" ? positions{1, 2, 3, 4} : positions{};
+                /* The evening had one more song in the second encore */
+                case SANKYUGDF: return key == "SANKYUGDF/2012-03-09/1" ? positions{29} : positions{};
+                /* The last encore was only in Taiwan */
+                case MP2012HKTW: return show.city == "Hong Kong" ? positions{25} : positions{};
+                /* The evening in Beijing ended early */
+                case MWY2018: return key == "MWY2018/2018-10-13/2" ? positions{23, 24, 25} : positions{};
+                /* The matinee was three songs shorter */
+                case MM2013: return key == "MM2013/2013-08-30/1" ? positions{13, 14, 23} : positions{};
+                /* The setlist has the songs of all three parties, 18 each */
+                case KAGA14:
+                    if (key == "KAGA14/2022-07-07/1") return {7, 9, 13, 14};
+                    if (key == "KAGA14/2022-07-08/1") return {7, 10, 11, 12};
+                    return {11, 12, 13, 14};
+                /* One taiko piece on each day */
+                case KODO2023: return key.starts_with("KODO2023/2023-06-03") ? positions{8} : positions{7};
+                /* Tokyo had a second Luka song from the other position on two days */
+                case MM2019: return key.starts_with("MM2019/2019-08-31") || key.starts_with("MM2019/2019-09-01")
+                                 ? positions{15, 16} : positions{};
+                default: return {};
+            }
+        };
+        for (const auto& show : get_live_events()) {
+            const auto key = show_key(show);
+            const auto except = exceptions(show, key);
+            const auto played = get_setlist(show);
+            for (const int pos : get_setlist(show.tour) | std::views::transform(&SetlistTrack::pos)
+                                 | std::ranges::to<std::set>()) {
+                const auto songs = std::ranges::count(played, pos, &SetlistTrack::pos);
+                /* An exception that is no longer needed should go */
+                expect((songs == 1) != except.contains(pos)) << key << "has" << songs << "songs at" << pos;
+            }
+        }
+    };
+
+    "39's Giving Day keeps the order of its two acts"_test = [] {
+        const auto shows = get_shows(SANKYUGD);
+        expect(fatal(eq(2UZ, shows.size())));
+        const auto played = get_setlist(shows.front());
+        expect(eq(43UZ, played.size()));
+        expect(eq(17, played[16].pos));
+        expect(eq("Tell Me!! The Magical Lyric"sv, played[17].song));
+        expect(eq(18, played[21].pos));
+        /* The evening was without the other act */
+        expect(eq(39UZ, get_setlist(shows.back()).size()));
+    };
+
+    "shows have unique keys and labels"_test = [] {
+        std::set<std::string> keys, labels;
+        for (const auto& show : get_live_events()) {
+            const auto key = show_key(show);
+            expect(keys.insert(key).second) << key;
+            expect(labels.insert(show_label(show)).second) << key << show_label(show);
+            const auto found = lookup_show(key);
+            expect(found && found->start_time.get_sys_time() == show.start_time.get_sys_time()) << key;
+        }
+        for (const auto wrong : {""sv, "ME2025"sv, "ME2025/2025-11-30/2"sv, "NOPE/2025-11-30/1"sv}) {
+            expect(not lookup_show(wrong)) << wrong;
+        }
+    };
+
+    "show labels"_test = [] {
+        const auto label = [](std::string_view key) {
+            return lookup_show(key).transform(show_label).value_or("no such show");
+        };
+        expect(eq("Miku Expo 2026 EU, Brussels"s, label("ME2026EU/2026-11-14/1")));
+        expect(eq("Miku Expo 2025, Seoul Day 2"s, label("ME2025/2025-11-30/1")));
+        expect(eq("Magical Mirai 2026, Tokyo Night 3"s, label("MM2026/2026-08-30/2")));
+        expect(eq("Magical Mirai 2020, Osaka Day 1 Show 2"s, label("MM2020/2020-11-28/2")));
+        expect(eq("Magical Mirai 2020, Tokyo Day 1"s, label("MM2020/2020-12-18/1")));
+        expect(eq("Magical Mirai 2024, Fukuoka Night 2"s, label("MM2024/2024-08-18/2")));
+        /* The only show that day, but in the evening */
+        expect(eq("Magical Mirai 2021, Osaka Night 1"s, label("MM2021/2021-10-22/1")));
+        expect(eq("Japan Tour 2023 Thunderbolt, Nagoya Night"s, label("Thunderbolt/2023-02-23/2")));
+        expect(eq("Lady Gaga's artRAVE"s, label("GAGA/2014-05-06/1")));
+        expect(eq("Miku Expo 2021 Online, Show 3"s, label("ME2021/2021-06-06/3")));
+    };
+
     "concert"_test = [] {
         auto c = get_setlists()[0];
         expect(eq(1, c.pos));

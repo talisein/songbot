@@ -135,7 +135,16 @@ json export_events()
         j["duration_minutes"] = e.duration.value_or(default_show_duration).count();
         j["location_name"] = e.location_name;
         j["city"] = e.city;
-        j["location_link"] = e.location_link;
+        if (!e.location_link.empty())
+            j["location_link"] = e.location_link;
+        j["key"] = show_key(e);
+        j["label"] = show_label(e);
+        if (!e.variants.empty())
+            j["variants"] = e.variants;
+        if (e.online)
+            j["online"] = true;
+        if (!e.time_known)
+            j["time_known"] = false;
         arr.push_back(std::move(j));
     }
     return wrap(std::move(arr));
@@ -158,6 +167,10 @@ std::string cpp_literal(std::string_view s)
     out += '"';
     return out;
 }
+
+/* Earlier shows aren't in shows.inc. Its consumer has to know every tour in it,
+ * and fails to build otherwise. */
+constexpr std::chrono::local_days shows_inc_start{std::chrono::year{2026}/3/20};
 
 /* shows.inc: the live events as C++ designated initializers, for consumers
  * that compile the schedule in (mikuexpocountdown). Each line initializes a
@@ -182,6 +195,8 @@ std::string export_shows_inc()
     for (const auto& e : get_live_events()) {
         const auto local = e.start_time.get_local_time();
         const auto day = floor<days>(local);
+        if (day < shows_inc_start)
+            continue;
         const year_month_day ymd{day};
         const hh_mm_ss tod{local - day};
         std::string start = std::format("local_days{{{}y/{}/{}}} + {}h",
