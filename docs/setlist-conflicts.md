@@ -48,7 +48,9 @@ was played. "You" is Andrew.
   spreadsheet: only in Set A, and "METEOR" in Set B. **Used:** theirs.
 - [ ] **Magical Mirai 2013, matinee** ([L/114](https://vocadb.net/L/114)). The spreadsheet has 21 songs, without "Weekender Girl",
   "FREELY TOMORROW" and "1/6 -out of the gravity-". VocaDB has one list of 24, which was the evening's, and says nothing about
-  the matinee. **Used:** the spreadsheet's.
+  the matinee. The 初音ミク Wiki's
+  [setlist](https://w.atwiki.jp/hmiku/pages/67111.html) has the same three as evening only. **Used:** theirs. The matinee keeps the evening's
+  numbers, with gaps at 13, 14 and 23; it had no gaps when it was played.
 - [ ] **Magical Mirai 2019, Tokyo Day 2 and 3, order only**. The songs agree, but by the spreadsheet Day 3 had "Romeo and
   Cinderella" at 7 and "BRING IT ON!" at 10, and "Dreamin Chuchu" at 15; Day 2 had "Just Be Friends" at 16. Ours follows
   VocaDB's one list for all shows, which has them the other way round. **Used:** ours, unchanged.
@@ -149,6 +151,7 @@ a search engine's summary, not read.
   [2024 Fukuoka](https://magicalmirai.com/2024/fukuoka_ticket.html), [2024 Tokyo](https://magicalmirai.com/2024/tokyo_ticket.html), [2024 Osaka](https://magicalmirai.com/2024/osaka_ticket.html),
   [2025 Sendai](https://magicalmirai.com/2025/sendai_ticket.html), [2025 Osaka](https://magicalmirai.com/2025/osaka_ticket.html), [2025 Tokyo](https://magicalmirai.com/2025/tokyo_ticket.html)
 - マジカルミライ全曲一覧, a Japanese spreadsheet with the songs of every show from 2013 to 2025 (your copy, last updated 31 August 2025)
+- 2013, the matinee's songs: the [初音ミク Wiki](https://w.atwiki.jp/hmiku/pages/67111.html)
 - The Vocaloid Wiki, read by you: 2017 position 14, 10th Anniversary position 18, 2023 Osaka Day 1
 
 **Miku Expo**
