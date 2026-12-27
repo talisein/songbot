@@ -92,7 +92,9 @@ added; afterwards not, because the keys of the shows count them.
   (two on 20 July, and by the ticket sites only the evening on 21 July)
 - [x] Galaxy Live 2021: one on each day, 18:00, from its [press release](https://prtimes.jp/main/html/rd/p/000000001.000087197.html)
 - [x] Miku x Kodo 2017: three shows, from [Kodo's site](https://www.kodo.or.jp/performance/performance_solo/1292)
-- [x] Japan Tour 2025 Blooming: one a day, from you
+- [x] Japan Tour 2025 Blooming: 13:00 and 18:00 (Naha 17:30), but Takamatsu only 13:00 and Sapporo only 18:00, from the
+  [ticket page](https://piapro.net/japantour2025/ticket.html). You remembered one a day
+- [x] Japan Tour 2023 Thunderbolt: ours is as on its [ticket page](https://piapro.net/japantour2023/ticket.html)
 - [x] Miku Expo: settled by the tours' pages on [mikuexpo.com](https://mikuexpo.com/), which list every show. San Francisco and
   New York had two in 2016, New Taipei one and two. Only the page for 2019 doesn't say how many: it was two in New Taipei and two
   in Hong Kong, from Moegirlpedia
@@ -102,7 +104,7 @@ added; afterwards not, because the keys of the shows count them.
 ### Where times come from
 
 Magical Mirai's (from 2016) are from magicalmirai.com, Miku Expo's from mikuexpo.com and Miku With You's mostly from Vocawiki.
-The others are VocaDB's, from the pages under "Sources", or from the history of mikuexpocountdown (Blooming). Where none has
+The others are VocaDB's, from the pages under "Sources", or from the history of mikuexpocountdown. Where none has
 one, the show is `time_unknown` in `src/concerts-schedule.cpp`: Miku With You 2018 in Chengdu and Shanghai, and Lady Gaga's
 artRAVE, which is one entry for the whole tour.
 
@@ -198,6 +200,10 @@ a search engine's summary, not read.
 
 **Others**
 
+- Japan Tour 2023 Thunderbolt: [ticket page](https://piapro.net/japantour2023/ticket.html)
+- Japan Tour 2025 Blooming: [ticket page](https://piapro.net/japantour2025/ticket.html),
+  [report](https://piapro.net/japantour2025/special-report.html) with the setlists, [piapro](https://blog.piapro.net/2024/11/z2411271.html),
+  [Naha's theater](https://www.nahart.jp/stage/1744446251/), [初音ミク Wiki](https://w.atwiki.jp/hmiku/pages/67158.html)
 - Kodo 2017: [Kodo](https://www.kodo.or.jp/performance/performance_solo/1292), [its blog](https://www.kodo.or.jp/blog/news/20170110_11807.html),
   [Vocawiki](https://voca.wiki/%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A5%C3%97%E9%BC%93%E7%AB%A5%E7%89%B9%E5%88%AB%E6%BC%94%E5%94%B1%E4%BC%9A). 2018: [LiveFans](https://www.livefans.jp/songs/425134) (search)
 - 鼓童×初音ミク 響演, 2026: [Toremaga](https://news.toremaga.com/entertainment/music/4422105.html)
