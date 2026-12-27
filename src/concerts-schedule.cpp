@@ -412,6 +412,8 @@ namespace {
       { ME2024NA, 6529, { CST, local_days{2024y/5/14} + 20h }, "Auditorium Theatre", "Chicago", "", nullopt, { "Set A" } },
       { ME2024NA, 6530, { TORONTO_TZ, local_days{2024y/5/16} + 20h }, "Coca-Cola Coliseum", "Toronto", "", nullopt, { "Set B" } },
       { ME2024NA, 6531, { MEXICO_CITY_TZ, local_days{2024y/5/21} + 20h }, "Pepsi Center WTC", "Mexico City", "", nullopt, { "Mexico", "Set C&Mexico" } },
+      known_as("Week 1", { Coachella24, 7295, { PST, local_days{2024y/4/12} + 21h + 50min }, "Mojave Stage, Empire Polo Club", "Indio", "", 50min }),
+      known_as("Week 2", { Coachella24, 7388, { PST, local_days{2024y/4/19} + 21h + 50min }, "Mojave Stage, Empire Polo Club", "Indio", "", 50min }),
       { MWY2024, 7673, { SHANGHAI_TZ, local_days{2024y/7/13} + 14h }, "The New Bund 31", "Shanghai", "", nullopt, { "Shanghai Day 1" } },
       { MWY2024, 7673, { SHANGHAI_TZ, local_days{2024y/7/13} + 19h }, "The New Bund 31", "Shanghai", "", nullopt, { "Shanghai Day 1" } },
       { MWY2024, 7673, { SHANGHAI_TZ, local_days{2024y/7/14} + 14h }, "The New Bund 31", "Shanghai", "", nullopt, { "Shanghai Day 2" } },

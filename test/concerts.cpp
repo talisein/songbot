@@ -178,6 +178,7 @@ int main()
         expect(eq("Japan Tour 2023 Thunderbolt, Nagoya Night"s, label("Thunderbolt/2023-02-23/2")));
         expect(eq("Lady Gaga's artRAVE"s, label("GAGA/2014-05-06/1")));
         expect(eq("Miku Expo 2021 Online, Show 3"s, label("ME2021/2021-06-06/3")));
+        expect(eq("Coachella 2024, Week 2"s, label("Coachella24/2024-04-19/1")));
     };
 
     "concert"_test = [] {

@@ -57,6 +57,7 @@ tour_to_string(ConcertTour tour)
             case GALAXY2021:    return "Galaxy 2021"sv;
             case MEREWIND:      return "MERewind"sv;
             case MEREWINDPLUS:  return "MERewind+"sv;
+            case Coachella24:   return "Coachella 2024"sv;
             default:
                 return magic_enum::enum_name(tour);
         }

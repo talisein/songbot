@@ -97,6 +97,7 @@ export enum ConcertTour
     ME2023VR,
     MIKUFES24,
     ME2024NA,
+    Coachella24,
     MWY2024,
     MM2024,
     ME2024EU,
@@ -152,7 +153,8 @@ export struct live_event
     /* Which of the setlist's variants this show played, each spelled exactly
        as in SetlistTrack::variant */
     std::vector<std::string_view> variants;
-    /* What people call the city, if not `city`: Magical Mirai's "Tokyo" is in Chiba */
+    /* What people call the city, if not `city`: Magical Mirai's "Tokyo" is in Chiba.
+       Or what they say instead of a city: Coachella's "Week 1" */
     std::string_view known_as;
     bool online = false;
     /* If false, only the date is known and the time is made up */

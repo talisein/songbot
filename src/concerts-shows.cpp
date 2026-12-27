@@ -214,6 +214,7 @@ tour_title(ConcertTour tour)
         case ME2023VR:      return "Miku Expo 2023 VR";
         case MIKUFES24:     return "Miku FES'24";
         case ME2024NA:      return "Miku Expo 2024 NA";
+        case Coachella24:   return "Coachella 2024";
         case MWY2024:       return "Miku With You 2024";
         case MM2024:        return "Magical Mirai 2024";
         case ME2024EU:      return "Miku Expo 2024 EU";

@@ -212,6 +212,10 @@ a search engine's summary, not read.
 - Rin & Len's 14th Birthday Party: the Vocaloid Wiki's page "Kagamine Rin & Len Happy 14th Birthday Party 「Two You☆★」", saved
   by you
 - Miku FES'24: [press release](https://www.zaikei.co.jp/releases/2331049/), [Vocawiki](https://voca.wiki/MIKUFES%2724%28%E6%98%A5%29)
+- Coachella 2024: VocaDB, for both weekends' times and the one setlist ([E/7295](https://vocadb.net/E/7295),
+  [E/7388](https://vocadb.net/E/7388)), [初音ミク Wiki](https://w.atwiki.jp/hmiku/pages/67242.html). A fan's recaps list the same ten songs
+  for [12 April](https://www.tiktok.com/@valounatsuki/video/7357399881176206624) and
+  [19 April](https://www.tiktok.com/@valounatsuki/video/7359835575651716384) (search)
 - Lawson 50th Anniversary: [event listing](https://live-events.a-jp.org/soko/evg/14019.html),
   [BCN](https://www.bcnretail.com/topics_detail9/20260127_591907.html), [ticket page](https://l-tike.com/lawson50thmiku/) (search)
 - DecoMiku Live: [matinee](https://www.eventernote.com/events/442284) on Eventernote, [evening](https://www.livefans.jp/events/1908987) on LiveFans
