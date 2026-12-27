@@ -3913,6 +3913,60 @@ constexpr std::string_view release_event_file_ext_tiny_thumb_6516;
 
 constexpr picture picture_release_event_6516 = { R"XYX(image/jpeg)XYX"sv, std::nullopt, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainOrig/6516.jpg?v=10)XYX"sv, release_event_pic_orig_6516, release_event_mime_type_orig_6516, release_event_file_ext_orig_6516, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainSmall/6516.jpg?v=10)XYX"sv, release_event_pic_small_thumb_6516, release_event_mime_type_small_thumb_6516, release_event_file_ext_small_thumb_6516, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainThumb/6516.jpg?v=10)XYX"sv, release_event_pic_thumb_6516, release_event_mime_type_thumb_6516, release_event_file_ext_thumb_6516, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainTiny/6516.jpg?v=10)XYX"sv, release_event_pic_tiny_thumb_6516, release_event_mime_type_tiny_thumb_6516, release_event_file_ext_tiny_thumb_6516  };
 
+constexpr std::array<additional_name, 2> names_release_event_7295 {{
+  {"English"sv, R"XYX(Coachella 2024, Weekend one)XYX"sv},
+  {"Unspecified"sv, R"XYX(Coachella 2024, Weekend 1)XYX"sv},
+}};
+
+constexpr std::array<web_link, 1> web_links_release_event_7295 {{
+  {"Other"sv, R"XYX(YouTube Livestream)XYX"sv, R"XYX(https://www.youtube.com/live/UsXtPO4tUYE)XYX"sv, 9111 },
+}};
+
+
+#if __has_embed("release_event_pic_orig_7295") == __STDC_EMBED_FOUND__
+constexpr std::array release_event_pic_orig_7295 = std::to_array<std::uint8_t>({
+    #embed "release_event_pic_orig_7295"
+});
+constexpr std::string_view release_event_mime_type_orig_7295 = "image/jpeg";
+constexpr std::string_view release_event_file_ext_orig_7295 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> release_event_pic_orig_7295;
+constexpr std::string_view release_event_mime_type_orig_7295 = "inode/x-empty";
+constexpr std::string_view release_event_file_ext_orig_7295;
+#endif
+
+
+#if __has_embed("release_event_pic_small_thumb_7295") == __STDC_EMBED_FOUND__
+constexpr std::array release_event_pic_small_thumb_7295 = std::to_array<std::uint8_t>({
+    #embed "release_event_pic_small_thumb_7295"
+});
+constexpr std::string_view release_event_mime_type_small_thumb_7295 = "image/jpeg";
+constexpr std::string_view release_event_file_ext_small_thumb_7295 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> release_event_pic_small_thumb_7295;
+constexpr std::string_view release_event_mime_type_small_thumb_7295 = "inode/x-empty";
+constexpr std::string_view release_event_file_ext_small_thumb_7295;
+#endif
+
+constexpr std::array<std::uint8_t, 0> release_event_pic_thumb_7295;
+constexpr std::string_view release_event_mime_type_thumb_7295 = "inode/x-empty";
+constexpr std::string_view release_event_file_ext_thumb_7295;
+
+
+#if __has_embed("release_event_pic_tiny_thumb_7295") == __STDC_EMBED_FOUND__
+constexpr std::array release_event_pic_tiny_thumb_7295 = std::to_array<std::uint8_t>({
+    #embed "release_event_pic_tiny_thumb_7295"
+});
+constexpr std::string_view release_event_mime_type_tiny_thumb_7295 = "image/jpeg";
+constexpr std::string_view release_event_file_ext_tiny_thumb_7295 = "jpeg";
+#else
+constexpr std::array<std::uint8_t, 0> release_event_pic_tiny_thumb_7295;
+constexpr std::string_view release_event_mime_type_tiny_thumb_7295 = "inode/x-empty";
+constexpr std::string_view release_event_file_ext_tiny_thumb_7295;
+#endif
+
+constexpr picture picture_release_event_7295 = { R"XYX(image/jpeg)XYX"sv, std::nullopt, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainOrig/7295-11.jpg)XYX"sv, release_event_pic_orig_7295, release_event_mime_type_orig_7295, release_event_file_ext_orig_7295, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainSmall/7295-11.jpg)XYX"sv, release_event_pic_small_thumb_7295, release_event_mime_type_small_thumb_7295, release_event_file_ext_small_thumb_7295, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainThumb/7295-11.jpg)XYX"sv, release_event_pic_thumb_7295, release_event_mime_type_thumb_7295, release_event_file_ext_thumb_7295, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainTiny/7295-11.jpg)XYX"sv, release_event_pic_tiny_thumb_7295, release_event_mime_type_tiny_thumb_7295, release_event_file_ext_tiny_thumb_7295  };
+
 constexpr std::array<additional_name, 3> names_release_event_7673 {{
   {"English"sv, R"XYX(MIKU WITH YOU 2024 in Shanghai)XYX"sv},
   {"Japanese"sv, R"XYX(未来有你 2024 in Shanghai)XYX"sv},
@@ -4931,7 +4985,7 @@ constexpr std::string_view release_event_file_ext_tiny_thumb_13226;
 
 constexpr picture picture_release_event_13226 = { R"XYX(image/webp)XYX"sv, std::nullopt, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainOrig/13226.webp?v=1)XYX"sv, release_event_pic_orig_13226, release_event_mime_type_orig_13226, release_event_file_ext_orig_13226, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainSmall/13226.webp?v=1)XYX"sv, release_event_pic_small_thumb_13226, release_event_mime_type_small_thumb_13226, release_event_file_ext_small_thumb_13226, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainThumb/13226.webp?v=1)XYX"sv, release_event_pic_thumb_13226, release_event_mime_type_thumb_13226, release_event_file_ext_thumb_13226, R"XYX(https://static.vocadb.net/img/ReleaseEvent/mainTiny/13226.webp?v=1)XYX"sv, release_event_pic_tiny_thumb_13226, release_event_mime_type_tiny_thumb_13226, release_event_file_ext_tiny_thumb_13226  };
 
-constexpr std::array<release_event, 75> events_table {{
+constexpr std::array<release_event, 76> events_table {{
   {R"XYX(ミクFES'09（夏）, Miku FES'09 (Natsu))XYX"sv, "Concert"sv, 2009y/8/31, R"XYX(Hatsune Miku's 2nd anniversary festival.
 
 **Concert Schedule**:
@@ -5376,6 +5430,10 @@ Art by Bukurote)XYX"sv, std::nullopt, 5751, picture_release_event_5751, R"XYX(MI
 **Streaming Platform:** YouTube ([HatsuneMiku](https://www.youtube.com/channel/UCJwGWV914kBlV4dKRn7AEFA)))XYX"sv, std::nullopt, 6539, picture_release_event_6539, R"XYX(MK15th project MEIKO＆KAITO Online Concert)XYX"sv, names_release_event_6539, std::nullopt, 0, std::nullopt, 15303, R"(MK15th project　MEIKO&KAITO オンラインコンサート)", "Finished"sv, R"XYX(mk15th-project-meikokaito-onli)XYX"sv, std::nullopt, web_links_release_event_6539 },
   {R"XYX(MIKU FES'24 (春)〜Happy 16th Birthday〜, MIKU FES'24 (Haru)〜Happy 16th Birthday〜)XYX"sv, "Concert"sv, 2024y/3/31, std::nullopt, std::nullopt, 6986, picture_release_event_6986, R"XYX(MIKU FES'24 (Spring)〜Happy 16th Birthday〜)XYX"sv, names_release_event_6986, std::nullopt, 0, std::nullopt, 16628, R"(MIKU FES'24 (春)〜Happy 16th Birthday〜)", "Finished"sv, R"XYX(miku-fes24-haruhappy-16th-birt)XYX"sv, std::nullopt, web_links_release_event_6986 },
   {R"XYX(HATSUNE MIKU EXPO 2024 Vancouver)XYX"sv, "Unspecified"sv, 2024y/4/4, R"XYX(HATSUNE MIKU EXPO returns to North America to celebrate its 10th anniversary!)XYX"sv, std::nullopt, 6516, picture_release_event_6516, R"XYX(MIKU EXPO 2024 Vancouver)XYX"sv, names_release_event_6516, 82, 2024, R"XYX(Vancouver)XYX"sv, 16544, R"(Miku Expo 2024 North America)", "Draft"sv, R"XYX(miku-expo-2024-vancouver)XYX"sv, R"XYX(Thunderbird Arena)XYX"sv, web_links_release_event_6516 },
+  {R"XYX(Coachella 2024, Weekend 1)XYX"sv, "Unspecified"sv, 2024y/4/12, R"XYX(Hatsune Miku
+Date: Friday, 12th
+Time: 9:50-10:40
+Stage: Mojave)XYX"sv, 2024y/4/14, 7295, picture_release_event_7295, R"XYX(Coachella 2024, Weekend one)XYX"sv, names_release_event_7295, 243, 2024, std::nullopt, 16593, R"(Coachella 2024)", "Finished"sv, R"XYX(coachella-2024-weekend-one)XYX"sv, std::nullopt, web_links_release_event_7295 },
   {R"XYX(未来有你 2024 in Shanghai, HATSUNE MIKU WITH YOU 2024 in Shanghai)XYX"sv, "Unspecified"sv, 2024y/7/13, std::nullopt, 2024y/7/14, 7673, picture_release_event_7673, R"XYX(MIKU WITH YOU 2024 in Shanghai)XYX"sv, names_release_event_7673, 173, 2024, R"XYX(in Shanghai)XYX"sv, 17590, R"(MIKU WITH YOU 2024)", "Draft"sv, R"XYX(miku-with-you-2024-in-shanghai)XYX"sv, R"XYX(前滩31演艺中心·大剧场)XYX"sv, web_links_release_event_7673 },
   {R"XYX(初音ミク「マジカルミライ 2024」in FUKUOKA)XYX"sv, "Unspecified"sv, 2024y/8/17, R"XYX(Magical Mirai 2024’s theme is “FAN FUN TRIP”.
 
