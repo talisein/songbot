@@ -41,6 +41,11 @@ namespace
             }
         };
     }
+
+    std::chrono::sys_seconds now_in_seconds()
+    {
+        return std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+    }
 }
 
 settings_store::settings_store(const std::filesystem::path& path, resume_fn resume, db_observer* observer) :
@@ -80,11 +85,19 @@ auto settings_store::co_erase(setting_scope scope, dpp::snowflake owner, std::st
     })), resume);
 }
 
-auto settings_store::co_exchange(setting_scope scope, dpp::snowflake owner, std::string key,
-                                 std::optional<std::string> value) -> result<std::optional<std::string>>
+auto settings_store::co_change(setting_scope scope, dpp::snowflake owner, std::string key,
+                               std::optional<std::string> value, setting_author by) -> result<std::optional<std::string>>
 {
-    return as_task(worker.run("exchange", checked([this, scope, owner, key = std::move(key), value = std::move(value)] mutable {
-        return db.exchange(scope, owner, key, std::move(value));
+    return as_task(worker.run("change", checked([this, scope, owner, key = std::move(key), value = std::move(value),
+                                                 by = std::move(by)] mutable {
+        return db.change(scope, owner, key, std::move(value), std::move(by), now_in_seconds());
+    })), resume);
+}
+
+auto settings_store::co_expire_changes() -> result<int>
+{
+    return as_task(worker.run("expire_changes", checked([this] {
+        return db.erase_changes_before(now_in_seconds() - setting_change_retention);
     })), resume);
 }
 

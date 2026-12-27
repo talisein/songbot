@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-/* Settings of Discord users and servers, and the pinned posts, for commands to await. The database
+/* Settings of Discord users and servers, who changed them, and the pinned posts, for commands to await. The database
  * has a thread of its own, so nothing here blocks except the constructor and
  * close(). */
 export module settings;
@@ -26,6 +26,10 @@ import async;
 import db_worker;
 import dpp_sender;
 export import settings_db;
+
+/* How long it is recorded who changed a setting. The privacy policy at
+ * mikutime.link/bot/privacy/ promises this. */
+export constexpr std::chrono::days setting_change_retention{30};
 
 export class settings_store
 {
@@ -54,8 +58,12 @@ public:
     result<bool> co_erase(setting_scope scope, dpp::snowflake owner, std::string key);
 
     /* As in settings_db */
-    result<std::optional<std::string>> co_exchange(setting_scope scope, dpp::snowflake owner, std::string key,
-                                                   std::optional<std::string> value);
+    result<std::optional<std::string>> co_change(setting_scope scope, dpp::snowflake owner, std::string key,
+                                                 std::optional<std::string> value, setting_author by);
+
+    /* Forgets the changes older than setting_change_retention. Returns how many. */
+    result<int> co_expire_changes();
+
     result<pin_changes> co_set_pins(dpp::snowflake channel_id, std::set<std::uint64_t> pinned, std::vector<post> recent);
     result<bool> co_set_content_hash(dpp::snowflake message_id, std::uint64_t hash);
     result<bool> co_erase_message(dpp::snowflake message_id);

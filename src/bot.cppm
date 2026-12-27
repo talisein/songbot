@@ -207,6 +207,7 @@ private:
     dpp::task<void> on_message_delete_bulk(const dpp::message_delete_bulk_t& event);
     dpp::task<void> forget_message(dpp::snowflake id);
     dpp::job update_pins();
+    dpp::job expire_setting_changes();
     dpp::task<bool> update_message(dpp::message message, const post_message& sent, dpp::snowflake channel_id);
 
 public:
@@ -271,8 +272,8 @@ export bool can_configure(const dpp::interaction_create_t& event, const context&
  * its category is one of the server's spoiler channels. If in doubt, no. */
 export dpp::task<bool> co_spoilers_ok(const dpp::interaction_create_t& event, context* ctx);
 
-/* The only way that a command should change a setting, because it logs who
- * changed what. Without a value, the setting is erased. Only call it if
+/* The only way that a command should change a setting, because it records
+ * who changed what. Without a value, the setting is erased. Only call it if
  * has_settings(). */
 export dpp::task<std::expected<void, std::error_code>>
 co_change_setting(const dpp::interaction_create_t& event, context* ctx, setting_scope scope, dpp::snowflake owner,

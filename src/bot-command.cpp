@@ -133,22 +133,19 @@ dpp::task<std::expected<void, std::error_code>>
 co_change_setting(const dpp::interaction_create_t& event, context* ctx, setting_scope scope, dpp::snowflake owner,
                   std::string key, std::optional<std::string> value)
 {
-    /* Quoted and escaped, so that no value can pass for another line of the log */
-    const auto quote = [](const std::optional<std::string>& v) {
-        return v ? std::format("{:?}", *v) : std::string("(unset)");
-    };
-    const auto what = std::format("{} {} {}", scope == setting_scope::guild ? "guild" : "user", owner.str(), key);
-    const auto who = std::format("{} ({}) in channel {}", event.command.usr.username, event.command.usr.id.str(),
-                                 event.command.channel_id.str());
+    /* Who did it is only in the database, where it expires: the log is kept for
+     * much longer. The ID of a user whose setting it is stays out for the same reason. */
+    const auto what = scope == setting_scope::guild ? std::format("{} of guild {}", key, owner.str())
+                                                    : std::format("{} of a user", key);
+    setting_author by{event.command.usr.id, event.command.usr.username, event.command.channel_id};
 
-    const auto previous = co_await ctx->store->co_exchange(scope, owner, std::move(key), value);
+    const auto previous = co_await ctx->store->co_change(scope, owner, std::move(key), value, std::move(by));
     if (!previous) {
-        ctx->log_error("Couldn't change setting: {} to {} by {}: {}", what, quote(value), who,
-                       previous.error().message());
+        ctx->log_error("Couldn't change setting {}: {}", what, previous.error().message());
         co_return std::unexpected(previous.error());
     }
     if (*previous != value) {
-        ctx->log_info("Setting changed: {} {} -> {} by {}", what, quote(*previous), quote(value), who);
+        ctx->log_info("Setting changed: {}", what);
     }
     co_return {};
 }

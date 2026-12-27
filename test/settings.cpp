@@ -180,7 +180,9 @@ int main()
         expect(wait(song_of(store, id)) == "ODDS&ENDS"s);
         expect(same(wait(store.co_get_all(setting_scope::user, id)).value(), {{"song", "ODDS&ENDS"}}));
         expect(wait(store.co_get_all(setting_scope::guild, id))->empty());
-        expect(wait(store.co_exchange(setting_scope::user, id, "song", "Melt")).value() == "ODDS&ENDS"s);
+        expect(wait(store.co_change(setting_scope::user, id, "song", "Melt", {39, "miku", 10})).value() == "ODDS&ENDS"s);
+        /* It is new */
+        expect(eq(0, wait(store.co_expire_changes()).value()));
         expect(wait(song_of(store, id)) == "Melt"s);
         expect(wait(store.co_erase(setting_scope::user, id, "song")) == true);
         expect(wait(store.co_erase(setting_scope::user, id, "song")) == false);

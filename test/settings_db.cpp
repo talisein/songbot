@@ -84,16 +84,70 @@ int main()
         expect(db.get(user, 39, "empty") == ""s);
     };
 
-    "Exchanging a setting returns what it was"_test = [] {
+    "Changing a setting returns what it was, and records who did it"_test = [] {
         temp_dir dir;
-        settings_db db{dir.path / "t.db"};
-        expect(not db.exchange(guild, 39, "channels", "1").has_value());
-        expect(db.exchange(guild, 39, "channels", "1,2") == "1"s);
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        const setting_author miku{1, "miku", 10}, rin{2, "rin", 20};
+        const auto at = [](int s) { return std::chrono::sys_seconds{std::chrono::seconds{s}}; };
+        expect(not db.change(guild, 39, "channels", "1", miku, at(100)).has_value());
+        expect(db.change(guild, 39, "channels", "1,2", rin, at(200)) == "1"s);
         expect(db.get(guild, 39, "channels") == "1,2"s);
         expect(not db.get(user, 39, "channels").has_value());
-        expect(db.exchange(guild, 39, "channels", std::nullopt) == "1,2"s);
+        /* The same again is no change */
+        expect(db.change(guild, 39, "channels", "1,2", miku, at(300)) == "1,2"s);
+        expect(db.change(guild, 39, "channels", std::nullopt, miku, at(400)) == "1,2"s);
         expect(not db.get(guild, 39, "channels").has_value());
-        expect(not db.exchange(guild, 39, "channels", std::nullopt).has_value());
+        expect(not db.change(guild, 39, "channels", std::nullopt, miku, at(500)).has_value());
+        expect(sql(path, "SELECT changed_at, scope, owner_id, key, old_value, new_value, user_id, username, channel_id"
+                         " FROM setting_change ORDER BY id") ==
+               std::vector{"100"s, "1"s, "39"s, "channels"s, "NULL"s, "1"s, "1"s, "miku"s, "10"s,
+                           "200"s, "1"s, "39"s, "channels"s, "1"s, "1,2"s, "2"s, "rin"s, "20"s,
+                           "400"s, "1"s, "39"s, "channels"s, "1,2"s, "NULL"s, "1"s, "miku"s, "10"s});
+    };
+
+    "Old records of changes are erased, and the settings stay"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        const auto at = [](int s) { return std::chrono::sys_seconds{std::chrono::seconds{s}}; };
+        for (const int s : {100, 200, 300}) {
+            db.change(guild, 39, "k", std::to_string(s), {1, "miku", 10}, at(s));
+        }
+        expect(eq(0, db.erase_changes_before(at(100))));
+        expect(eq(1, db.erase_changes_before(at(200))));
+        expect(sql(path, "SELECT changed_at FROM setting_change ORDER BY id") == std::vector{"200"s, "300"s});
+        expect(eq(2, db.erase_changes_before(at(1000))));
+        expect(eq(0, db.erase_changes_before(at(1000))));
+        expect(db.get(guild, 39, "k") == "300"s);
+    };
+
+    "A setting doesn't change if it can't be recorded who did it"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        db.set(guild, 39, "k", "old");
+        expect(sql(path, "CREATE TRIGGER no BEFORE INSERT ON setting_change BEGIN SELECT RAISE(ABORT, 'no'); END").empty());
+        expect(throws<std::system_error>([&] {
+            db.change(guild, 39, "k", "new", {1, "miku", 10}, std::chrono::sys_seconds{});
+        }));
+        expect(db.get(guild, 39, "k") == "old"s);
+    };
+
+    "The backup's copy has no records of changes, and can be opened"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db", copy = dir.path / "copy.db";
+        settings_db db{path};
+        db.change(guild, 39, "k", "v", {1, "hatsunemiku", 10}, std::chrono::sys_seconds{});
+        expect(sql(path, std::format("VACUUM INTO '{}'", copy.string()).c_str()).empty());
+        /* As songbot-dump does in the repository mksystem */
+        expect(sql(copy, "DROP TABLE IF EXISTS setting_change; VACUUM").empty());
+        std::ifstream in{copy, std::ios::binary};
+        const std::string bytes{std::istreambuf_iterator{in}, {}};
+        expect(not bytes.empty() && not bytes.contains("hatsunemiku"));
+        settings_db restored{copy};
+        expect(restored.get(guild, 39, "k") == "v"s);
+        expect(sql(copy, "SELECT count(*) FROM setting_change") == std::vector{"0"s});
     };
 
     "Users and servers, and different owners, are apart"_test = [] {

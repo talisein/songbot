@@ -35,6 +35,22 @@ namespace
         std::string value;
     };
 
+    /* Who changed a setting. The only table that says who somebody is: the
+     * privacy policy says what is in it, and for how long. */
+    struct [[= "setting_change"_orm_name]] setting_change_row
+    {
+        std::int64_t id;
+        std::int64_t changed_at; // Unix time
+        int scope;
+        std::int64_t owner_id;
+        std::string key;
+        std::optional<std::string> old_value;
+        std::optional<std::string> new_value;
+        std::int64_t user_id;
+        std::string username;
+        std::int64_t channel_id;
+    };
+
     /* What a command posted in public. A post is only stored once one of its
      * messages is pinned. */
     struct [[= "post"_orm_name]] post_row
@@ -71,6 +87,7 @@ namespace
         return make_storage(path, connection_control{.open_forever = true},
                             make_table<setting_row>(primary_key(
                                 &setting_row::scope, &setting_row::owner_id, &setting_row::key)),
+                            make_table<setting_change_row>(primary_key(&setting_change_row::id)),
                             make_table<post_row>(primary_key(&post_row::id)),
                             make_table<post_message_row>(
                                 primary_key(&post_message_row::message_id),
@@ -169,18 +186,34 @@ settings_db::erase(setting_scope scope, std::uint64_t owner_id, const std::strin
 }
 
 std::optional<std::string>
-settings_db::exchange(setting_scope scope, std::uint64_t owner_id, const std::string& key,
-                      std::optional<std::string> value)
+settings_db::change(setting_scope scope, std::uint64_t owner_id, const std::string& key,
+                    std::optional<std::string> value, setting_author by, std::chrono::sys_seconds now)
 {
     auto transaction = p->storage.transaction_guard();
     auto previous = get(scope, owner_id, key);
+    if (previous == value) {
+        return previous;
+    }
     if (value) {
-        set(scope, owner_id, key, std::move(*value));
+        set(scope, owner_id, key, *value);
     } else {
         erase(scope, owner_id, key);
     }
+    /* SQLite picks the ID */
+    p->storage.insert(setting_change_row{
+        0, now.time_since_epoch().count(), std::to_underlying(scope), static_cast<std::int64_t>(owner_id), key,
+        previous, std::move(value), static_cast<std::int64_t>(by.user_id), std::move(by.username),
+        static_cast<std::int64_t>(by.channel_id)});
     transaction.commit();
     return previous;
+}
+
+int
+settings_db::erase_changes_before(std::chrono::sys_seconds time)
+{
+    p->storage.remove_all<setting_change_row>(
+        where(c(&setting_change_row::changed_at) < std::int64_t{time.time_since_epoch().count()}));
+    return p->storage.changes();
 }
 
 pin_changes

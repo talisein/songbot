@@ -15,7 +15,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-/* Settings of Discord users and servers, and the pinned posts, in an SQLite file. Every call blocks,
+/* Settings of Discord users and servers, who changed them, and the pinned posts, in an SQLite file. Every call blocks,
  * writes until the disk has the data: commands use the module settings. Errors
  * are thrown, SQLite's as std::system_error. */
 export module settings_db;
@@ -28,6 +28,14 @@ export enum class setting_scope : int
 {
     user = 0,
     guild = 1,
+};
+
+/* Who changes a setting, and in which channel */
+export struct setting_author
+{
+    std::uint64_t user_id;
+    std::string username;
+    std::uint64_t channel_id;
 };
 
 /* How many messages of the bot's */
@@ -52,9 +60,13 @@ public:
     std::map<std::string, std::string> get_all(setting_scope scope, std::uint64_t owner_id);
     void set(setting_scope scope, std::uint64_t owner_id, std::string key, std::string value);
 
-    /* Sets or, without a value, erases it, and returns what it was */
-    std::optional<std::string> exchange(setting_scope scope, std::uint64_t owner_id, const std::string& key,
-                                        std::optional<std::string> value);
+    /* Sets or, without a value, erases it, and returns what it was. If that is
+     * something else, who changed it is recorded in the same transaction. */
+    std::optional<std::string> change(setting_scope scope, std::uint64_t owner_id, const std::string& key,
+                                      std::optional<std::string> value, setting_author by, std::chrono::sys_seconds now);
+
+    /* Forgets who changed what before then. Returns how many changes. */
+    int erase_changes_before(std::chrono::sys_seconds time);
 
     /* Whether there was one */
     bool erase(setting_scope scope, std::uint64_t owner_id, const std::string& key);

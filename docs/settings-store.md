@@ -27,7 +27,8 @@ auto saved = co_await store.co_set(user, id, "favourite_song", "ODDS&ENDS");
 | `co_get_all(scope, id)` | `std::map<std::string, std::string>` |
 | `co_set(scope, id, key, value)` | nothing; replaces an earlier value |
 | `co_erase(scope, id, key)` | `bool`, whether there was one |
-| `co_exchange(scope, id, key, value or nothing)` | the earlier `std::optional<std::string>`; sets or erases in the same step |
+| `co_change(scope, id, key, value or nothing, by)` | the earlier `std::optional<std::string>`; sets or erases, and records who did it, in the same step |
+| `co_expire_changes()` | `int`, how many records of changes were too old |
 
 - **A new setting needs no schema change**, only a new key. Values are strings: convert them in the command.
 - **Errors.** SQLite's have their own category and codes. Anything unexpected is
@@ -139,13 +140,36 @@ it is `/data/songbot.db`, on the volume `songbot-data`.
 `/config` shows and changes them (`src/config_command.cpp`), for the owner of the bot and who has Manage Channels in the
 channel where it is used. Another setting is another section of its message.
 
-- **Change a setting only with `co_change_setting()`**, not with the store's own calls. It logs every change, with who
-  made it, where, and the old and new value; the journal has the time. Setting the same value again isn't logged.
+- **Change a setting only with `co_change_setting()`**, not with the store's own calls. It records every change, see
+  "Who changed what". Setting the same value again isn't recorded.
 - `co_spoilers_ok()` is whether spoilers are fine in the channel of an interaction. Threads go with their channel, and
   channels with their category. If the setting can't be read, the answer is no.
 - A pinned setlist keeps the cover that it was posted with, whatever its channel becomes later.
 - **Check `context::has_settings()`, not only `store`.** With `public_key` set, interactions come by HTTP, and D++ sends
   what the command replied before it first waited for anything. Reading a setting first would lose the reply.
+
+### Who changed what
+
+The table `setting_change` has a row for each change of a setting: `changed_at` (Unix time), `scope`, `owner_id`, `key`,
+`old_value`, `new_value`, and `user_id`, `username` and `channel_id` of who changed it.
+
+**The privacy policy, mikutime.link/bot/privacy/, describes this table.** Change them together. It promises:
+
+- **30 days** (`setting_change_retention`). `context::expire_setting_changes()` runs at startup and every hour.
+- **Not in the log.** That goes to Loki, which keeps it for 18 months. The log only says which setting of which server
+  changed. Don't log usernames or user IDs anywhere else either.
+- **Not in the backups**, see "Backup".
+- **Kept for the 30 days even if the user asks for their data to be deleted**, so that nobody can misuse `/config` and
+  then erase the evidence.
+
+To see them, on 39music:
+
+```sh
+podman exec songbot sqlite3 -readonly -box /data/songbot.db \
+  "SELECT datetime(changed_at, 'unixepoch') AS utc, * FROM setting_change ORDER BY id"
+```
+
+Add `WHERE user_id = ...` for somebody who asks for a copy of their data.
 
 ### Pinned posts
 
@@ -197,7 +221,8 @@ Nightly, with restic, set up on 2026-12-26 in the repository `mksystem`: `39musi
 account and how to restore.
 
 Restic doesn't read the live file: with WAL, the data is spread over two. A one-shot container, `songbot-dump`, makes a
-consistent copy with `VACUUM INTO` while the bot keeps running, and checks it. If that fails, so does the backup, and
+consistent copy with `VACUUM INTO` while the bot keeps running, drops the table `setting_change` from it, and checks it.
+The bot makes that table again when it opens a restored file. If that fails, so does the backup, and
 an alert follows. The container uses the bot's own image, so **`songbot-runtime` has to keep the `sqlite3` command**, and
 the database has to stay at `/data/songbot.db`.
 

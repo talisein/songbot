@@ -37,6 +37,8 @@ namespace
      * a restart. This is for what changes with time, such as the spoiler cover. */
     constexpr std::chrono::seconds update_pins_interval = std::chrono::hours{1};
 
+    constexpr std::chrono::seconds expire_changes_interval = std::chrono::hours{1};
+
     /* For a message whose post has become shorter */
     dpp::message
     continued_above()
@@ -139,6 +141,8 @@ dpp::task<void> context::on_ready(const dpp::ready_t& event)
         if (store) {
             update_pins();
             bot->start_timer([this](dpp::timer) { update_pins(); }, update_pins_interval.count());
+            expire_setting_changes();
+            bot->start_timer([this](dpp::timer) { expire_setting_changes(); }, expire_changes_interval.count());
         }
 
         if (config.public_key) {
@@ -360,6 +364,21 @@ dpp::job context::update_pins()
         log_error("Couldn't update the pinned posts: {}", e.what());
     }
     updating_pins = false;
+}
+
+/* Who changed a setting is only kept for setting_change_retention */
+dpp::job context::expire_setting_changes()
+{
+    try {
+        const auto expired = co_await store->co_expire_changes();
+        if (!expired) {
+            log_error("Couldn't expire the records of changed settings: {}", expired.error().message());
+        } else if (*expired) {
+            log_info("Expired {} records of changed settings", *expired);
+        }
+    } catch (const dpp::task_cancelled_exception&) {
+        /* As in on_slashcommand */
+    }
 }
 
 /* Whether it needed an edit and got it */
