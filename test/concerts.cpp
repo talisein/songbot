@@ -333,11 +333,36 @@ int main()
             expect(std::ranges::contains(match_tours(tour_title(tour), first), tour)) << tour_label(tour);
             expect(not std::ranges::contains(match_tours("", first - 1s), tour)) << tour_label(tour);
             expect(get_started_shows(tour, first - 1s).empty());
-            expect(eq(shows.size(), get_started_shows(tour, shows.back().start_time.get_sys_time()).size()));
+            const auto started = get_started_shows(tour, shows.back().start_time.get_sys_time());
+            /* Every show is there, or is an airing of one that is */
+            std::size_t airings = 0;
+            for (const auto& show : started) {
+                airings += get_airings(show).size();
+            }
+            expect(eq(shows.size(), airings)) << tour_label(tour);
             for (const auto& show : get_started_shows(tour, first)) {
                 expect(show.start_time.get_sys_time() <= first);
             }
         }
+    };
+
+    "Airings of an online show are one show"_test = [] {
+        for (const auto tour : {ME2021, MEREWIND, GALAXY2020}) {
+            const auto started = get_started_shows(tour, std::chrono::sys_seconds::max());
+            expect(fatal(eq(1UZ, started.size()))) << tour_label(tour);
+            expect(eq(tour_title(tour), std::string_view(show_name(started.front()))));
+        }
+        const auto third = lookup_show("ME2021/2021-06-06/3");
+        expect(fatal(third.has_value()));
+        expect(eq("Miku Expo 2021 Online"s, show_name(*third)));
+        const auto airings = get_airings(*third);
+        expect(eq(3UZ, airings.size()));
+        expect(eq("ME2021/2021-06-06/1"s, show_key(airings.front())));
+        /* Two shows a day with an audience are two shows */
+        const auto night = lookup_show("MM2024/2024-08-18/2");
+        expect(fatal(night.has_value()));
+        expect(eq(1UZ, get_airings(*night).size()));
+        expect(eq("Fukuoka Night 2"s, show_name(*night)));
     };
 
     /* /attended offers them in menus, whose options can have 100 characters */
@@ -349,7 +374,7 @@ int main()
             expect(le(label.size(), 100UZ)) << label;
             expect(tour_from_string(tour_to_string(tour)) == tour) << label;
             std::set<std::string> names;
-            for (const auto& show : get_shows(tour)) {
+            for (const auto& show : get_started_shows(tour, std::chrono::sys_seconds::max())) {
                 const auto name = show_name(show);
                 expect(names.insert(name).second) << show_key(show) << name;
                 expect(le(name.size(), 100UZ)) << name;

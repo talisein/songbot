@@ -66,6 +66,19 @@ namespace
         return std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
     }
 
+    /* An online show counts once, as its first airing. Others may be stored from when
+     * each was a show of its own. */
+    show_keys
+    merge_airings(const show_keys& stored)
+    {
+        show_keys merged;
+        for (const auto& key : stored) {
+            const auto show = lookup_show(key);
+            merged.insert(show ? show_key(get_airings(*show).front()) : key);
+        }
+        return merged;
+    }
+
     std::string
     count_shows(std::size_t n)
     {
@@ -352,7 +365,7 @@ attended_command::on_slashcommand(const dpp::slashcommand_t event)
         co_await handle_reply(event.co_reply(msg), ctx, nullptr, failure_counter);
         co_return std::unexpected(stored.error());
     }
-    show_keys attended = std::move(*stored);
+    show_keys attended = merge_airings(*stored);
 
     const component_ids ids{ctx->keygen()};
     std::size_t page = 0;
@@ -397,23 +410,30 @@ attended_command::on_slashcommand(const dpp::slashcommand_t event)
                  * keys that no show has */
                 show_keys present;
                 std::vector<std::string> absent;
+                std::size_t added = 0, removed = 0;
                 for (const auto& [i, shows] : std::views::enumerate(make_menus(*tour))) {
                     if (last_pick->custom_id != ids.shows(static_cast<std::size_t>(i))) {
                         continue;
                     }
                     for (const auto& show : shows) {
+                        /* Later airings go, picked or not: the first stands for them */
+                        for (const auto& airing : get_airings(show) | std::views::drop(1)) {
+                            absent.push_back(show_key(airing));
+                        }
                         auto key = show_key(show);
                         if (std::ranges::contains(last_pick->values, key)) {
+                            added += !attended.contains(key);
                             present.insert(std::move(key));
                         } else {
+                            removed += attended.contains(key);
                             absent.push_back(std::move(key));
                         }
                     }
                 }
                 const auto saved = co_await ctx->store->co_set_attended(user_id, present, absent);
                 if (saved) {
-                    note = saved->added || saved->removed
-                        ? std::format("Saved: {} added, {} removed.", saved->added, saved->removed) : "Nothing changed."s;
+                    note = added || removed
+                        ? std::format("Saved: {} added, {} removed.", added, removed) : "Nothing changed."s;
                     for (const auto& key : absent) {
                         attended.erase(key);
                     }

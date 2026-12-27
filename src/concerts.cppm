@@ -238,12 +238,17 @@ export [[nodiscard]] std::string_view tour_title(ConcertTour tour);
 /* The same, with the cities if other tours have the same title: "MikuPa 2011, Tokyo" */
 export [[nodiscard]] std::string tour_label(ConcertTour tour);
 /* For people who know which tour it is, e.g. "Seoul Day 2". The title of the tour if
- * there is nothing else to say. */
+ * there is nothing else to say. All airings of an online show have the same name. */
 export [[nodiscard]] std::string show_name(const live_event& show);
 /* For people, e.g. "Miku Expo 2025, Seoul Day 2" or "Magical Mirai 2025, Osaka Night 3" */
 export [[nodiscard]] std::string show_label(const live_event& show);
 
-/* The shows of a tour that have started by now, in chronological order */
+/* An online show is often aired several times, for other time zones or on a second
+ * day. These are all the airings of the same setlist, in chronological order. Of a
+ * show with an audience, only the show itself. */
+export [[nodiscard]] std::vector<live_event> get_airings(const live_event& show);
+/* The shows of a tour that have started by now, in chronological order. Only the
+ * first airing of an online show. */
 export [[nodiscard]] std::vector<live_event> get_started_shows(ConcertTour tour, std::chrono::sys_seconds now);
 /* The tours with such a show that have every word of the text, or one that starts
  * with it, in their names, years, cities or venues. The best match first, then the

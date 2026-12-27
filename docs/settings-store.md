@@ -184,6 +184,9 @@ where somebody was on a date, so there is no username, server or time of recordi
 
 - `show_key` is from `show_key()` in the module `concerts`. `lookup_show()` finds the show, and `get_setlist(show)` what
   it played.
+- **An online show counts once**, however often it was aired: `/attended` records only the first airing. Keys of later
+  airings were stored before that rule, so use `get_airings(show).front()` before counting. `/attended` drops them when
+  the user saves that tour.
 - **A key may be of no show any more**, if the data was corrected. `/attended` says how many there are, and keeps them.
   Don't delete them: the correction may have been wrong, or they can be converted.
 

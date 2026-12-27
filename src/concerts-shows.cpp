@@ -89,11 +89,17 @@ namespace {
         return std::format("{} {}", part, date_number);
     }
 
-    /* Without the title of the tour. Empty if there is nothing to add to it. */
-    std::string
-    place_and_number(const live_event& show)
+    bool
+    is_first_airing(const live_event& show)
     {
-        auto shows = get_shows(show.tour);
+        return get_airings(show).front().start_time.get_sys_time() == show.start_time.get_sys_time();
+    }
+
+    /* Without the title of the tour. Empty if there is nothing to add to it. `shows`
+     * are those of the tour to count, in order. */
+    std::string
+    place_and_number(std::vector<live_event> shows, const live_event& show)
+    {
         std::erase_if(shows, [&show](const auto& other) { return city_name(other) != city_name(show); });
 
         /* There is no city to name if it was online. Lady Gaga's tour has none either. */
@@ -151,7 +157,9 @@ namespace {
                 add(concert->name);
             }
             for (const auto& show : shows) {
-                entry.starts.push_back(show.start_time.get_sys_time());
+                if (is_first_airing(show)) {
+                    entry.starts.push_back(show.start_time.get_sys_time());
+                }
                 add(std::format("{:%Y}", local_date(show)));
                 add(show.city);
                 add(show.known_as);
@@ -169,6 +177,17 @@ get_shows(ConcertTour tour)
         | std::views::filter([tour](const auto& show) { return show.tour == tour; })
         | std::ranges::to<std::vector>();
     std::ranges::sort(shows, {}, [](const auto& show) { return show.start_time.get_sys_time(); });
+    return shows;
+}
+
+std::vector<live_event>
+get_airings(const live_event& show)
+{
+    if (!show.online) {
+        return {show};
+    }
+    auto shows = get_shows(show.tour);
+    std::erase_if(shows, [&show](const auto& other) { return !other.online || other.variants != show.variants; });
     return shows;
 }
 
@@ -190,7 +209,7 @@ get_setlist(const live_event& show)
 std::string
 show_label(const live_event& show)
 {
-    const auto where = place_and_number(show);
+    const auto where = place_and_number(get_shows(show.tour), show);
     const auto title = tour_title(show.tour);
     return where.empty() ? std::string(title) : std::format("{}, {}", title, where);
 }
@@ -198,7 +217,9 @@ show_label(const live_event& show)
 std::string
 show_name(const live_event& show)
 {
-    auto where = place_and_number(show);
+    auto shows = get_shows(show.tour);
+    std::erase_if(shows, std::not_fn(is_first_airing));
+    auto where = place_and_number(std::move(shows), get_airings(show).front());
     return where.empty() ? std::string(tour_title(show.tour)) : where;
 }
 
@@ -225,7 +246,9 @@ std::vector<live_event>
 get_started_shows(ConcertTour tour, std::chrono::sys_seconds now)
 {
     auto shows = get_shows(tour);
-    std::erase_if(shows, [now](const auto& show) { return show.start_time.get_sys_time() > now; });
+    std::erase_if(shows, [now](const auto& show) {
+        return show.start_time.get_sys_time() > now || !is_first_airing(show);
+    });
     return shows;
 }
 
