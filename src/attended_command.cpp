@@ -119,6 +119,8 @@ namespace
         std::string previous() const { return key + ":previous"; }
         std::string next() const { return key + ":next"; }
         std::string list() const { return key + ":list"; }
+        std::string add() const { return key + ":add"; }
+        std::string all_tours(std::size_t menu) const { return std::format("{}:all{}", key, menu); }
         std::string shows(std::size_t menu) const { return std::format("{}:shows{}", key, menu); }
 
         bool has(std::string_view id) const { return id.starts_with(key + ":"); }
@@ -236,6 +238,45 @@ namespace
                 message.add_component_v2(buttons);
             }
         }
+        if (ids) {
+            message.add_component_v2(in_row(button("Add a tour", ids->add())));
+        }
+        message.add_component_v2(text(std::string(footer)));
+        return message;
+    }
+
+    /* Every tour that has begun, the latest first, in as many menus as it takes */
+    dpp::message
+    all_tours_message(const show_keys& attended, const component_ids& ids)
+    {
+        const auto now = now_in_seconds();
+        std::map<ConcertTour, std::size_t> recorded;
+        for (const auto& tour : make_list(attended).tours) {
+            recorded[tour.tour] = tour.count;
+        }
+
+        auto message = empty_message();
+        message.add_component_v2(text("## Add a tour\nPick one to see its shows."));
+        const auto tours = match_tours("", now);
+        for (const auto& [i, some] : std::views::enumerate(tours | std::views::chunk(max_options))) {
+            const auto year = [now](ConcertTour tour) {
+                return std::format("{:%Y}", get_started_shows(tour, now).back().start_time.get_local_time());
+            };
+            const auto from = year(some.back()), to = year(some.front());
+            auto menu = dpp::component()
+                .set_type(dpp::cot_selectmenu)
+                .set_id(ids.all_tours(static_cast<std::size_t>(i)))
+                .set_placeholder(from == to ? from : std::format("{} to {}", from, to));
+            for (const auto tour : some) {
+                auto description = year(tour);
+                if (const auto it = recorded.find(tour); it != recorded.end()) {
+                    description += std::format(", you attended {}", count_shows(it->second));
+                }
+                menu.add_select_option(dpp::select_option(tour_label(tour), tour_to_string(tour), description));
+            }
+            message.add_component_v2(in_row(menu));
+        }
+        message.add_component_v2(in_row(button("My list", ids.list())));
         message.add_component_v2(text(std::string(footer)));
         return message;
     }
@@ -279,7 +320,10 @@ namespace
                 }
                 message.add_component_v2(in_row(menu));
             }
-            message.add_component_v2(in_row(button("My list", ids->list())));
+            message.add_component_v2(dpp::component()
+                                         .set_type(dpp::cot_action_row)
+                                         .add_component_v2(button("Add another tour", ids->add()))
+                                         .add_component_v2(button("My list", ids->list())));
         }
         if (!note.empty()) {
             message.add_component_v2(text(std::string(note)));
@@ -341,8 +385,10 @@ attended_command::get_command()
 dpp::task<std::expected<void, std::error_code>>
 attended_command::on_slashcommand(const dpp::slashcommand_t event)
 {
-    /* The tour whose shows are on display, or else the list */
+    /* The tour whose shows are on display. Without one, it is the list, or all tours
+     * if the user is adding one. */
     std::optional<ConcertTour> tour;
+    bool adding = false;
     std::string refusal;
     if (!ctx->has_settings()) {
         refusal = "I'm sorry, I can't store anything right now.";
@@ -371,6 +417,9 @@ attended_command::on_slashcommand(const dpp::slashcommand_t event)
     std::size_t page = 0;
     std::string note;
     const auto render = [&](const std::optional<component_ids>& with_ids) {
+        if (adding && with_ids) {
+            return all_tours_message(attended, *with_ids);
+        }
         return tour ? tour_message(*tour, attended, with_ids, note) : list_message(attended, page, with_ids);
     };
     if (auto e = co_await handle_reply(event.co_reply(render(ids)), ctx, success_counter, failure_counter); !e) {
@@ -401,7 +450,8 @@ attended_command::on_slashcommand(const dpp::slashcommand_t event)
         if (result.index() == 1) {
             last_click.reset();
             last_pick.emplace(result.get<1>());
-            if (last_pick->custom_id == ids.tours()) {
+            if (adding || last_pick->custom_id == ids.tours()) {
+                adding = false;
                 if (!last_pick->values.empty()) {
                     tour = tour_from_string(last_pick->values.front());
                 }
@@ -447,7 +497,8 @@ attended_command::on_slashcommand(const dpp::slashcommand_t event)
         } else {
             last_pick.reset();
             last_click.emplace(result.get<2>());
-            if (last_click->custom_id == ids.list()) {
+            adding = last_click->custom_id == ids.add();
+            if (adding || last_click->custom_id == ids.list()) {
                 tour.reset();
             } else if (last_click->custom_id == ids.next()) {
                 ++page;
