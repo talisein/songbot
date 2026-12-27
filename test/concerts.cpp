@@ -118,8 +118,6 @@ int main()
                     if (key == "KAGA14/2022-07-07/1") return {7, 9, 13, 14};
                     if (key == "KAGA14/2022-07-08/1") return {7, 10, 11, 12};
                     return {11, 12, 13, 14};
-                /* One taiko piece on each day */
-                case KODO2023: return key.starts_with("KODO2023/2023-06-03") ? positions{8} : positions{7};
                 /* Tokyo had a second Luka song from the other position on two days */
                 case MM2019: return key.starts_with("MM2019/2019-08-31") || key.starts_with("MM2019/2019-09-01")
                                  ? positions{15, 16} : positions{};

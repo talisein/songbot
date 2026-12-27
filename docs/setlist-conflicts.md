@@ -38,8 +38,10 @@ was played. "You" is Andrew.
 - [ ] **Miku With You 2025, position 12** ([L/23552](https://vocadb.net/L/23552)). We had two songs, by day. VocaDB has four, by
   show: Day 1 "Kaisei", Night 1 "Fragments of a Star", Day 2 "Tale of the Deep-sea Lily", Night 2 "Until I throw away my
   dreams and become an adult". Two songs added.
-- [ ] **Miku x Kodo 2023, positions 7 and 8** ([L/13030](https://vocadb.net/L/13030)). "Tomoe" was only on Day 1 and "Miyake" only
-  on Day 2; we had both without a day.
+- [ ] **Miku x Kodo 2023, position 7** ([L/13030](https://vocadb.net/L/13030)). "Tomoe" was only on Day 1 and "Miyake" only on
+  Day 2; we had both without a day, at 7 and 8. Now both are 7, and what follows is one lower than on VocaDB.
+  The [初音ミク Wiki](https://w.atwiki.jp/hmiku/pages/67232.html) and a [playlist](https://kiite.jp/playlist/jxmIzW2qV6) also give both
+  one number.
 - [ ] **Miku Expo 2018 NA, position 26** ([L/7758](https://vocadb.net/L/7758)). Mexico City had the Spanish version of "Sharing The
   World" ([S/182370](https://vocadb.net/S/182370)); we had the normal one.
 - [ ] **Magical Mirai 2017, position 14** ([L/6915](https://vocadb.net/L/6915)). We had "Butterfly on Your Right Shoulder" on Day 2
