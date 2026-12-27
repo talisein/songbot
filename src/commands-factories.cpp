@@ -31,3 +31,4 @@ std::unique_ptr<iface_command> make_freqtour_command(context& ctx);
 std::unique_ptr<iface_command> make_nextlive_command(context& ctx);
 std::unique_ptr<iface_command> make_lvchart_command(context& ctx);
 std::unique_ptr<iface_command> make_producer_command(context& ctx);
+std::unique_ptr<iface_command> make_config_command(context& ctx);

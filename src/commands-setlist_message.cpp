@@ -38,9 +38,11 @@ public:
     void set_header(const std::vector<std::string>& header_lines, const Concert& concert);
     void set_body(std::string_view body_text);
     std::size_t char_count() const { return header_char_count + body_char_count; }
+    /* While the concert is a spoiler, the second button offers to post it the
+     * other way: without the cover if this has one, or with it */
     [[nodiscard]] dpp::message to_message(bool use_ephemeral,
                                           std::optional<std::string> reveal_button_id,
-                                          std::optional<std::string> no_spoiler_button_id = std::nullopt) const;
+                                          std::optional<std::string> other_cover_button_id = std::nullopt) const;
     /* With max_messages, a longer setlist ends with a link to the rest */
     [[nodiscard]] static std::vector<dpp::message> build_messages(
         const Concert& concert,
@@ -48,14 +50,15 @@ public:
         const std::vector<std::string>& body_lines,
         bool use_ephemeral,
         std::optional<std::string> reveal_button_id,
-        std::optional<std::string> no_spoiler_button_id = std::nullopt,
+        std::optional<std::string> other_cover_button_id = std::nullopt,
         bool suppress_spoiler = false,
         std::optional<std::size_t> max_messages = std::nullopt);
 
 private:
     std::size_t header_char_count = 0;
     std::size_t body_char_count = 0;
-    bool is_spoiler;
+    bool in_spoiler_window;
+    bool is_spoiler; // and so covered
     std::optional<dpp::component> header_section;
 
     struct Thumbnail {

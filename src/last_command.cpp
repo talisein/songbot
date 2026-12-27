@@ -114,7 +114,8 @@ last_command::on_slashcommand(const dpp::slashcommand_t event)
     }
 
     const Song& song = *song_result;
-    auto history  = build_concert_history(song);
+    const bool spoilers_ok = co_await co_spoilers_ok(event, ctx);
+    auto history  = build_concert_history(song, spoilers_ok);
     auto enriched = enrich_from_vocadb(song, ctx);
 
     auto msg = dpp::message().set_flags(dpp::message_flags::m_using_components_v2).suppress_embeds(true);

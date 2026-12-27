@@ -2,8 +2,7 @@
 
 Settings of Discord users and servers, in an SQLite file, for commands to `co_await`. Added 2026-12-26.
 
-The same file has the pinned posts, the only thing the bot stores so far. No command has settings yet. See "In the bot"
-before using it in one.
+The same file has the pinned posts. See "In the bot" before using it in a command.
 
 ## Using it
 
@@ -28,6 +27,7 @@ auto saved = co_await store.co_set(user, id, "favourite_song", "ODDS&ENDS");
 | `co_get_all(scope, id)` | `std::map<std::string, std::string>` |
 | `co_set(scope, id, key, value)` | nothing; replaces an earlier value |
 | `co_erase(scope, id, key)` | `bool`, whether there was one |
+| `co_exchange(scope, id, key, value or nothing)` | the earlier `std::optional<std::string>`; sets or erases in the same step |
 
 - **A new setting needs no schema change**, only a new key. Values are strings: convert them in the command.
 - **Errors.** SQLite's have their own category and codes. Anything unexpected is
@@ -47,6 +47,7 @@ command -> settings_store -> as_task (dpp::task) -> db_worker::run (sender) -> s
 | Module | What it does |
 |---|---|
 | `settings` | `settings_store`, the API above |
+| `guild_settings` | The keys of the settings of servers, and the format of their values |
 | `posts` | What a post is, and `recent_posts`, the bot's memory of them. Knows neither D++ nor SQLite |
 | `settings_db` | The tables and the queries. The only code that sees sqlite_orm, whose module is private to its library |
 | `db_worker` | Runs functions one at a time on one thread. Knows neither D++, SQLite nor Prometheus. The code is in `db_worker.inl` |
@@ -90,8 +91,8 @@ The structs `..._row` in `settings_db.cpp` are the tables: sqlite_orm reads thei
 
 ## Tests
 
-`test/db_worker.cpp`, `test/db_worker_stdexec.cpp`, `test/settings_db.cpp`, `test/settings.cpp` and
-`test/posts.cpp`. Await with the `wait()` in `test/settings.cpp` and not `dpp::task::sync_wait()`, which can miss its
+`test/db_worker.cpp`, `test/db_worker_stdexec.cpp`, `test/settings_db.cpp`, `test/settings.cpp`,
+`test/guild_settings.cpp` and `test/posts.cpp`. Await with the `wait()` in `test/settings.cpp` and not `dpp::task::sync_wait()`, which can miss its
 wakeup.
 
 ## Packages
@@ -128,6 +129,23 @@ it is `/data/songbot.db`, on the volume `songbot-data`.
   has to do that too: uncaught, it leaks the event's coroutine.
 - **Licence.** sqlite_orm is AGPL-3.0 and patched, so Discord users must be shown where the source is, for example in
   the bot's profile. The public source must match what is deployed, sqlite_orm's patch included.
+
+### Settings of servers
+
+| Key, with `setting_scope::guild` | Value |
+|---|---|
+| `spoiler_channels` | IDs of channels and categories, in decimal with commas. No row if there are none |
+
+`/config` shows and changes them (`src/config_command.cpp`), for the owner of the bot and who has Manage Channels in the
+channel where it is used. Another setting is another section of its message.
+
+- **Change a setting only with `co_change_setting()`**, not with the store's own calls. It logs every change, with who
+  made it, where, and the old and new value; the journal has the time. Setting the same value again isn't logged.
+- `co_spoilers_ok()` is whether spoilers are fine in the channel of an interaction. Threads go with their channel, and
+  channels with their category. If the setting can't be read, the answer is no.
+- A pinned setlist keeps the cover that it was posted with, whatever its channel becomes later.
+- **Check `context::has_settings()`, not only `store`.** With `public_key` set, interactions come by HTTP, and D++ sends
+  what the command replied before it first waited for anything. Reading a setting first would lose the reply.
 
 ### Pinned posts
 

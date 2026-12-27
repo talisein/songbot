@@ -104,17 +104,19 @@ dpp::task<std::expected<void, std::error_code>>
 setlist_command::reply_multimessage(const dpp::slashcommand_t& event,
                                     const Concert& concert)
 {
+    /* Then there is no cover, unless whoever posts it asks for one */
+    const bool spoilers_ok = co_await co_spoilers_ok(event, ctx);
     const bool can_post = can_post_publicly(event, *ctx);
     const auto reveal_click_key = can_post
         ? std::make_optional<std::string>(ctx->keygen())
         : std::nullopt;
-    const auto no_spoiler_click_key = can_post
+    const auto other_cover_click_key = can_post
         ? std::make_optional<std::string>(ctx->keygen())
         : std::nullopt;
     auto headers = get_header_lines(concert);
     auto body_lines = get_setlist_lines(concert, suffix);
 
-    auto first_msgs = setlist_message::build_messages(concert, headers, body_lines, true, reveal_click_key, no_spoiler_click_key);
+    auto first_msgs = setlist_message::build_messages(concert, headers, body_lines, true, reveal_click_key, other_cover_click_key, spoilers_ok);
     if (auto res = co_await reply_and_followup(event, first_msgs, ctx); !res) {
         /* Nothing was sent yet, so tell the user why */
         if (res.error() == make_error_code(songbot_error::setlist_not_populated)) {
@@ -134,15 +136,16 @@ setlist_command::reply_multimessage(const dpp::slashcommand_t& event,
             event.owner->on_button_click.when([key = *reveal_click_key](const auto& click) {
                 return click.custom_id == key;
             }),
-            event.owner->on_button_click.when([key = *no_spoiler_click_key](const auto& click) {
+            event.owner->on_button_click.when([key = *other_cover_click_key](const auto& click) {
                 return click.custom_id == key;
             }),
             event.owner->co_sleep(5 * 60)
         };
         when_any_result.index() == 0 || when_any_result.index() == 1)
     { // Button clicked
-        const bool suppress_spoiler = when_any_result.index() == 1;
-        const dpp::button_click_t click_event = suppress_spoiler
+        const bool other_cover = when_any_result.index() == 1;
+        const bool suppress_spoiler = spoilers_ok != other_cover;
+        const dpp::button_click_t click_event = other_cover
             ? when_any_result.get<1>()
             : when_any_result.get<0>();
         auto reveal_msgs = setlist_message::build_messages(concert, headers, body_lines, false, std::nullopt, std::nullopt, suppress_spoiler);
@@ -161,7 +164,7 @@ setlist_command::reply_multimessage(const dpp::slashcommand_t& event,
         success_msg.add_component_v2(dpp::component().set_type(dpp::cot_text_display).set_content("Setlist posted to channel!"));
         co_return co_await handle_reply(event.co_edit_original_response(success_msg), ctx, reveal_success_counter, reveal_failure_counter);
     } else { // Buttons expiring. Replace the first message without buttons.
-        auto expired_msgs = setlist_message::build_messages(concert, headers, body_lines, true, std::nullopt);
+        auto expired_msgs = setlist_message::build_messages(concert, headers, body_lines, true, std::nullopt, std::nullopt, spoilers_ok);
         if (std::ranges::empty(expired_msgs)) {
             co_return std::unexpected(make_error_code(songbot_error::setlist_not_populated));
         }

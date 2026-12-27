@@ -24,13 +24,15 @@ import markup;
 import concerts;
 import games;
 
-concert_history build_concert_history(const Song& song)
+concert_history build_concert_history(const Song& song, bool include_spoilers)
 {
     using namespace std::literals;
     concert_history result;
 
     auto prev_concerts_rng = std::views::filter(std::views::reverse(setlists), std::bind_front<exact_song_track_match>(song)) |
-        std::views::filter(is_past_spoiler_window);
+        std::views::filter([include_spoilers](const SetlistTrack& track) {
+            return include_spoilers || is_past_spoiler_window(track);
+        });
     std::ostringstream ss;
     std::ostringstream priors;
 

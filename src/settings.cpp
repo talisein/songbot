@@ -80,6 +80,14 @@ auto settings_store::co_erase(setting_scope scope, dpp::snowflake owner, std::st
     })), resume);
 }
 
+auto settings_store::co_exchange(setting_scope scope, dpp::snowflake owner, std::string key,
+                                 std::optional<std::string> value) -> result<std::optional<std::string>>
+{
+    return as_task(worker.run("exchange", checked([this, scope, owner, key = std::move(key), value = std::move(value)] mutable {
+        return db.exchange(scope, owner, key, std::move(value));
+    })), resume);
+}
+
 auto settings_store::co_set_pins(dpp::snowflake channel_id, std::set<std::uint64_t> pinned, std::vector<post> recent)
     -> result<pin_changes>
 {

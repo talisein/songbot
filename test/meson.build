@@ -81,3 +81,9 @@ config_test = executable('config_test', 'config.cpp',
                          dependencies: [std_dep],
                          install: get_option('install_tests'))
 test('config', config_test, args: [ut_args])
+
+guild_settings_test = executable('guild_settings_test', 'guild_settings.cpp',
+                                 link_with: [ut_lib, guild_settings_lib],
+                                 dependencies: [std_dep],
+                                 install: get_option('install_tests'))
+test('guild_settings', guild_settings_test, args: [ut_args])

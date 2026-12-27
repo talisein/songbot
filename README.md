@@ -21,10 +21,14 @@ Commands
 | `/freq` | Top 25 most frequently performed songs across all concerts (paginated) |
 | `/freqtour <series>` | Most frequently performed songs for a specific tour series (paginated) |
 | `/nextlive [tour]` | Next upcoming concert with venue, date, and countdown |
+| `/config` | Settings of a server, such as its spoiler channels, for those with Manage Channels and the bot's owner |
 | `/lvchart [only_new]` | Localvoid's weekly Vocaloid chart with view count changes (paginated) |
 
 Setlists within 36 hours of a concert are marked as spoilers. The `/last`
 command suppresses the most recent concert within the same window.
+
+Channels where spoilers are fine can be picked with `/config`. There, nothing is
+suppressed, and setlists have no spoiler cover unless whoever posts one asks for it.
 
 
 Building

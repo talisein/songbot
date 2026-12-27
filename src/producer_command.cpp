@@ -158,6 +158,7 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
     if (auto v = event.get_parameter("include_last"); std::holds_alternative<bool>(v)) {
         include_last = std::get<bool>(v);
     }
+    const bool spoilers_ok = co_await co_spoilers_ok(event, ctx);
 
     std::vector<Song> concert_songs, game_only_songs, neat_songs;
     for (const auto& s : song_list) {
@@ -183,7 +184,7 @@ producer_command::on_slashcommand(const dpp::slashcommand_t event)
                 if (include_last) {
                     auto last_rng = std::views::reverse(setlists)
                         | std::views::filter([&](const auto& track) { return track.song == song.name; })
-                        | std::views::filter(is_past_spoiler_window);
+                        | std::views::filter([&](const auto& track) { return spoilers_ok || is_past_spoiler_window(track); });
                     if (!std::ranges::empty(last_rng))
                         suffix += std::format(" *Last: {}*", tour_to_string(std::ranges::begin(last_rng)->concert_short_name));
                 }

@@ -22,6 +22,7 @@ import std;
 import dpp;
 import prometheus;
 import songbot.errors;
+import settings;
 
 iface_command::iface_command(context& ctx, std::string_view cmd_name, std::string_view cmd_description) noexcept :
     ctx(&ctx),
@@ -59,20 +60,97 @@ content_hash(const dpp::message& message)
     return hash;
 }
 
+namespace
+{
+    bool
+    is_owner(const dpp::interaction_create_t& event, const context& ctx)
+    {
+        return ctx.config.owner_id && event.command.usr.id == *ctx.config.owner_id;
+    }
+
+    /* In the channel. Administrators have them all. */
+    bool
+    has_permission(const dpp::interaction_create_t& event, std::uint64_t permission)
+    {
+        const auto& permissions = event.command.resolved.member_permissions;
+        const auto it = permissions.find(event.command.usr.id);
+        return it != permissions.end() && it->second.can(permission);
+    }
+}
+
 bool
 can_post_publicly(const dpp::slashcommand_t& event, const context& ctx)
 {
-    if (ctx.config.owner_id && event.command.usr.id == *ctx.config.owner_id) {
-        return true;
+    return is_owner(event, ctx) || !event.command.guild_id || has_permission(event, dpp::p_pin_messages);
+}
+
+bool
+can_configure(const dpp::interaction_create_t& event, const context& ctx)
+{
+    return event.command.guild_id && (is_owner(event, ctx) || has_permission(event, dpp::p_manage_channels));
+}
+
+dpp::task<bool>
+co_spoilers_ok(const dpp::interaction_create_t& event, context* ctx)
+{
+    const auto guild_id = event.command.guild_id;
+    if (!guild_id || !ctx->has_settings()) {
+        co_return false;
     }
-    if (!event.command.guild_id) {
-        return true;
+    const auto setting = co_await ctx->store->co_get(setting_scope::guild, guild_id, std::string(spoiler_channels_key));
+    if (!setting) {
+        ctx->log_error("Couldn't read the spoiler channels of guild {}: {}", guild_id.str(), setting.error().message());
+        co_return false;
     }
-    auto it = event.command.resolved.member_permissions.find(event.command.usr.id);
-    if (it == event.command.resolved.member_permissions.end()) {
-        return false;
+    const auto channels = parse_channels(setting->value_or(""));
+    if (channels.empty()) {
+        co_return false;
     }
-    return static_cast<bool>(it->second & dpp::p_pin_messages);
+
+    if (channels.contains(event.command.channel_id)) {
+        co_return true;
+    }
+    /* From a thread to its channel to its category. Discord sends the first
+     * parent along; a thread may not be in the cache. */
+    dpp::snowflake parent = event.command.channel.parent_id;
+    if (!parent) {
+        if (const auto* channel = dpp::find_channel(event.command.channel_id)) {
+            parent = channel->parent_id;
+        }
+    }
+    constexpr int max_parents = 2;
+    for (int i = 0; i < max_parents && parent; ++i) {
+        if (channels.contains(parent)) {
+            co_return true;
+        }
+        const auto* channel = dpp::find_channel(parent);
+        parent = channel ? channel->parent_id : dpp::snowflake{};
+    }
+    co_return false;
+}
+
+dpp::task<std::expected<void, std::error_code>>
+co_change_setting(const dpp::interaction_create_t& event, context* ctx, setting_scope scope, dpp::snowflake owner,
+                  std::string key, std::optional<std::string> value)
+{
+    /* Quoted and escaped, so that no value can pass for another line of the log */
+    const auto quote = [](const std::optional<std::string>& v) {
+        return v ? std::format("{:?}", *v) : std::string("(unset)");
+    };
+    const auto what = std::format("{} {} {}", scope == setting_scope::guild ? "guild" : "user", owner.str(), key);
+    const auto who = std::format("{} ({}) in channel {}", event.command.usr.username, event.command.usr.id.str(),
+                                 event.command.channel_id.str());
+
+    const auto previous = co_await ctx->store->co_exchange(scope, owner, std::move(key), value);
+    if (!previous) {
+        ctx->log_error("Couldn't change setting: {} to {} by {}: {}", what, quote(value), who,
+                       previous.error().message());
+        co_return std::unexpected(previous.error());
+    }
+    if (*previous != value) {
+        ctx->log_info("Setting changed: {} {} -> {} by {}", what, quote(*previous), quote(value), who);
+    }
+    co_return {};
 }
 
 namespace

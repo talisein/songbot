@@ -27,4 +27,5 @@ struct concert_history
     std::string priors_text;
 };
 
-concert_history build_concert_history(const Song& song);
+/* Without spoilers, it leaves out tours that are still running */
+concert_history build_concert_history(const Song& song, bool include_spoilers);

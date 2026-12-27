@@ -168,6 +168,21 @@ settings_db::erase(setting_scope scope, std::uint64_t owner_id, const std::strin
     return p->storage.changes() > 0;
 }
 
+std::optional<std::string>
+settings_db::exchange(setting_scope scope, std::uint64_t owner_id, const std::string& key,
+                      std::optional<std::string> value)
+{
+    auto transaction = p->storage.transaction_guard();
+    auto previous = get(scope, owner_id, key);
+    if (value) {
+        set(scope, owner_id, key, std::move(*value));
+    } else {
+        erase(scope, owner_id, key);
+    }
+    transaction.commit();
+    return previous;
+}
+
 pin_changes
 settings_db::set_pins(std::uint64_t channel_id, const std::set<std::uint64_t>& pinned, const std::vector<post>& recent)
 {

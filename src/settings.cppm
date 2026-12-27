@@ -54,6 +54,8 @@ public:
     result<bool> co_erase(setting_scope scope, dpp::snowflake owner, std::string key);
 
     /* As in settings_db */
+    result<std::optional<std::string>> co_exchange(setting_scope scope, dpp::snowflake owner, std::string key,
+                                                   std::optional<std::string> value);
     result<pin_changes> co_set_pins(dpp::snowflake channel_id, std::set<std::uint64_t> pinned, std::vector<post> recent);
     result<bool> co_set_content_hash(dpp::snowflake message_id, std::uint64_t hash);
     result<bool> co_erase_message(dpp::snowflake message_id);

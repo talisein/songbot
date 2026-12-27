@@ -84,6 +84,18 @@ int main()
         expect(db.get(user, 39, "empty") == ""s);
     };
 
+    "Exchanging a setting returns what it was"_test = [] {
+        temp_dir dir;
+        settings_db db{dir.path / "t.db"};
+        expect(not db.exchange(guild, 39, "channels", "1").has_value());
+        expect(db.exchange(guild, 39, "channels", "1,2") == "1"s);
+        expect(db.get(guild, 39, "channels") == "1,2"s);
+        expect(not db.get(user, 39, "channels").has_value());
+        expect(db.exchange(guild, 39, "channels", std::nullopt) == "1,2"s);
+        expect(not db.get(guild, 39, "channels").has_value());
+        expect(not db.exchange(guild, 39, "channels", std::nullopt).has_value());
+    };
+
     "Users and servers, and different owners, are apart"_test = [] {
         temp_dir dir;
         settings_db db{dir.path / "t.db"};

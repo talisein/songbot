@@ -158,7 +158,8 @@ get_setlist_lines(const Concert& concert, line_suffix suffix)
 
 setlist_message::setlist_message(const Concert& concert, bool suppress_spoiler)
 {
-    is_spoiler = !suppress_spoiler && is_concert_spoiler(concert);
+    in_spoiler_window = is_concert_spoiler(concert);
+    is_spoiler = !suppress_spoiler && in_spoiler_window;
     this->set_type(dpp::cot_container);
     this->set_accent(dpp::utility::rgb(134, 206, 203));
     if (is_spoiler) {
@@ -215,7 +216,7 @@ setlist_message::set_body(std::string_view body_text)
 
 dpp::message
 setlist_message::to_message(bool use_ephemeral, std::optional<std::string> reveal_button_id,
-                             std::optional<std::string> no_spoiler_button_id) const
+                             std::optional<std::string> other_cover_button_id) const
 {
     const auto flags = dpp::message_flags::m_using_components_v2 |
                        (use_ephemeral ? dpp::message_flags::m_ephemeral : 0);
@@ -232,12 +233,12 @@ setlist_message::to_message(bool use_ephemeral, std::optional<std::string> revea
                 .set_style(dpp::cos_primary)
                 .set_label("Post Publicly")
                 .set_id(reveal_button_id.value()));
-        if (is_spoiler && no_spoiler_button_id.has_value()) {
+        if (in_spoiler_window && other_cover_button_id.has_value()) {
             action_row.add_component_v2(
                 dpp::component().set_type(dpp::cot_button)
-                    .set_style(dpp::cos_danger)
-                    .set_label("Post Publicly Without Spoiler Cover")
-                    .set_id(no_spoiler_button_id.value()));
+                    .set_style(is_spoiler ? dpp::cos_danger : dpp::cos_secondary)
+                    .set_label(is_spoiler ? "Post Publicly Without Spoiler Cover" : "Post Publicly With Spoiler Cover")
+                    .set_id(other_cover_button_id.value()));
         }
         real_msg.add_component_v2(action_row);
     }
@@ -262,7 +263,7 @@ setlist_message::build_messages(
     const std::vector<std::string>& body_lines,
     bool use_ephemeral,
     std::optional<std::string> reveal_button_id,
-    std::optional<std::string> no_spoiler_button_id,
+    std::optional<std::string> other_cover_button_id,
     bool suppress_spoiler,
     std::optional<std::size_t> max_messages)
 {
@@ -307,7 +308,7 @@ setlist_message::build_messages(
         msg.set_body(chunks[i]);
         result.push_back(msg.to_message(use_ephemeral,
             i == 0 ? reveal_button_id : std::nullopt,
-            i == 0 ? no_spoiler_button_id : std::nullopt));
+            i == 0 ? other_cover_button_id : std::nullopt));
     }
     return result;
 }

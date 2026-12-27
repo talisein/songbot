@@ -97,6 +97,10 @@ posts_lib = static_library('posts', 'posts.cppm', 'posts.cpp',
     dependencies: [std_dep],
 )
 
+guild_settings_lib = static_library('guild_settings', 'guild_settings.cppm',
+    dependencies: [std_dep],
+)
+
 # THE SETTINGS STORE: see docs/settings-store.md
 
 # Knows neither D++ nor SQLite
@@ -120,7 +124,8 @@ bot_lib = static_library('bot',
     'bot.cppm',
     'bot-command.cpp',
     'bot-context.cpp',
-    link_with: [concerts_lib, dpp_module_lib, prometheus_lib, config_lib, netstat_lib, systemd_lib, settings_lib],
+    link_with: [concerts_lib, dpp_module_lib, prometheus_lib, config_lib, netstat_lib, systemd_lib, settings_lib,
+                guild_settings_lib],
     dependencies: [std_dep],
 )
 
@@ -189,6 +194,7 @@ commands_lib = static_library('commands',
     'history.cpp',
     'setlist_message.cpp',
     'song_card.cpp',
+    'config_command.cpp',
     'freq_command.cpp',
     'freqtour_command.cpp',
     'last_command.cpp',

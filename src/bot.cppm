@@ -26,6 +26,7 @@ import config;
 import songbot.errors;
 import settings;
 export import posts;
+export import guild_settings;
 
 namespace std {
 
@@ -161,6 +162,11 @@ public:
 
     std::unique_ptr<dpp::cluster> bot;
 
+    /* Whether commands can use the settings in the store. Not with a public
+     * key: interactions then come by HTTP, and D++ needs the reply before a
+     * command first waits for anything. */
+    bool has_settings() const { return store.has_value() && !config.public_key; }
+
     /* By name. Fill this before starting the bot. */
     command_map commands;
 
@@ -256,6 +262,21 @@ context::log_warning(std::format_string<Args...> fmt, Args&&... args)
 /* Whether the user may have a reply posted to the channel: the owner, anyone
  * in a DM, and in a server who may pin messages */
 export bool can_post_publicly(const dpp::slashcommand_t& event, const context& ctx);
+
+/* Whether the user may change the settings of the server that this is in: the
+ * owner of the bot, and who may manage channels */
+export bool can_configure(const dpp::interaction_create_t& event, const context& ctx);
+
+/* Whether spoilers are fine in the channel: it, the channel of the thread, or
+ * its category is one of the server's spoiler channels. If in doubt, no. */
+export dpp::task<bool> co_spoilers_ok(const dpp::interaction_create_t& event, context* ctx);
+
+/* The only way that a command should change a setting, because it logs who
+ * changed what. Without a value, the setting is erased. Only call it if
+ * has_settings(). */
+export dpp::task<std::expected<void, std::error_code>>
+co_change_setting(const dpp::interaction_create_t& event, context* ctx, setting_scope scope, dpp::snowflake owner,
+                  std::string key, std::optional<std::string> value);
 
 /* Of all that Discord shows of it. For a message not sent yet: once it has an ID
  * or a channel, the hash is another. */

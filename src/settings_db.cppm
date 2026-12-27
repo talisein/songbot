@@ -52,6 +52,10 @@ public:
     std::map<std::string, std::string> get_all(setting_scope scope, std::uint64_t owner_id);
     void set(setting_scope scope, std::uint64_t owner_id, std::string key, std::string value);
 
+    /* Sets or, without a value, erases it, and returns what it was */
+    std::optional<std::string> exchange(setting_scope scope, std::uint64_t owner_id, const std::string& key,
+                                        std::optional<std::string> value);
+
     /* Whether there was one */
     bool erase(setting_scope scope, std::uint64_t owner_id, const std::string& key);
 
