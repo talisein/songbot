@@ -27,7 +27,7 @@ was played. "You" is Andrew.
   these. **Used:** the wiki's songs for each party, but VocaDB's order and numbers for all.
 - [ ] **Magical Mirai 2023, Osaka Day 1** (11 August, [E/6045](https://vocadb.net/E/6045)). VocaDB's schedule has only the 18:30 show.
   The Vocaloid Wiki (from you) and the spreadsheet: a matinee with Set A and an evening with Set B, as in Tokyo. **Used:** theirs.
-  To correct: add the matinee to the schedule.
+  To correct: add the matinee to the schedule. The [ticket page](https://magicalmirai.com/2023/osaka_ticket.html) has it, at 13:30.
 
 ## Ours was wrong or incomplete, corrected from VocaDB
 
@@ -90,15 +90,17 @@ added; afterwards not, because the keys of the shows count them.
 - [x] Miku x Kodo 2017: three shows, from [Kodo's site](https://www.kodo.or.jp/performance/performance_solo/1292)
 - [x] Japan Tour 2025 Blooming: one a day, from you
 - [x] Miku Expo: settled by the tours' pages on [mikuexpo.com](https://mikuexpo.com/), which list every show. San Francisco and
-  New York had two in 2016, New Taipei one and two
+  New York had two in 2016, New Taipei one and two. Only the page for 2019 doesn't say how many: it was two in New Taipei and two
+  in Hong Kong, from Moegirlpedia
 - [x] Lawson 50th Anniversary: 17 January 14:00 and 19:00, 18 January 14:00, from an
   [event listing](https://live-events.a-jp.org/soko/evg/14019.html). VocaDB's end date, the 19th, is wrong
 
 ### Where times come from
 
-Miku Expo's are from mikuexpo.com and Miku With You's mostly from Vocawiki. The others are VocaDB's, from the pages under
-"Sources", or from the history of mikuexpocountdown (Blooming, and Magical Mirai 2024's last show). Where none has one, the
-show is `time_unknown` in `src/concerts-schedule.cpp`.
+Magical Mirai's (from 2016) are from magicalmirai.com, Miku Expo's from mikuexpo.com and Miku With You's mostly from Vocawiki.
+The others are VocaDB's, from the pages under "Sources", or from the history of mikuexpocountdown (Blooming). Where none has
+one, the show is `time_unknown` in `src/concerts-schedule.cpp`: Miku With You 2018 in Chengdu and Shanghai, and Lady Gaga's
+artRAVE, which is one entry for the whole tour.
 
 ## Dates
 
@@ -137,6 +139,15 @@ a search engine's summary, not read.
 
 **Magical Mirai**
 
+- The ticket pages on magicalmirai.com, for the times and the number of shows: [2016](https://magicalmirai.com/2016/ticket.html), [2017](https://magicalmirai.com/2017/ticket.html),
+  [2018 Osaka](https://magicalmirai.com/2018/osaka_ticket.html), [2018 Tokyo](https://magicalmirai.com/2018/tokyo_ticket.html),
+  [2019 Osaka](https://magicalmirai.com/2019/osaka_ticket.html), [2019 Tokyo](https://magicalmirai.com/2019/tokyo_ticket.html),
+  [2020 Osaka](https://magicalmirai.com/2020/osaka/ticket.html), [2020 Tokyo](https://magicalmirai.com/2020/tokyo/ticket.html),
+  [2021 Osaka](https://magicalmirai.com/2021/osaka_ticket.html), [2021 Tokyo](https://magicalmirai.com/2021/tokyo_ticket.html),
+  [10th Osaka](https://magicalmirai.com/10th/osaka_ticket.html), [10th Tokyo](https://magicalmirai.com/10th/tokyo_ticket.html),
+  [2023 Osaka](https://magicalmirai.com/2023/osaka_ticket.html),
+  [2024 Fukuoka](https://magicalmirai.com/2024/fukuoka_ticket.html), [2024 Tokyo](https://magicalmirai.com/2024/tokyo_ticket.html), [2024 Osaka](https://magicalmirai.com/2024/osaka_ticket.html),
+  [2025 Sendai](https://magicalmirai.com/2025/sendai_ticket.html), [2025 Osaka](https://magicalmirai.com/2025/osaka_ticket.html), [2025 Tokyo](https://magicalmirai.com/2025/tokyo_ticket.html)
 - マジカルミライ全曲一覧, a Japanese spreadsheet with the songs of every show from 2013 to 2025 (your copy, last updated 31 August 2025)
 - The Vocaloid Wiki, read by you: 2017 position 14, 10th Anniversary position 18, 2023 Osaka Day 1
 
@@ -146,6 +157,9 @@ a search engine's summary, not read.
   [2016 China](https://mikuexpo.com/cn2016/), [2017 Malaysia](https://mikuexpo.com/may2017/), [2018 USA and Mexico](https://mikuexpo.com/usamx2018/), [2018 Europe](https://mikuexpo.com/europe2018/),
   [2019 Taiwan and Hong Kong](https://mikuexpo.com/twhk2019/), [2020 Europe](https://mikuexpo.com/europe2020/), [2024 North America](https://mikuexpo.com/na2024/),
   [2024 Europe](https://mikuexpo.com/europe2024/), [2024 New Zealand and Australia](https://mikuexpo.com/nzaus2024/), [2025 Asia](https://mikuexpo.com/asia2025/)
+- 2019: [Moegirlpedia](https://zh.moegirl.org.cn/zh-hk/MIKU_EXPO_2019) for both cities. New Taipei also in
+  [ETtoday](https://star.ettoday.net/news/1423827) and [ACG同萌社](https://www.acgmoe.club/tour/2019-miku-expo-hk-taiwan/), Hong Kong also in
+  [Timable](https://timable.com/en/event/1761071) (search)
 - The Vocaloid Wiki's page "HATSUNE MIKU EXPO 2020 EUROPE", saved by you: the setlist of each city
 
 **Miku With You**
@@ -153,6 +167,8 @@ a search engine's summary, not read.
 - Vocawiki: [all years](https://voca.wiki/%E6%9C%AA%E6%9D%A5%E6%9C%89%E4%BD%A0%C2%B7%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A5%E4%B8%AD%E5%9B%BD%E6%BC%94%E5%94%B1%E4%BC%9A), [2017](https://voca.wiki/%E6%9C%AA%E6%9D%A5%E6%9C%89%E4%BD%A0%C2%B7%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A52017%E6%BC%94%E5%94%B1%E4%BC%9A), [2018](https://voca.wiki/%E6%9C%AA%E6%9D%A5%E6%9C%89%E4%BD%A0%C2%B7%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A52018%E4%B8%AD%E5%9B%BD%E5%B7%A1%E5%9B%9E%E6%BC%94%E5%94%B1%E4%BC%9A),
   [2019](https://voca.wiki/%E6%9C%AA%E6%9D%A5%E6%9C%89%E4%BD%A0%C2%B7%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A52019%E4%B8%AD%E5%9B%BD%E5%B7%A1%E5%9B%9E%E6%BC%94%E5%94%B1%E4%BC%9A), [2020](https://voca.wiki/%E6%9C%AA%E6%9D%A5%E6%9C%89%E4%BD%A0%C2%B7%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A52020%E7%89%B9%E5%88%AB%E6%84%9F%E8%B0%A2LIVE), [2021](https://voca.wiki/%E6%9C%AA%E6%9D%A5%E6%9C%89%E4%BD%A0%C2%B7%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A52021%E6%BC%94%E5%94%B1%E4%BC%9A),
   [2024](https://voca.wiki/%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A5%C2%B7%E6%9C%AA%E6%9D%A5%E6%9C%89%E4%BD%A02024%E6%BC%94%E5%94%B1%E4%BC%9A), [2025](https://voca.wiki/%E5%88%9D%E9%9F%B3%E6%9C%AA%E6%9D%A5%C2%B7%E6%9C%AA%E6%9D%A5%E6%9C%89%E4%BD%A02025%E6%BC%94%E5%94%B1%E4%BC%9A)
+- 2018 Beijing, times: 推活日记, [matinee](https://ievent.life/event/25) and [evening](https://ievent.life/event/26)
+- 2020, time: [EroACG](https://www.eroacg.com/15303.html)
 - 2019: [ACG同萌社](https://www.acgmoe.club/tour/2019-miku-with-you/), and [JPbeta](https://www.jpbeta.cc/2019/10/miku-2019-1014/) on the show added in
   Guangzhou
 - 2024: [VocaVerse](https://vocaverse.network/threads/miku-with-you-2024.9052/) for the number of shows in each city;
@@ -187,3 +203,4 @@ a search engine's summary, not read.
 - Miku FES'24: [press release](https://www.zaikei.co.jp/releases/2331049/), [Vocawiki](https://voca.wiki/MIKUFES%2724%28%E6%98%A5%29)
 - Lawson 50th Anniversary: [event listing](https://live-events.a-jp.org/soko/evg/14019.html),
   [BCN](https://www.bcnretail.com/topics_detail9/20260127_591907.html), [ticket page](https://l-tike.com/lawson50thmiku/) (search)
+- DecoMiku Live: [matinee](https://www.eventernote.com/events/442284) on Eventernote, [evening](https://www.livefans.jp/events/1908987) on LiveFans
