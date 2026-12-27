@@ -44,7 +44,7 @@ An interface declares each table as a `std::span` and an implementation unit def
 - **Songs**: `src/songs-table.cppm`, in any order. A private module that only the implementation units of `songs` and `games` import. `songs-lookup.cpp` casefolds, sorts and checks it.
 - **Concerts and setlists**: `src/concerts-setlists.cpp`, an internal partition that only `concerts`' implementation units import. A new tour also needs a `ConcertTour` in `src/concerts.cppm`.
 - **Shows**: `src/concerts-schedule.cpp`, every one since 2009: when, where, and which variants of the setlist it played. `src/concerts-shows.cpp` has what is asked about them, such as `get_setlist(show)`. A new tour also needs a name in its `tour_title()`.
-- **Which show played what**: a track with a `variant` ("Set A", "Osaka", "Day 2&3") was played only at the shows that list the same text. When a setlist with variants is added, add them to its shows. `test/concerts.cpp` checks that every show has one song at each position.
+- **Which show played what**: a track with a `variant` ("Set A", "Osaka", "Day 2&3") was played only at the shows that list the same text. Several are joined with `&` and no spaces ("London&Paris&Berlin"); if it was every show but one, "Except Beijing Night". When a setlist with variants is added, add them to its shows. `test/concerts.cpp` checks that every show has one song at each position.
 - `show_key()` is made to be stored. Don't change dates or `ConcertTour` names, or add an earlier show to a day, without converting what is stored.
 - **Project DIVA and SEKAI**: `src/games-diva.cpp`, `src/games-sekai.cpp`.
 
