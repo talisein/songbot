@@ -124,12 +124,12 @@ artRAVE, which is one entry for the whole tour.
 
 ## Only on VocaDB, nothing changed
 
-- [ ] **MK15th project** ([L/15303](https://vocadb.net/L/15303)) has three songs that we don't: 赤色の晴れ舞台 (a "Memorial Movie"),
-  青いマフラー and ハルカ.
 - [ ] **Miku Expo 2016 NA** ([L/6571](https://vocadb.net/L/6571)): our position 25, "Miku", isn't in VocaDB's list.
 
 ## Left out on purpose
 
+- **MK15th project** ([L/15303](https://vocadb.net/L/15303)), VocaDB's 14 to 16: 赤色の晴れ舞台, 青いマフラー and ハルカ. From the
+  "Memorial Movie" on it was a slideshow, so they don't count (from you).
 - **鼓童×初音ミク 響演**, NHK Hall, 20 and 21 November 2026: Miku didn't appear on screen, so it isn't in our data (from you).
 
 ## Sources
