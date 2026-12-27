@@ -28,6 +28,9 @@ was played. "You" is Andrew.
 - [ ] **Magical Mirai 2023, Osaka Day 1** (11 August, [E/6045](https://vocadb.net/E/6045)). VocaDB's schedule has only the 18:30 show.
   The Vocaloid Wiki (from you) and the spreadsheet: a matinee with Set A and an evening with Set B, as in Tokyo. **Used:** theirs.
   To correct: add the matinee to the schedule. The [ticket page](https://magicalmirai.com/2023/osaka_ticket.html) has it, at 13:30.
+- [ ] **Miku Expo 2016 NA, position 25** ([L/6571](https://vocadb.net/L/6571)). VocaDB's list lacks "Miku" by Anamanaguchi and has 26
+  songs. [Vocawiki](https://voca.wiki/MIKU_EXPO_2016) has 27, with "Miku" after "Sharing The World", as we do. **Used:** ours.
+  To correct: add it as 25.
 
 ## Ours was wrong or incomplete, corrected from VocaDB
 
@@ -122,10 +125,6 @@ artRAVE, which is one entry for the whole tour.
 | Lawson 50th Anniversary | 17-18 January | 17-19 January ([E/9642](https://vocadb.net/E/9642)) | ours |
 | Lady Gaga's artRAVE | from 4 May | Miku opened from 6 May to 3 June, 14 shows ([E/7124](https://vocadb.net/E/7124)) | ours; one entry for all shows, dated 6 May, as you decided |
 
-## Only on VocaDB, nothing changed
-
-- [ ] **Miku Expo 2016 NA** ([L/6571](https://vocadb.net/L/6571)): our position 25, "Miku", isn't in VocaDB's list.
-
 ## Left out on purpose
 
 - **MK15th project** ([L/15303](https://vocadb.net/L/15303)), VocaDB's 14 to 16: 赤色の晴れ舞台, 青いマフラー and ハルカ. From the
@@ -164,6 +163,7 @@ a search engine's summary, not read.
   [2016 China](https://mikuexpo.com/cn2016/), [2017 Malaysia](https://mikuexpo.com/may2017/), [2018 USA and Mexico](https://mikuexpo.com/usamx2018/), [2018 Europe](https://mikuexpo.com/europe2018/),
   [2019 Taiwan and Hong Kong](https://mikuexpo.com/twhk2019/), [2020 Europe](https://mikuexpo.com/europe2020/), [2024 North America](https://mikuexpo.com/na2024/),
   [2024 Europe](https://mikuexpo.com/europe2024/), [2024 New Zealand and Australia](https://mikuexpo.com/nzaus2024/), [2025 Asia](https://mikuexpo.com/asia2025/)
+- 2016: [Vocawiki](https://voca.wiki/MIKU_EXPO_2016), for the North American setlist
 - 2019: [Moegirlpedia](https://zh.moegirl.org.cn/zh-hk/MIKU_EXPO_2019) for both cities. New Taipei also in
   [ETtoday](https://star.ettoday.net/news/1423827) and [ACG同萌社](https://www.acgmoe.club/tour/2019-miku-expo-hk-taiwan/), Hong Kong also in
   [Timable](https://timable.com/en/event/1761071) (search)
