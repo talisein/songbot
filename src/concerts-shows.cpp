@@ -22,6 +22,7 @@ module concerts;
 
 import std;
 import magic_enum;
+import text;
 
 using namespace std::literals;
 
@@ -87,6 +88,78 @@ namespace {
         }
         return std::format("{} {}", part, date_number);
     }
+
+    /* Without the title of the tour. Empty if there is nothing to add to it. */
+    std::string
+    place_and_number(const live_event& show)
+    {
+        auto shows = get_shows(show.tour);
+        std::erase_if(shows, [&show](const auto& other) { return city_name(other) != city_name(show); });
+
+        /* There is no city to name if it was online. Lady Gaga's tour has none either. */
+        auto where = show.online ? std::string{} : std::string(city_name(show));
+        if (const auto number = number_in_city(shows, show); !number.empty()) {
+            if (!where.empty()) {
+                where += ' ';
+            }
+            where += number;
+        }
+        return where;
+    }
+
+    /* In lower case and without accents. Punctuation separates words. */
+    std::vector<std::string>
+    search_words(std::string_view s)
+    {
+        const auto same_kind = [](char a, char b) {
+            const auto in_word = [](char c) {
+                return static_cast<unsigned char>(c) >= 0x80 || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z');
+            };
+            return in_word(a) && in_word(b);
+        };
+        std::vector<std::string> words;
+        for (const auto chunk : text::to_search_text(s) | std::views::chunk_by(same_kind)) {
+            if (same_kind(chunk.front(), chunk.front())) {
+                words.emplace_back(chunk.begin(), chunk.end());
+            }
+        }
+        return words;
+    }
+
+    struct searchable_tour
+    {
+        ConcertTour tour;
+        std::vector<std::chrono::sys_seconds> starts; // in order
+        std::set<std::string> words;
+    };
+
+    std::vector<searchable_tour>
+    make_searchable_tours()
+    {
+        std::vector<searchable_tour> tours;
+        for (const auto tour : magic_enum::enum_values<ConcertTour>()) {
+            const auto shows = get_shows(tour);
+            if (shows.empty()) {
+                continue;
+            }
+            auto& entry = tours.emplace_back(tour);
+            const auto add = [&entry](std::string_view s) { entry.words.insert_range(search_words(s)); };
+            add(tour_title(tour));
+            add(tour_to_string(tour));
+            add(magic_enum::enum_name(tour));
+            if (const auto concert = lookup_concert(tour)) {
+                add(concert->name);
+            }
+            for (const auto& show : shows) {
+                entry.starts.push_back(show.start_time.get_sys_time());
+                add(std::format("{:%Y}", local_date(show)));
+                add(show.city);
+                add(show.known_as);
+                add(show.location_name);
+            }
+        }
+        return tours;
+    }
 }
 
 std::vector<live_event>
@@ -117,19 +190,70 @@ get_setlist(const live_event& show)
 std::string
 show_label(const live_event& show)
 {
-    auto shows = get_shows(show.tour);
-    std::erase_if(shows, [&show](const auto& other) { return city_name(other) != city_name(show); });
-
-    /* There is no city to name if it was online. Lady Gaga's tour has none either. */
-    auto where = show.online ? std::string{} : std::string(city_name(show));
-    if (const auto number = number_in_city(shows, show); !number.empty()) {
-        if (!where.empty()) {
-            where += ' ';
-        }
-        where += number;
-    }
+    const auto where = place_and_number(show);
     const auto title = tour_title(show.tour);
     return where.empty() ? std::string(title) : std::format("{}, {}", title, where);
+}
+
+std::string
+show_name(const live_event& show)
+{
+    auto where = place_and_number(show);
+    return where.empty() ? std::string(tour_title(show.tour)) : where;
+}
+
+std::string
+tour_label(ConcertTour tour)
+{
+    std::string label{tour_title(tour)};
+    if (std::ranges::count(magic_enum::enum_values<ConcertTour>(), tour_title(tour), tour_title) < 2) {
+        return label;
+    }
+    std::vector<std::string_view> cities;
+    for (const auto& show : get_shows(tour)) {
+        const auto city = city_name(show);
+        if (!city.empty() && !std::ranges::contains(cities, city)) {
+            cities.push_back(city);
+            label += cities.size() == 1 ? ", " : " & ";
+            label += city;
+        }
+    }
+    return label;
+}
+
+std::vector<live_event>
+get_started_shows(ConcertTour tour, std::chrono::sys_seconds now)
+{
+    auto shows = get_shows(tour);
+    std::erase_if(shows, [now](const auto& show) { return show.start_time.get_sys_time() > now; });
+    return shows;
+}
+
+std::vector<ConcertTour>
+match_tours(std::string_view text, std::chrono::sys_seconds now)
+{
+    /* Too slow to make for every letter that somebody types */
+    static const auto tours = make_searchable_tours();
+
+    const auto needles = search_words(text);
+    using rank = std::pair<std::ptrdiff_t, std::chrono::sys_seconds>;
+    std::vector<std::pair<rank, ConcertTour>> matches;
+    for (const auto& entry : tours) {
+        const auto started = std::ranges::upper_bound(entry.starts, now);
+        if (started == entry.starts.begin()) {
+            continue;
+        }
+        const auto found = [&entry](const std::string& needle) {
+            const auto it = entry.words.lower_bound(needle);
+            return it != entry.words.end() && it->starts_with(needle);
+        };
+        if (std::ranges::all_of(needles, found)) {
+            const auto whole = std::ranges::count_if(needles, [&](const auto& n) { return entry.words.contains(n); });
+            matches.push_back({{whole, *std::ranges::prev(started)}, entry.tour});
+        }
+    }
+    std::ranges::stable_sort(matches, std::greater{}, &std::pair<rank, ConcertTour>::first);
+    return matches | std::views::values | std::ranges::to<std::vector>();
 }
 
 std::string

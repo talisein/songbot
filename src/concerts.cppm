@@ -235,8 +235,20 @@ export [[nodiscard]] std::vector<SetlistTrack> get_setlist(const live_event& sho
 
 /* For people, e.g. "Miku Expo 2025" */
 export [[nodiscard]] std::string_view tour_title(ConcertTour tour);
+/* The same, with the cities if other tours have the same title: "MikuPa 2011, Tokyo" */
+export [[nodiscard]] std::string tour_label(ConcertTour tour);
+/* For people who know which tour it is, e.g. "Seoul Day 2". The title of the tour if
+ * there is nothing else to say. */
+export [[nodiscard]] std::string show_name(const live_event& show);
 /* For people, e.g. "Miku Expo 2025, Seoul Day 2" or "Magical Mirai 2025, Osaka Night 3" */
 export [[nodiscard]] std::string show_label(const live_event& show);
+
+/* The shows of a tour that have started by now, in chronological order */
+export [[nodiscard]] std::vector<live_event> get_started_shows(ConcertTour tour, std::chrono::sys_seconds now);
+/* The tours with such a show that have every word of the text, or one that starts
+ * with it, in their names, years, cities or venues. The best match first, then the
+ * latest tour. All of them if there is no text. */
+export [[nodiscard]] std::vector<ConcertTour> match_tours(std::string_view text, std::chrono::sys_seconds now);
 
 /* For storage, e.g. "ME2025/2025-11-30/1": the tour's enumerator, the local
  * date, and the number of the show on that day. THESE GET STORED, SO THEY MUST

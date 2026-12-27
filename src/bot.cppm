@@ -207,7 +207,7 @@ private:
     dpp::task<void> on_message_delete_bulk(const dpp::message_delete_bulk_t& event);
     dpp::task<void> forget_message(dpp::snowflake id);
     dpp::job update_pins();
-    dpp::job expire_setting_changes();
+    dpp::job expire_records();
     dpp::task<bool> update_message(dpp::message message, const post_message& sent, dpp::snowflake channel_id);
 
 public:

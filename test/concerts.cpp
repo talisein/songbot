@@ -291,6 +291,73 @@ int main()
         expect(not song_is_concert_track(*song));
     };
 
+    /* Of tours that are over, and without counting the matches, so that a new
+     * concert doesn't break it */
+    "Tours are found by name, year, city and venue"_test = [] {
+        const std::chrono::sys_seconds now = std::chrono::sys_days{2026y/12/27};
+        const auto finds = [now](std::string_view text, ConcertTour tour) {
+            return std::ranges::contains(match_tours(text, now), tour);
+        };
+        expect(finds("seoul 2025", ME2025));
+        expect(finds("  2025, SEOUL ", ME2025));
+        expect(not finds("seoul 2024", ME2025));
+        expect(finds("mirai 2024 fukuoka", MM2024));
+        expect(not finds("mirai 2024 fukuoka", MM2025));
+        expect(finds("mm2024", MM2024));
+        expect(finds("gaga", GAGA));
+        expect(finds("düsseldorf", ME2024EU));
+        expect(finds("dusseldorf", ME2024EU));
+        expect(finds("dussel", ME2024EU));
+        expect(finds("brussels", ME2024EU));
+        expect(not finds("brussels", ME2025));
+        expect(finds("makuhari", MM2025));
+        expect(match_tours("this does not exist", now).empty());
+    };
+
+    "The latest tour is offered first"_test = [] {
+        const std::chrono::sys_seconds now = std::chrono::sys_days{2026y/12/27};
+        const auto tours = match_tours("", now);
+        expect(not tours.empty());
+        expect(std::ranges::is_sorted(tours, std::greater{}, [now](ConcertTour tour) {
+            return get_started_shows(tour, now).back().start_time.get_sys_time();
+        }));
+    };
+
+    "Only tours and shows that have started are offered"_test = [] {
+        for (const auto tour : magic_enum::enum_values<ConcertTour>()) {
+            const auto shows = get_shows(tour);
+            if (shows.empty()) {
+                continue;
+            }
+            const auto first = shows.front().start_time.get_sys_time();
+            expect(std::ranges::contains(match_tours(tour_title(tour), first), tour)) << tour_label(tour);
+            expect(not std::ranges::contains(match_tours("", first - 1s), tour)) << tour_label(tour);
+            expect(get_started_shows(tour, first - 1s).empty());
+            expect(eq(shows.size(), get_started_shows(tour, shows.back().start_time.get_sys_time()).size()));
+            for (const auto& show : get_started_shows(tour, first)) {
+                expect(show.start_time.get_sys_time() <= first);
+            }
+        }
+    };
+
+    /* /attended offers them in menus, whose options can have 100 characters */
+    "Tours and their shows can be told apart"_test = [] {
+        std::set<std::string> labels;
+        for (const auto tour : magic_enum::enum_values<ConcertTour>()) {
+            const auto label = tour_label(tour);
+            expect(labels.insert(label).second) << label;
+            expect(le(label.size(), 100UZ)) << label;
+            expect(tour_from_string(tour_to_string(tour)) == tour) << label;
+            std::set<std::string> names;
+            for (const auto& show : get_shows(tour)) {
+                const auto name = show_name(show);
+                expect(names.insert(name).second) << show_key(show) << name;
+                expect(le(name.size(), 100UZ)) << name;
+                expect(le(show_key(show).size(), 100UZ)) << name;
+            }
+        }
+    };
+
     /* This was just used for some research
     "in out"_test = [] {
         auto in = { MIKU_EXPO }; //, SNOW_MIKU, JAPAN_TOUR, MIKUNOPOLIS };

@@ -19,6 +19,7 @@
 module text;
 
 import std;
+import uni_algo;
 
 namespace {
     std::generator<char> escape_markdown_gen(std::string_view input, bool linktext = false) {
@@ -64,6 +65,10 @@ namespace {
 
 namespace text
 {
+    std::string to_search_text(std::string_view s) {
+        return una::norm::to_unaccent_utf8(to_nfkc_casefold(s));
+    }
+
     std::string escape_markdown(std::string_view input, bool linktext) {
         return escape_markdown_gen(input, linktext) | std::ranges::to<std::string>();
     }

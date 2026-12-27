@@ -30,6 +30,10 @@ export namespace text
         return una::cases::to_casefold_utf8(una::norm::to_nfkc_utf8(s));
     }
 
+    /* For comparing in a search: also without accents, so that "dusseldorf" is the
+     * same as "Düsseldorf" */
+    std::string to_search_text(std::string_view s);
+
     /* linktext is for the [...] part of a link, where Discord ignores backslashes */
     std::string escape_markdown(std::string_view input, bool linktext = false);
 }

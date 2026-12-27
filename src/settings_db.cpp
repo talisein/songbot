@@ -35,8 +35,8 @@ namespace
         std::string value;
     };
 
-    /* Who changed a setting. The only table that says who somebody is: the
-     * privacy policy says what is in it, and for how long. */
+    /* Who changed a setting. The only table with usernames: the privacy policy
+     * says what is in it, and for how long. */
     struct [[= "setting_change"_orm_name]] setting_change_row
     {
         std::int64_t id;
@@ -49,6 +49,26 @@ namespace
         std::int64_t user_id;
         std::string username;
         std::int64_t channel_id;
+    };
+
+    /* A show that a user attended. That says where they were on a date, so there
+     * is nothing here that isn't needed. */
+    struct [[= "attendance"_orm_name]] attendance_row
+    {
+        std::int64_t user_id;
+        std::string show_key;
+    };
+
+    /* That a user had their data erased, for when a backup from before it is
+     * restored */
+    struct [[= "erasure"_orm_name]] erasure_row
+    {
+        std::int64_t user_id;
+        std::int64_t erased_at; // Unix time
+        /* If the posts pinned in the user's direct messages were erased too */
+        std::optional<std::int64_t> dm_channel_id;
+        /* Set by hand after restoring a backup, to erase again */
+        bool redo;
     };
 
     /* What a command posted in public. A post is only stored once one of its
@@ -72,9 +92,9 @@ namespace
         std::optional<std::int64_t> content_hash;
     };
 
-    std::optional<std::int64_t> to_column(std::optional<std::uint64_t> hash)
+    std::optional<std::int64_t> to_column(std::optional<std::uint64_t> value)
     {
-        return hash.transform([](std::uint64_t h) { return static_cast<std::int64_t>(h); });
+        return value.transform([](std::uint64_t v) { return static_cast<std::int64_t>(v); });
     }
 
     /* For another process holding the file, such as the backup */
@@ -88,6 +108,9 @@ namespace
                             make_table<setting_row>(primary_key(
                                 &setting_row::scope, &setting_row::owner_id, &setting_row::key)),
                             make_table<setting_change_row>(primary_key(&setting_change_row::id)),
+                            make_table<attendance_row>(primary_key(
+                                &attendance_row::user_id, &attendance_row::show_key)),
+                            make_table<erasure_row>(primary_key(&erasure_row::user_id, &erasure_row::erased_at)),
                             make_table<post_row>(primary_key(&post_row::id)),
                             make_table<post_message_row>(
                                 primary_key(&post_message_row::message_id),
@@ -110,6 +133,36 @@ namespace
                              std::move(messages[row.id])});
         }
         return posts;
+    }
+
+    /* The posts in the direct messages with a user */
+    auto posts_in_dm(std::int64_t channel_id)
+    {
+        return where(c(&post_row::channel_id) == channel_id and c(&post_row::guild_id) == std::int64_t{0});
+    }
+
+    user_data count_user_data(auto& storage, std::int64_t user_id, std::optional<std::int64_t> dm_channel_id)
+    {
+        return {.shows = storage.template count<attendance_row>(where(c(&attendance_row::user_id) == user_id)),
+                .settings = storage.template count<setting_row>(
+                    where(c(&setting_row::scope) == std::to_underlying(setting_scope::user) and
+                          c(&setting_row::owner_id) == user_id)),
+                .posts = dm_channel_id ? storage.template count<post_row>(posts_in_dm(*dm_channel_id)) : 0};
+    }
+
+    /* In the caller's transaction */
+    void erase_user_data(auto& storage, std::int64_t user_id, std::optional<std::int64_t> dm_channel_id)
+    {
+        storage.template remove_all<attendance_row>(where(c(&attendance_row::user_id) == user_id));
+        storage.template remove_all<setting_row>(
+            where(c(&setting_row::scope) == std::to_underlying(setting_scope::user) and
+                  c(&setting_row::owner_id) == user_id));
+        if (dm_channel_id) {
+            for (const auto& row : storage.template get_all<post_row>(posts_in_dm(*dm_channel_id))) {
+                storage.template remove_all<post_message_row>(where(c(&post_message_row::post_id) == row.id));
+                storage.template remove<post_row>(row.id);
+            }
+        }
     }
 
     constexpr bool keeps_data(sync_schema_result r)
@@ -146,6 +199,14 @@ settings_db::settings_db(const std::filesystem::path& path) :
     storage.pragma.synchronous(synchronous_full);
 
     storage.sync_schema(true);
+
+    auto transaction = storage.transaction_guard();
+    for (auto& row : storage.get_all<erasure_row>(where(c(&erasure_row::redo) == true))) {
+        erase_user_data(storage, row.user_id, row.dm_channel_id);
+        row.redo = false;
+        storage.update(row);
+    }
+    transaction.commit();
 }
 
 settings_db::~settings_db() = default;
@@ -213,6 +274,65 @@ settings_db::erase_changes_before(std::chrono::sys_seconds time)
 {
     p->storage.remove_all<setting_change_row>(
         where(c(&setting_change_row::changed_at) < std::int64_t{time.time_since_epoch().count()}));
+    return p->storage.changes();
+}
+
+std::set<std::string>
+settings_db::attended(std::uint64_t user_id)
+{
+    std::set<std::string> keys;
+    for (auto& row : p->storage.get_all<attendance_row>(
+             where(c(&attendance_row::user_id) == static_cast<std::int64_t>(user_id)))) {
+        keys.insert(std::move(row.show_key));
+    }
+    return keys;
+}
+
+attendance_changes
+settings_db::set_attended(std::uint64_t user_id, const std::set<std::string>& present,
+                          const std::vector<std::string>& absent)
+{
+    const auto id = static_cast<std::int64_t>(user_id);
+    attendance_changes changes;
+    auto transaction = p->storage.transaction_guard();
+    for (const auto& key : absent) {
+        p->storage.remove<attendance_row>(id, key);
+        changes.removed += p->storage.changes();
+    }
+    for (const auto& key : present) {
+        if (!p->storage.get_optional<attendance_row>(id, key)) {
+            p->storage.replace(attendance_row{id, key});
+            ++changes.added;
+        }
+    }
+    transaction.commit();
+    return changes;
+}
+
+user_data
+settings_db::stored_about(std::uint64_t user_id, std::optional<std::uint64_t> dm_channel_id)
+{
+    return count_user_data(p->storage, static_cast<std::int64_t>(user_id), to_column(dm_channel_id));
+}
+
+user_data
+settings_db::erase_user(std::uint64_t user_id, std::optional<std::uint64_t> dm_channel_id, std::chrono::sys_seconds now)
+{
+    const auto id = static_cast<std::int64_t>(user_id);
+    const auto dm = to_column(dm_channel_id);
+    auto transaction = p->storage.transaction_guard();
+    const auto erased = count_user_data(p->storage, id, dm);
+    erase_user_data(p->storage, id, dm);
+    p->storage.replace(erasure_row{id, now.time_since_epoch().count(), dm, false});
+    transaction.commit();
+    return erased;
+}
+
+int
+settings_db::erase_erasures_before(std::chrono::sys_seconds time)
+{
+    p->storage.remove_all<erasure_row>(
+        where(c(&erasure_row::erased_at) < std::int64_t{time.time_since_epoch().count()}));
     return p->storage.changes();
 }
 

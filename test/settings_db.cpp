@@ -61,6 +61,53 @@ namespace
     {
         return sql(path, "SELECT (SELECT count(*) FROM post), (SELECT count(*) FROM post_message)");
     }
+
+    std::chrono::sys_seconds at(int s) { return std::chrono::sys_seconds{std::chrono::seconds{s}}; }
+
+    std::string counts(const user_data& d) { return std::format("{} {} {}", d.shows, d.settings, d.posts); }
+
+    std::vector<std::string> tables(const std::filesystem::path& path)
+    {
+        return sql(path, "SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name");
+    }
+
+    /* As "table.column" */
+    std::vector<std::string> columns(const std::filesystem::path& path)
+    {
+        return sql(path, "SELECT m.name || '.' || c.name FROM sqlite_schema m, pragma_table_info(m.name) c"
+                         " WHERE m.type = 'table' ORDER BY m.name, c.cid");
+    }
+
+    /* The columns that have this value in some row */
+    std::vector<std::string> columns_with(const std::filesystem::path& path, std::string_view value)
+    {
+        std::vector<std::string> found;
+        for (const auto& column : columns(path)) {
+            const auto table = column.substr(0, column.find('.'));
+            if (sql(path, std::format("SELECT count(*) FROM {} WHERE {} = '{}'", table, column, value).c_str()) !=
+                std::vector{"0"s}) {
+                found.push_back(column);
+            }
+        }
+        return found;
+    }
+
+    constexpr std::uint64_t miku = 1234567890123456789, miku_dm = 1239999999999999999, rin = 39;
+
+    /* Something in every table, of Miku's, Rin's and a server's */
+    void fill(settings_db& db)
+    {
+        using enum setting_scope;
+        db.erase_user(miku, miku_dm, at(1));
+        for (const auto id : {miku, rin}) {
+            db.set_attended(id, {"MM2024/2024-08-17/1", "ME2025/2025-11-30/1"}, {});
+            db.set(user, id, "song", "Melt");
+            /* A server can't have a user's ID, but nothing should depend on that */
+            db.change(guild, id, "channels", "1", {id, "somebody", 10}, at(100));
+        }
+        db.set_pins(miku_dm, {1}, {{"setlist", "{}", miku_dm, 0, {{1, 1}, {2, 2}}}});
+        db.set_pins(20, {3}, {{"setlist", "{}", 20, 7, {{3, 1}}}});
+    }
 }
 
 int main()
@@ -399,5 +446,167 @@ int main()
         expect(not posts[0].messages.at(0).content_hash.has_value());
         expect(db.set_content_hash(1, 39));
         expect(sql(path, "SELECT content_hash FROM post_message ORDER BY number") == std::vector{"39"s, "NULL"s});
+    };
+
+    "Shows are recorded and removed"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        const auto changed = [](const attendance_changes& c) { return std::format("+{} -{}", c.added, c.removed); };
+        {
+            settings_db db{path};
+            expect(db.attended(miku).empty());
+            expect(changed(db.set_attended(miku, {"a", "b"}, {"c"})) == "+2 -0"s);
+            /* Again changes nothing */
+            expect(changed(db.set_attended(miku, {"a", "b"}, {"c"})) == "+0 -0"s);
+            expect(sql(path, "SELECT count(*) FROM attendance") == std::vector{"2"s});
+            expect(changed(db.set_attended(rin, {"a"}, {})) == "+1 -0"s);
+            /* What isn't mentioned stays, such as the key of a show that is gone */
+            expect(changed(db.set_attended(miku, {"c"}, {"a"})) == "+1 -1"s);
+        }
+        settings_db db{path};
+        expect(db.attended(miku) == std::set{"b"s, "c"s});
+        expect(db.attended(rin) == std::set{"a"s});
+        constexpr auto max = std::numeric_limits<std::uint64_t>::max();
+        db.set_attended(max, {"a"}, {});
+        expect(db.attended(max) == std::set{"a"s});
+        expect(db.erase_user(max, max, at(1)).shows == 1);
+        expect(db.attended(max).empty());
+    };
+
+    "Erasing a user leaves nothing of theirs but the exceptions"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        fill(db);
+
+        /* IF THIS FAILS, YOU ADDED A TABLE OR A COLUMN. If it is about a user, erase
+         * it in erase_user_data() and count it in count_user_data(), and check
+         * the privacy policy. Then put some of Miku's in it in fill(), and add
+         * it here. */
+        const std::vector known{
+            "attendance.user_id"s, "attendance.show_key"s,
+            "erasure.user_id"s, "erasure.erased_at"s, "erasure.dm_channel_id"s, "erasure.redo"s,
+            "post.id"s, "post.command"s, "post.parameters"s, "post.channel_id"s, "post.guild_id"s,
+            "post_message.message_id"s, "post_message.post_id"s, "post_message.number"s, "post_message.pinned"s,
+            "post_message.content_hash"s,
+            "setting.scope"s, "setting.owner_id"s, "setting.key"s, "setting.value"s,
+            "setting_change.id"s, "setting_change.changed_at"s, "setting_change.scope"s, "setting_change.owner_id"s,
+            "setting_change.key"s, "setting_change.old_value"s, "setting_change.new_value"s, "setting_change.user_id"s,
+            "setting_change.username"s, "setting_change.channel_id"s};
+        expect(columns(path) == known);
+        for (const auto& table : tables(path)) {
+            expect(sql(path, std::format("SELECT count(*) > 0 FROM {}", table).c_str()) == std::vector{"1"s}) << table;
+        }
+        expect(columns_with(path, std::to_string(miku)) ==
+               std::vector{"attendance.user_id"s, "erasure.user_id"s, "setting.owner_id"s, "setting_change.owner_id"s,
+                           "setting_change.user_id"s});
+
+        expect(counts(db.stored_about(miku, std::nullopt)) == "2 1 0"s);
+        expect(counts(db.stored_about(miku, miku_dm)) == "2 1 1"s);
+        expect(counts(db.erase_user(miku, miku_dm, at(200))) == "2 1 1"s);
+        expect(counts(db.stored_about(miku, miku_dm)) == "0 0 0"s);
+
+        /* setting.owner_id is that of the server */
+        expect(columns_with(path, std::to_string(miku)) ==
+               std::vector{"erasure.user_id"s, "setting.owner_id"s, "setting_change.owner_id"s, "setting_change.user_id"s});
+        expect(db.get_all(user, miku).empty());
+        expect(db.get(guild, miku, "channels") == "1"s);
+        expect(columns_with(path, std::to_string(miku_dm)) == std::vector{"erasure.dm_channel_id"s});
+        expect(count_rows(path) == std::vector{"1"s, "1"s});
+        expect(sql(path, "PRAGMA foreign_key_check").empty());
+
+        /* Everybody else's is still there */
+        expect(counts(db.stored_about(rin, 20)) == "2 1 0"s);
+        expect(eq(1UZ, db.posts_in(20).size()));
+    };
+
+    "Without the ID of the direct messages, their posts stay"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        fill(db);
+        expect(counts(db.erase_user(miku, std::nullopt, at(200))) == "2 1 0"s);
+        expect(eq(1UZ, db.posts_in(miku_dm).size()));
+        expect(sql(path, "SELECT dm_channel_id, redo FROM erasure WHERE erased_at = 200") == std::vector{"NULL"s, "0"s});
+    };
+
+    "Erasing does all or nothing"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db db{path};
+        fill(db);
+        expect(sql(path, "CREATE TRIGGER no BEFORE INSERT ON erasure BEGIN SELECT RAISE(ABORT, 'no'); END").empty());
+        expect(throws<std::system_error>([&] { db.erase_user(miku, miku_dm, at(200)); }));
+        expect(counts(db.stored_about(miku, miku_dm)) == "2 1 1"s);
+    };
+
+    "Erased data isn't left in the file"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        const auto has_show = [&path] {
+            std::ifstream in{path, std::ios::binary};
+            const std::string bytes{std::istreambuf_iterator{in}, {}};
+            return bytes.contains("MIKUFES09/2009-08-31/1");
+        };
+        settings_db db{path};
+        db.set_attended(miku, {"MIKUFES09/2009-08-31/1"}, {});
+        sql(path, "PRAGMA wal_checkpoint(TRUNCATE)");
+        expect(has_show());
+        db.erase_user(miku, std::nullopt, at(1));
+        sql(path, "PRAGMA wal_checkpoint(TRUNCATE)");
+        expect(not has_show());
+    };
+
+    "After a restore, what was erased since is erased again"_test = [] {
+        temp_dir dir;
+        const auto live = dir.path / "live.db", restored = dir.path / "restored.db";
+        {
+            settings_db db{live};
+            fill(db);
+            /* Erased before the backup, and recorded again: that has to stay */
+            db.erase_user(rin, std::nullopt, at(150));
+            db.set_attended(rin, {"new"}, {});
+            expect(sql(live, std::format("VACUUM INTO '{}'", restored.string()).c_str()).empty());
+            db.erase_user(miku, miku_dm, at(200));
+        }
+        expect(eq(2UZ, settings_db{restored}.attended(miku).size()));
+
+        /* As in docs/settings-store.md */
+        expect(sql(restored, std::format("ATTACH '{}' AS newer;"
+                                         "INSERT OR IGNORE INTO erasure"
+                                         " SELECT user_id, erased_at, dm_channel_id, 1 FROM newer.erasure",
+                                         live.string()).c_str()).empty());
+        expect(sql(restored, "SELECT user_id FROM erasure WHERE redo") == std::vector{std::to_string(miku)});
+        {
+            settings_db db{restored};
+            expect(counts(db.stored_about(miku, miku_dm)) == "0 0 0"s);
+            expect(db.attended(rin) == std::set{"new"s});
+            expect(sql(restored, "SELECT count(*) FROM erasure WHERE redo") == std::vector{"0"s});
+            expect(eq(1UZ, db.posts_in(20).size()));
+            db.set_attended(miku, {"new"}, {});
+        }
+        /* Only once */
+        expect(settings_db{restored}.attended(miku) == std::set{"new"s});
+    };
+
+    "Old records of erasures are forgotten"_test = [] {
+        temp_dir dir;
+        settings_db db{dir.path / "t.db"};
+        for (const int s : {100, 200, 300}) {
+            db.erase_user(miku, std::nullopt, at(s));
+        }
+        expect(eq(0, db.erase_erasures_before(at(100))));
+        expect(eq(2, db.erase_erasures_before(at(300))));
+        expect(eq(1, db.erase_erasures_before(at(301))));
+    };
+
+    /* So that the version before a new table can still use the file */
+    "A table that this version doesn't know is left alone"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        settings_db{path}.set(user, 39, "k", "v");
+        expect(sql(path, "CREATE TABLE later (a INTEGER); INSERT INTO later VALUES (39)").empty());
+        expect(settings_db{path}.get(user, 39, "k") == "v"s);
+        expect(sql(path, "SELECT a FROM later") == std::vector{"39"s});
     };
 }

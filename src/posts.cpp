@@ -117,6 +117,22 @@ recent_posts::forget(std::uint64_t message_id)
     }
 }
 
+void
+recent_posts::forget_channel(std::uint64_t channel_id)
+{
+    std::scoped_lock lock{mutex};
+    std::erase_if(posts, [&](const auto& entry) {
+        const post& p = entry.second;
+        if (p.channel_id != channel_id) {
+            return false;
+        }
+        for (const auto& message : p.messages) {
+            key_of_message.erase(message.id);
+        }
+        return true;
+    });
+}
+
 bool
 channel_checks::begin(std::uint64_t channel_id)
 {

@@ -58,9 +58,9 @@ To add one, create `src/{name}_command.cpp`, an implementation unit of `commands
 
 ### Settings Store
 
-An SQLite file, awaitable from commands: the modules `settings`, `settings_db`, `db_worker`, `async` and `dpp_sender`. It has the settings of Discord servers (`guild_settings`, changed with `/config`), room for those of users, and keeps which public posts are pinned (with the module `posts`). The bot runs without it if no database is configured. Read `docs/settings-store.md` before using or changing it: how to call it and add queries, the tables, and the plans for backup and metrics.
+An SQLite file, awaitable from commands: the modules `settings`, `settings_db`, `db_worker`, `async` and `dpp_sender`. It has the settings of Discord servers (`guild_settings`, changed with `/config`), room for those of users, the shows that users attended (`/attended`), and which public posts are pinned (with the module `posts`). The bot runs without it if no database is configured. Read `docs/settings-store.md` before using or changing it: how to call it and add queries, the tables, and the plans for backup and metrics.
 
-Change a setting only with `co_change_setting()`, which records who changed what for 30 days. Usernames and user IDs never go in the log: the privacy policy (mikutime.link/bot/privacy/) says so. A command that would give away a running tour asks `co_spoilers_ok()` whether the channel is one where that is fine.
+Change a setting only with `co_change_setting()`, which records who changed what for 30 days. Usernames and user IDs never go in the log: the privacy policy (mikutime.link/bot/privacy/) says so. Whatever is stored about a user has to be erased by `settings_db::erase_user()`, which `/erase-my-data` calls. A command that would give away a running tour asks `co_spoilers_ok()` whether the channel is one where that is fine.
 
 A command posts in public with `post_publicly()`, not `reply_and_followup()`, so that a pin is recognized. If the command overrides `render_post()`, as the setlists do, its pinned posts are edited when what they should say changes.
 

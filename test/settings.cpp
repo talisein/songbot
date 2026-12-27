@@ -226,4 +226,19 @@ int main()
         expect(wait(store.co_erase_message(id)) == true);
         expect(wait(store.co_posts_in(channel))->empty());
     };
+
+    "The store keeps and erases who attended what"_test = [] {
+        temp_dir dir;
+        executor pool;
+        settings_store store{dir.path / "t.db", pool.resume()};
+        const dpp::snowflake id{1234567890123456789};
+        const auto saved = wait(store.co_set_attended(id, {"a", "b"}, {"c"})).value();
+        expect(eq(2, saved.added) and eq(0, saved.removed));
+        expect(wait(store.co_attended(id)).value() == std::set{"a"s, "b"s});
+        expect(eq(2, wait(store.co_stored_about(id, std::nullopt))->shows));
+        expect(eq(2, wait(store.co_erase_user(id, std::nullopt))->shows));
+        expect(wait(store.co_attended(id))->empty());
+        /* It is new */
+        expect(eq(0, wait(store.co_expire_erasures()).value()));
+    };
 }

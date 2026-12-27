@@ -82,6 +82,8 @@ public:
     /* For a deleted message. The others keep their numbers. */
     void forget(std::uint64_t message_id);
 
+    void forget_channel(std::uint64_t channel_id);
+
 private:
     mutable std::mutex mutex;
     std::uint64_t next_key = 0;

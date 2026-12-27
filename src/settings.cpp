@@ -101,6 +101,42 @@ auto settings_store::co_expire_changes() -> result<int>
     })), resume);
 }
 
+auto settings_store::co_attended(dpp::snowflake user_id) -> result<std::set<std::string>>
+{
+    return as_task(worker.run("attended", checked([this, user_id] {
+        return db.attended(user_id);
+    })), resume);
+}
+
+auto settings_store::co_set_attended(dpp::snowflake user_id, std::set<std::string> present, std::vector<std::string> absent)
+    -> result<attendance_changes>
+{
+    return as_task(worker.run("set_attended", checked([this, user_id, present = std::move(present), absent = std::move(absent)] {
+        return db.set_attended(user_id, present, absent);
+    })), resume);
+}
+
+auto settings_store::co_stored_about(dpp::snowflake user_id, std::optional<std::uint64_t> dm_channel_id) -> result<user_data>
+{
+    return as_task(worker.run("stored_about", checked([this, user_id, dm_channel_id] {
+        return db.stored_about(user_id, dm_channel_id);
+    })), resume);
+}
+
+auto settings_store::co_erase_user(dpp::snowflake user_id, std::optional<std::uint64_t> dm_channel_id) -> result<user_data>
+{
+    return as_task(worker.run("erase_user", checked([this, user_id, dm_channel_id] {
+        return db.erase_user(user_id, dm_channel_id, now_in_seconds());
+    })), resume);
+}
+
+auto settings_store::co_expire_erasures() -> result<int>
+{
+    return as_task(worker.run("expire_erasures", checked([this] {
+        return db.erase_erasures_before(now_in_seconds() - erasure_retention);
+    })), resume);
+}
+
 auto settings_store::co_set_pins(dpp::snowflake channel_id, std::set<std::uint64_t> pinned, std::vector<post> recent)
     -> result<pin_changes>
 {

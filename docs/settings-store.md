@@ -2,7 +2,7 @@
 
 Settings of Discord users and servers, in an SQLite file, for commands to `co_await`. Added 2026-12-26.
 
-The same file has the pinned posts. See "In the bot" before using it in a command.
+The same file has the shows that users attended, and the pinned posts. See "In the bot" before using it in a command.
 
 ## Using it
 
@@ -29,6 +29,10 @@ auto saved = co_await store.co_set(user, id, "favourite_song", "ODDS&ENDS");
 | `co_erase(scope, id, key)` | `bool`, whether there was one |
 | `co_change(scope, id, key, value or nothing, by)` | the earlier `std::optional<std::string>`; sets or erases, and records who did it, in the same step |
 | `co_expire_changes()` | `int`, how many records of changes were too old |
+| `co_attended(user)` | `std::set<std::string>`, the keys of the shows |
+| `co_set_attended(user, present, absent)` | how many were added and removed. Keys in neither list stay |
+| `co_stored_about(user, dm_channel)` | `user_data`, how much there is to erase |
+| `co_erase_user(user, dm_channel)` | `user_data`, how much was erased. See "Erasing a user's data" |
 
 - **A new setting needs no schema change**, only a new key. Values are strings: convert them in the command.
 - **Errors.** SQLite's have their own category and codes. Anything unexpected is
@@ -85,7 +89,9 @@ The structs `..._row` in `settings_db.cpp` are the tables: sqlite_orm reads thei
   columns or whole tables without asking.
 - A new column needs a default (`[[= default_value(...)]]`) or `std::optional`. A string literal can't be a
   `default_value`.
-- An older songbot refuses a file that a newer one added a column to, so a rollback would need the backup.
+- An older songbot refuses a file that a newer one added a column to, so a rollback would need the backup. It doesn't
+  mind a new table, and leaves it alone.
+- **A table or column about users** has to be erased in `erase_user_data()`. A test fails until somebody has looked at it.
 - **sqlite_orm does not notice a changed type.** Don't change one, nor the numbers of `setting_scope`.
 - **`insert(object)` leaves out the primary key.** Use `replace()`, or SQLite picks the ID.
 - IDs are stored as `int64`. They come back intact, but SQLite sees those above 2^63 as negative.
@@ -155,7 +161,7 @@ The table `setting_change` has a row for each change of a setting: `changed_at` 
 
 **The privacy policy, mikutime.link/bot/privacy/, describes this table.** Change them together. It promises:
 
-- **30 days** (`setting_change_retention`). `context::expire_setting_changes()` runs at startup and every hour.
+- **30 days** (`setting_change_retention`). `context::expire_records()` runs at startup and every hour.
 - **Not in the log.** That goes to Loki, which keeps it for 18 months. The log only says which setting of which server
   changed. Don't log usernames or user IDs anywhere else either.
 - **Not in the backups**, see "Backup".
@@ -170,6 +176,60 @@ podman exec songbot sqlite3 -readonly -box /data/songbot.db \
 ```
 
 Add `WHERE user_id = ...` for somebody who asks for a copy of their data.
+
+### Attended shows
+
+The table `attendance` has a row for each show that a user recorded with `/attended`: `user_id` and `show_key`. That says
+where somebody was on a date, so there is no username, server or time of recording.
+
+- `show_key` is from `show_key()` in the module `concerts`. `lookup_show()` finds the show, and `get_setlist(show)` what
+  it played.
+- **A key may be of no show any more**, if the data was corrected. `/attended` says how many there are, and keeps them.
+  Don't delete them: the correction may have been wrong, or they can be converted.
+
+### Erasing a user's data
+
+`/erase-my-data` calls `co_erase_user()`, the only place that erases a user's data, in one transaction:
+
+| Erased | Not erased |
+|---|---|
+| `attendance` | `setting_change`, which expires after 30 days: see "Who changed what" |
+| `setting` with `setting_scope::user` | Backups, which expire after about a year |
+| Posts pinned in the user's direct messages with the bot, if the command is used there | Those posts, if it is used elsewhere. A post is only known by its channel, not by its user |
+
+**The privacy policy describes this too.** Change them together.
+
+Each erasure is recorded in the table `erasure`, to repeat it after a restore: `user_id`, `erased_at`, `dm_channel_id` if
+the posts there were erased, and `redo`. `context::expire_records()` erases these after 400 days (`erasure_retention`),
+which has to be longer than any backup is kept.
+
+If somebody asks by email, this erases their data at the next start of the bot, and records it:
+
+```sql
+INSERT INTO erasure VALUES (<user ID>, unixepoch(), NULL, 1);
+```
+
+#### After restoring a backup
+
+The restored file has the data of those who erased it since. It doesn't have their rows in `erasure`, which is how to tell
+them from those who erased theirs before. **Before starting the bot with the restored file:**
+
+1. Get a newer copy as `/data/newer.db`. The best is the file being replaced, if it can still be read:
+   `sqlite3 <old file> "VACUUM INTO '/data/newer.db'"`. Otherwise take the latest backup. Erasures since then are lost, and
+   the policy says that this can happen.
+2. Mark what is missing, in the restored file:
+
+   ```sql
+   ATTACH '/data/newer.db' AS newer;
+   INSERT OR IGNORE INTO erasure SELECT user_id, erased_at, dm_channel_id, 1 FROM newer.erasure;
+   ```
+
+3. Start the bot. It erases the marked users' data as it opens the file, before any command can read it, and sets `redo` back
+   to 0.
+4. Delete `newer.db`.
+
+A backup from before the bot had `/erase-my-data` has no table `erasure`. Create it first, as `.schema erasure` shows it in
+`newer.db`.
 
 ### Pinned posts
 
@@ -222,7 +282,8 @@ account and how to restore.
 
 Restic doesn't read the live file: with WAL, the data is spread over two. A one-shot container, `songbot-dump`, makes a
 consistent copy with `VACUUM INTO` while the bot keeps running, drops the table `setting_change` from it, and checks it.
-The bot makes that table again when it opens a restored file. If that fails, so does the backup, and
+The bot makes that table again when it opens a restored file. The table `erasure` has to stay in the copy: "After
+restoring a backup" says what for. If that fails, so does the backup, and
 an alert follows. The container uses the bot's own image, so **`songbot-runtime` has to keep the `sqlite3` command**, and
 the database has to stay at `/data/songbot.db`.
 

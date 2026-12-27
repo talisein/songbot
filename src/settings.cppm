@@ -15,9 +15,9 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-/* Settings of Discord users and servers, who changed them, and the pinned posts, for commands to await. The database
- * has a thread of its own, so nothing here blocks except the constructor and
- * close(). */
+/* Settings of Discord users and servers, who changed them, the shows that users
+ * attended, and the pinned posts, for commands to await. The database has a
+ * thread of its own, so nothing here blocks except the constructor and close(). */
 export module settings;
 
 import std;
@@ -30,6 +30,11 @@ export import settings_db;
 /* How long it is recorded who changed a setting. The privacy policy at
  * mikutime.link/bot/privacy/ promises this. */
 export constexpr std::chrono::days setting_change_retention{30};
+
+/* How long it is recorded that somebody erased their data, which the policy
+ * promises too. Longer than the oldest backup is kept, or one could bring the
+ * data back. */
+export constexpr std::chrono::days erasure_retention{400};
 
 export class settings_store
 {
@@ -63,6 +68,16 @@ public:
 
     /* Forgets the changes older than setting_change_retention. Returns how many. */
     result<int> co_expire_changes();
+
+    /* As in settings_db */
+    result<std::set<std::string>> co_attended(dpp::snowflake user_id);
+    result<attendance_changes> co_set_attended(dpp::snowflake user_id, std::set<std::string> present,
+                                               std::vector<std::string> absent);
+    result<user_data> co_stored_about(dpp::snowflake user_id, std::optional<std::uint64_t> dm_channel_id);
+    result<user_data> co_erase_user(dpp::snowflake user_id, std::optional<std::uint64_t> dm_channel_id);
+
+    /* Forgets the erasures older than erasure_retention. Returns how many. */
+    result<int> co_expire_erasures();
 
     result<pin_changes> co_set_pins(dpp::snowflake channel_id, std::set<std::uint64_t> pinned, std::vector<post> recent);
     result<bool> co_set_content_hash(dpp::snowflake message_id, std::uint64_t hash);

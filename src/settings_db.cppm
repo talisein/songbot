@@ -15,8 +15,9 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-/* Settings of Discord users and servers, who changed them, and the pinned posts, in an SQLite file. Every call blocks,
- * writes until the disk has the data: commands use the module settings. Errors
+/* Settings of Discord users and servers, who changed them, the shows that users
+ * attended, and the pinned posts, in an SQLite file. Every call blocks, writes
+ * until the disk has the data: commands use the module settings. Errors
  * are thrown, SQLite's as std::system_error. */
 export module settings_db;
 
@@ -45,12 +46,30 @@ export struct pin_changes
     int unpinned = 0;
 };
 
+/* How much is stored about a user, or was erased */
+export struct user_data
+{
+    int shows = 0;
+    int settings = 0;
+    /* In the direct messages with the user */
+    int posts = 0;
+};
+
+export struct attendance_changes
+{
+    int added = 0;
+    int removed = 0;
+};
+
 export class settings_db
 {
 public:
     /* Creates the file if there is none, and adds tables and columns that are
      * new. Throws if the tables in it are otherwise not what this version
-     * expects, because sqlite_orm would drop them. */
+     * expects, because sqlite_orm would drop them.
+     *
+     * If the file is a restored backup, this repeats the erasures that were
+     * marked for it, see docs/settings-store.md. */
     explicit settings_db(const std::filesystem::path& path);
     ~settings_db();
 
@@ -67,6 +86,29 @@ public:
 
     /* Forgets who changed what before then. Returns how many changes. */
     int erase_changes_before(std::chrono::sys_seconds time);
+
+    /* The show_key()s of the shows that the user attended. Some may be of no show
+     * any more. */
+    std::set<std::string> attended(std::uint64_t user_id);
+
+    /* Adds some and removes others, and leaves the rest alone */
+    attendance_changes set_attended(std::uint64_t user_id, const std::set<std::string>& present,
+                                    const std::vector<std::string>& absent);
+
+    /* What erase_user() would erase */
+    user_data stored_about(std::uint64_t user_id, std::optional<std::uint64_t> dm_channel_id);
+
+    /* Erases all that is stored about the user, except who changed a setting:
+     * that stays for its 30 days, as the privacy policy says. THE ONLY PLACE
+     * THAT DOES THIS: a new table with user IDs has to be added here.
+     *
+     * Posts are only known by their channel, so those pinned in the direct
+     * messages with the user need its ID. That it happened is recorded, to do it
+     * again if a backup is restored. */
+    user_data erase_user(std::uint64_t user_id, std::optional<std::uint64_t> dm_channel_id, std::chrono::sys_seconds now);
+
+    /* Forgets who erased their data before then. Returns how many times. */
+    int erase_erasures_before(std::chrono::sys_seconds time);
 
     /* Whether there was one */
     bool erase(setting_scope scope, std::uint64_t owner_id, const std::string& key);

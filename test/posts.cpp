@@ -107,6 +107,21 @@ int main()
         expect(eq(threads * each, found.size()));
     };
 
+    "The posts of a channel are forgotten"_test = [] {
+        recent_posts recent;
+        recent.add({"setlist", "{}", 10, 0, {{1, 1}, {2, 2}}});
+        recent.add({"setlist", "{}", 20, 0, {{3, 1}}});
+        recent.add({"setlist", "{}", 10, 0, {{4, 1}}});
+        recent.forget_channel(10);
+        expect(recent.in_channel(10).empty());
+        expect(eq(1UZ, recent.in_channel(20).size()));
+        /* Their messages are unknown too */
+        recent.forget(1);
+        recent.forget(4);
+        recent.forget(3);
+        expect(recent.in_channel(20).empty());
+    };
+
     "The message ID is read from Discord's answer"_test = [] {
         expect(message_id_from(R"({"type":0,"id":"1234567890123456789","author":{"id":"39"}})") == 1234567890123456789u);
         expect(message_id_from(R"({"id":"18446744073709551615"})") == std::numeric_limits<std::uint64_t>::max());
