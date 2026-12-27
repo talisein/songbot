@@ -84,6 +84,18 @@ CI runs it, so there is no need to build it to add a song or concert:
 
 **RPMs from git.miku/rpms:** `magic_enum-devel`, `dpp-static` (static, with songbot's D++ patches), `uni-algo-devel` and `ut-devel` (header-only), `sqlite_orm-devel` (header-only, with a patch that its module needs for `-freflection`), and `prometheus-cpp-devel` (shared, so `songbot-runtime` has `prometheus-cpp`). There are no wraps for them: change them in their own repositories. A published version reaches CI with the next `sdk-update.yml` run, on Mondays or dispatched by hand.
 
+## The Bot's Website
+
+mikutime.link has pages about the bot that describe what this code does. They are in another repository, [talisein/mikutime](https://git.miku/talisein/mikutime) (cloned at `~/git/websites/mikutime`), and nothing updates them by itself. When a change here makes one of them wrong, say so and change it too:
+
+| Page | Update it when |
+|---|---|
+| `content/bot.md`, /bot/ | a command is added, removed or renamed, or its options change; who sees or may post an answer changes; the spoiler rules, `/config`, or the permissions that the bot needs change |
+| `content/bot-privacy.md`, /bot/privacy/ | the bot stores, logs or sends anything new, above all about users; how long something is kept, or what is in the backups, changes; the hosting changes |
+| `content/bot-terms.md`, /bot/terms/ | the license or the data sources change |
+
+The privacy policy makes promises, so **it has to be live before a change that stores something new about users is deployed**. A push to `main` deploys, here and there. Change the "In effect from" date at the top of the policy or the terms with each change. What it promises about `/config` is in `docs/settings-store.md`, "Who changed what".
+
 ## Notes
 
 `docs/` holds longer notes for people and agents. A change there alone starts no workflow, so nothing that is built or published belongs in it.
