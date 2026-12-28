@@ -566,6 +566,18 @@ int main()
         expect(get_missed_songs({}, always, true, all).empty());
     };
 
+    "The Taiwan matinee of 2016 had two other songs"_test = [] {
+        const auto shows = get_shows(ME2016TW);
+        expect(eq(shows.size(), 3uz)) << fatal;
+        for (const auto [i, day] : std::views::enumerate(std::array{false, true, false})) {
+            const auto setlist = get_setlist(shows[i]);
+            const auto has = [&](std::string_view song) { return std::ranges::contains(setlist, song, &SetlistTrack::song); };
+            expect(eq(setlist.size(), 26uz));
+            expect(has("Deep-Sea Girl") == day && has("Tokyo Teddy Bear") == day);
+            expect(has("Love is War") != day && has("Meltdown") != day);
+        }
+    };
+
     "Series can be told apart"_test = [] {
         std::set<std::string_view> titles;
         for (const auto series : magic_enum::enum_values<ConcertSeries>()) {

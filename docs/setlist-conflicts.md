@@ -80,14 +80,20 @@ This is マジカルミライ全曲一覧, a Japanese spreadsheet with the songs
 
 ### The 初音ミク Wiki has other songs
 
-Found while collecting the [costumes](costumes.md). Not looked into, and ours is unchanged.
+Found while collecting the [costumes](costumes.md). Ours is unchanged.
 
-- [ ] **Miku Expo 2014 US, position 27**: [the wiki](https://w.atwiki.jp/hmiku/pages/67131.html) ends with "letter song", we
-  with "Starduster".
-- [ ] **Miku Expo 2016 NA, positions 8 and 9**: [the wiki](https://w.atwiki.jp/hmiku/pages/67134.html) has "Common World
-  Domination" and "Deep-Sea Girl", we have "Deep-Sea Girl" and "Glass Wall".
-- [ ] **Miku Expo 2016 Taiwan, positions 8 and 12**: by [the wiki](https://w.atwiki.jp/hmiku/pages/67135.html) the matinee had
-  "Deep-Sea Girl" and "Tokyo Teddy Bear" instead of "Love is War" and "Meltdown". We have the latter two at every show.
+- [x] **Miku Expo 2014 US, position 27**: [the wiki](https://w.atwiki.jp/hmiku/pages/67131.html) ends with "letter song", we
+  with "Starduster". Ours is right: in the video, watched by you, "Starduster" follows "I'll Miku-Miku You♪", in the default
+  costume
+- [x] **Miku Expo 2016 NA, positions 8 and 9**: [the wiki](https://w.atwiki.jp/hmiku/pages/67134.html) has "Common World
+  Domination" and "Deep-Sea Girl", we have "Deep-Sea Girl" and "Glass Wall". Ours is right: in the video, watched by you, "Glass Wall" is
+  right after "Deep-Sea Girl"
+- [x] **Miku Expo 2016 Taiwan, positions 8 and 12**: by [the wiki](https://w.atwiki.jp/hmiku/pages/67135.html) the matinee had
+  "Deep-Sea Girl" and "Tokyo Teddy Bear" instead of "Love is War" and "Meltdown". We had the latter two at every show, and now have both as Day and
+  Night. [Crypton's blog](https://web.archive.org/web/20171230074955/http://blog.piapro.net/2016/11/w161128_1.html) says that the setlists
+  of the matinee and the evening differed, though not how, and the track list in a
+  [fan's video](https://www.youtube.com/watch?v=lCZwBZsMF4U), read by you, marks these two positions. That 25 June, with its
+  one show at 19:00, was like the evening of the 26th is assumed
 
 ### How many shows a day
 
