@@ -250,6 +250,9 @@ export [[nodiscard]] std::vector<live_event> get_airings(const live_event& show)
 /* The shows of a tour that have started by now, in chronological order. Only the
  * first airing of an online show. */
 export [[nodiscard]] std::vector<live_event> get_started_shows(ConcertTour tour, std::chrono::sys_seconds now);
+/* Those of these shows that played any of the tracks, in the order that the tours
+ * have in `tracks`. Each show is there once, whatever number of tracks it played. */
+export [[nodiscard]] std::vector<live_event> get_shows_played(std::span<const SetlistTrack> tracks, std::chrono::sys_seconds now);
 /* The tours with such a show that have every word of the text, or one that starts
  * with it, in their names, years, cities or venues. The best match first, then the
  * latest tour. All of them if there is no text. */
@@ -262,6 +265,9 @@ export [[nodiscard]] std::vector<ConcertTour> match_tours(std::string_view text,
  * labels aren't part of it. */
 export [[nodiscard]] std::string show_key(const live_event& show);
 export [[nodiscard]] std::optional<live_event> lookup_show(std::string_view key);
+/* An online show counts once, as its first airing. Others may be stored from when
+ * each was a show of its own. Keeps the keys that no show has. */
+export [[nodiscard]] std::set<std::string> merge_airings(const std::set<std::string>& keys);
 
 /* The day this interface was compiled, which in the container can be earlier
  * than the day the concert data was. */

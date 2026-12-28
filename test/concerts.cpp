@@ -365,6 +365,46 @@ int main()
         expect(eq("Fukuoka Night 2"s, show_name(*night)));
     };
 
+    "Shows that played a song"_test = [] {
+        const auto always = std::chrono::sys_seconds::max();
+        const auto shows_with = [](std::span<const SetlistTrack> tracks, std::chrono::sys_seconds now) {
+            return get_shows_played(tracks, now) | std::views::transform(show_key) | std::ranges::to<std::vector>();
+        };
+        expect(get_shows_played({}, always).empty());
+
+        /* Every show has the songs without a variant, and only some have the others */
+        const auto setlist = get_setlist(ME2026NA);
+        const auto common = std::ranges::find(setlist, std::optional<std::string_view>{}, &SetlistTrack::variant);
+        const auto varied = std::ranges::find(setlist, std::optional{"Set A"sv}, &SetlistTrack::variant);
+        expect(fatal(common != setlist.end() and varied != setlist.end()));
+        const auto started = get_started_shows(ME2026NA, always);
+        expect(eq(started.size(), get_shows_played(std::span(&*common, 1), always).size()));
+        const auto set_a = get_shows_played(std::span(&*varied, 1), always);
+        expect(not set_a.empty());
+        expect(lt(set_a.size(), started.size()));
+        expect(std::ranges::all_of(set_a, [&](const auto& show) { return played_at(*varied, show); }));
+
+        /* Once, though it played both */
+        const std::array both{*common, *varied};
+        expect(eq(started.size(), shows_with(both, always).size()));
+        expect(eq(started.size(), (shows_with(both, always) | std::ranges::to<std::set>()).size()));
+
+        /* Only what has started */
+        const auto first = started.front().start_time.get_sys_time();
+        expect(shows_with(both, first - 1s).empty());
+        expect(eq(1UZ, shows_with(both, first).size()));
+
+        /* One show, aired three times */
+        const auto online = get_setlist(ME2021);
+        expect(eq(1UZ, shows_with(online, always).size()));
+    };
+
+    "Airings are merged into the first"_test = [] {
+        const std::set<std::string> merged{"ME2021/2021-06-06/1", "MM2024/2024-08-18/2", "nonsense"};
+        expect(merge_airings({"ME2021/2021-06-06/1", "ME2021/2021-06-06/3", "MM2024/2024-08-18/2", "nonsense"}) == merged);
+        expect(merge_airings({}).empty());
+    };
+
     /* /attended offers them in menus, whose options can have 100 characters */
     "Tours and their shows can be told apart"_test = [] {
         std::set<std::string> labels;

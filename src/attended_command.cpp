@@ -38,7 +38,8 @@ namespace
     constexpr std::size_t max_list_size = 3000;
 
     constexpr std::string_view footer =
-        "-# Only you see this. [What I store about you](https://mikutime.link/bot/privacy/), and `/erase-my-data` deletes it.";
+        "-# Only you see this list, but public answers to your own commands, such as `/last`, may show what you attended. "
+        "[What I store about you](https://mikutime.link/bot/privacy/), and `/erase-my-data` deletes it.";
 
     /* The shows that a user attended: first the tour, then which of its shows */
     class attended_command : public iface_command
@@ -64,19 +65,6 @@ namespace
     now_in_seconds()
     {
         return std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
-    }
-
-    /* An online show counts once, as its first airing. Others may be stored from when
-     * each was a show of its own. */
-    show_keys
-    merge_airings(const show_keys& stored)
-    {
-        show_keys merged;
-        for (const auto& key : stored) {
-            const auto show = lookup_show(key);
-            merged.insert(show ? show_key(get_airings(*show).front()) : key);
-        }
-        return merged;
     }
 
     std::string

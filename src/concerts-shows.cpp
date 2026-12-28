@@ -252,6 +252,24 @@ get_started_shows(ConcertTour tour, std::chrono::sys_seconds now)
     return shows;
 }
 
+std::vector<live_event>
+get_shows_played(std::span<const SetlistTrack> tracks, std::chrono::sys_seconds now)
+{
+    std::vector<live_event> played;
+    std::set<ConcertTour> done;
+    for (const auto& track : tracks) {
+        if (!done.insert(track.concert_short_name).second) {
+            continue;
+        }
+        for (auto& show : get_started_shows(track.concert_short_name, now)) {
+            if (std::ranges::any_of(tracks, [&show](const auto& t) { return played_at(t, show); })) {
+                played.push_back(std::move(show));
+            }
+        }
+    }
+    return played;
+}
+
 std::vector<ConcertTour>
 match_tours(std::string_view text, std::chrono::sys_seconds now)
 {
@@ -299,6 +317,17 @@ lookup_show(std::string_view key)
         return std::nullopt;
     }
     return *it;
+}
+
+std::set<std::string>
+merge_airings(const std::set<std::string>& keys)
+{
+    std::set<std::string> merged;
+    for (const auto& key : keys) {
+        const auto show = lookup_show(key);
+        merged.insert(show ? show_key(get_airings(*show).front()) : key);
+    }
+    return merged;
 }
 
 /* No default, so that the compiler warns about a new tour without one */

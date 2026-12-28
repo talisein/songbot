@@ -19,6 +19,8 @@
 module commands:history;
 
 import std;
+import bot;
+import dpp;
 import songs;
 
 struct concert_history
@@ -27,5 +29,17 @@ struct concert_history
     std::string priors_text;
 };
 
-/* Without spoilers, it leaves out tours that are still running */
-concert_history build_concert_history(const Song& song, bool include_spoilers);
+/* The user of a command, and the shows they recorded with /attended */
+struct attendance
+{
+    std::string mention;
+    /* From show_key(), of first airings only */
+    std::set<std::string> shows;
+};
+
+/* Of who used the command. Nothing if they recorded no shows, or it can't be read. */
+dpp::task<std::optional<attendance>> co_attendance(const dpp::interaction_create_t& event, context* ctx);
+
+/* Without spoilers, it leaves out tours that are still running. With somebody's
+ * attendance, it says at how many shows they heard the song, and has those tours in bold. */
+concert_history build_concert_history(const Song& song, bool include_spoilers, const std::optional<attendance>& attended);

@@ -185,8 +185,11 @@ where somebody was on a date, so there is no username, server or time of recordi
 - `show_key` is from `show_key()` in the module `concerts`. `lookup_show()` finds the show, and `get_setlist(show)` what
   it played.
 - **An online show counts once**, however often it was aired: `/attended` records only the first airing. Keys of later
-  airings were stored before that rule, so use `get_airings(show).front()` before counting. `/attended` drops them when
+  airings were stored before that rule, so use `merge_airings()` before counting. `/attended` drops them when
   the user saves that tour.
+- **`/last` and `/lastp` show some of it in public**: which tours the user who asks heard the song on, and at how many
+  shows (`co_attendance()` in `src/history.cpp`). The privacy policy allows that in the public answers to a user's own
+  commands, never in those to somebody else's. A spoiler must not show either: count only what the spoiler filter left.
 - **A key may be of no show any more**, if the data was corrected. `/attended` says how many there are, and keeps them.
   Don't delete them: the correction may have been wrong, or they can be converted.
 
