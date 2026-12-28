@@ -29,8 +29,6 @@ import songs;
 
 namespace
 {
-    constexpr std::size_t max_never_heard = 10;
-
     /* What the user heard at the shows they recorded with /attended */
     class mystats_command : public iface_command
     {
@@ -56,7 +54,7 @@ namespace
     std::string
     describe(const attendance_stats& stats, std::string_view mention)
     {
-        std::string text = std::format("## Concerts of {}\n", mention);
+        std::string text = std::format("**{}'s concert stats:**\n", mention);
         text += std::format("{} in {}", counted(stats.shows, "show", "shows"), counted(stats.tours, "tour", "tours"));
         if (stats.cities) {
             text += std::format(" and {}", counted(stats.cities, "city", "cities"));
@@ -69,12 +67,6 @@ namespace
                                 100 * stats.different_songs / stats.songs_ever_played, stats.songs_ever_played);
             for (const auto& [singer, count] : stats.singers) {
                 text += std::format("{} {}\n", singer_to_emoji(singer), count);
-            }
-            if (!stats.never_heard.empty()) {
-                text += "\n**Most played songs never heard**\n";
-                for (const auto& [i, plays] : stats.never_heard | std::views::take(max_never_heard) | std::views::enumerate) {
-                    text += std::format("{}. `{}` {}\n", i + 1, counted(plays.shows, "show", "shows"), plays.song);
-                }
             }
         }
         if (stats.spoiler_shows) {

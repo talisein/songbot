@@ -45,16 +45,6 @@ namespace
         prometheus::Counter* success_counter;
         prometheus::Counter* failure_counter;
     };
-
-    /* "Miku Expo 2025, Seoul Day 2". Unlike show_label(), it doesn't number the
-     * airings of an online show. */
-    std::string
-    describe(const live_event& show)
-    {
-        const auto title = tour_title(show.tour);
-        const auto name = show_name(show);
-        return name == title ? name : std::format("{}, {}", title, name);
-    }
 }
 
 mydebuts_command::mydebuts_command(context& ctx) noexcept :
@@ -86,9 +76,9 @@ mydebuts_command::on_slashcommand(const dpp::slashcommand_t event)
     }
 
     const auto make_page = [&debuts](std::size_t start_idx) {
-        auto text = std::format("## Live debuts you attended\n{} {}\n\n", debuts.size(), debuts.size() == 1 ? "song" : "songs");
+        auto text = std::format("**Live debuts you attended:** {} {}\n\n", debuts.size(), debuts.size() == 1 ? "song" : "songs");
         for (const auto& [song, show] : debuts | std::views::drop(start_idx) | std::views::take(step)) {
-            text += std::format("- {}\n  -# {:%F}, {}\n", song, show.start_time.get_local_time(), describe(show));
+            text += std::format("- {}\n  -# {}\n", song, tour_label(show.tour));
         }
         return text;
     };

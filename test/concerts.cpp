@@ -429,7 +429,7 @@ int main()
             expect(eq(0UZ, stats.different_songs));
             expect(stats.singers.empty());
             expect(gt(stats.songs_ever_played, 0UZ));
-            expect(eq(stats.songs_ever_played, stats.never_heard.size()));
+            expect(eq(stats.songs_ever_played, get_missed_songs(keys, always, true).size()));
             expect(get_attended_debuts(keys, always).empty());
         }
     };
@@ -444,8 +444,9 @@ int main()
         expect(eq(1UZ, one.cities));
         expect(eq(sung.size(), one.songs_heard));
         expect(eq(sung.size(), one.different_songs));
-        expect(eq(one.songs_ever_played, one.different_songs + one.never_heard.size()));
-        expect(std::ranges::is_sorted(one.never_heard, std::greater{}, &song_plays::shows));
+        const auto missed = get_missed_songs({show_key(show)}, always, true);
+        expect(eq(one.songs_ever_played, one.different_songs + missed.size()));
+        expect(std::ranges::is_sorted(missed, std::greater{}, &song_plays::shows));
         expect(std::ranges::is_sorted(one.singers, std::greater{}, &std::pair<Singer, std::size_t>::second));
 
         /* A duet is there for each singer */
@@ -483,7 +484,8 @@ int main()
         const auto stats = get_attendance_stats({show_key(kodo)}, always, true);
         expect(eq(sung_at(kodo).size(), stats.songs_heard));
         expect(lt(stats.songs_heard, get_setlist(kodo).size()));
-        expect(std::ranges::none_of(stats.never_heard, [](const auto& p) { return p.song.singer == NO_VIRTUAL_SINGER; }));
+        const auto missed = get_missed_songs({show_key(kodo)}, always, true);
+        expect(std::ranges::none_of(missed, [](const auto& p) { return p.song.singer == NO_VIRTUAL_SINGER; }));
 
         /* One show, aired three times */
         const auto online = get_attendance_stats({"ME2021/2021-06-06/1", "ME2021/2021-06-06/3"}, always, true);
@@ -518,7 +520,7 @@ int main()
         }
         const auto stats = get_attendance_stats(keys, always, true);
         expect(eq(stats.songs_ever_played, stats.different_songs));
-        expect(stats.never_heard.empty());
+        expect(get_missed_songs(keys, always, true).empty());
 
         const auto debuts = get_attended_debuts(keys, always);
         expect(eq(stats.songs_ever_played, debuts.size()));
@@ -528,6 +530,47 @@ int main()
         }
         expect(std::ranges::is_sorted(debuts, std::greater{}, [](const auto& d) { return d.show.start_time.get_sys_time(); }));
 
+    };
+
+    "Missed songs without a series"_test = [=] {
+        using name = std::pair<std::string_view, std::string_view>;
+        std::map<name, std::size_t> elsewhere;
+        std::set<name> in_china;
+        for (const auto tour : magic_enum::enum_values<ConcertTour>()) {
+            for (const auto& show : get_started_shows(tour, always)) {
+                for (const auto& song : sung_at(show)) {
+                    if (lookup_concert(tour)->series == MIKU_WITH_YOU) {
+                        in_china.insert(song);
+                    } else {
+                        ++elsewhere[song];
+                    }
+                }
+            }
+        }
+
+        const auto missed = get_missed_songs({}, always, true, {MIKU_WITH_YOU});
+        expect(eq(elsewhere.size(), missed.size()));
+        expect(lt(missed.size(), get_missed_songs({}, always, true).size()));
+        for (const auto& [song, shows] : missed) {
+            expect(eq(elsewhere[{song.name, song.producer}], shows)) << song.name;
+        }
+
+        /* What was heard in China was heard, though its shows don't count */
+        const auto show = get_started_shows(MWY2024, always).front();
+        const auto heard = sung_at(show);
+        const auto rest = get_missed_songs({show_key(show)}, always, true, {MIKU_WITH_YOU});
+        expect(lt(rest.size(), missed.size()));
+        expect(std::ranges::none_of(rest, [&](const auto& p) { return heard.contains({p.song.name, p.song.producer}); }));
+
+        const auto all = magic_enum::enum_values<ConcertSeries>() | std::ranges::to<std::set>();
+        expect(get_missed_songs({}, always, true, all).empty());
+    };
+
+    "Series can be told apart"_test = [] {
+        std::set<std::string_view> titles;
+        for (const auto series : magic_enum::enum_values<ConcertSeries>()) {
+            expect(titles.insert(series_title(series)).second) << magic_enum::enum_name(series);
+        }
     };
 
     "A debut counts at any show of its tour"_test = [=] {

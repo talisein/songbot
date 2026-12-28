@@ -330,6 +330,29 @@ merge_airings(const std::set<std::string>& keys)
     return merged;
 }
 
+/* No default, so that the compiler warns about a new series without one */
+std::string_view
+series_title(ConcertSeries series)
+{
+    switch (series) {
+        case MIKUFES:          return "Miku FES";
+        case MIKUSGIVINGS_DAY: return "39's Giving Day";
+        case MIKUNOPOLIS:      return "Mikunopolis";
+        case MIKU_EXPO:        return "Miku Expo";
+        case MAGICAL_MIRAI:    return "Magical Mirai";
+        case SNOW_MIKU:        return "Snow Miku";
+        case MIKUPA:           return "MikuPa";
+        case MIKU_WITH_YOU:    return "Miku With You";
+        case JAPAN_TOUR:       return "Japan Tour";
+        case KODO:             return "Miku x Kodo";
+        case ANNIVERSARY:      return "Anniversaries";
+        case NICONICO:         return "Niconico";
+        case GALAXY:           return "Galaxy Live";
+        case NO_SERIES:        return "Other concerts";
+    }
+    return magic_enum::enum_name(series);
+}
+
 /* No default, so that the compiler warns about a new tour without one */
 std::string_view
 tour_title(ConcertTour tour)

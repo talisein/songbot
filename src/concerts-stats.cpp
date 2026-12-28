@@ -138,13 +138,36 @@ get_attendance_stats(const std::set<std::string>& attended, std::chrono::sys_sec
     for (const auto& [song, shows] : heard) {
         stats.songs_heard += shows;
     }
-    for (const auto& [song, shows] : played) {
-        if (!heard.contains(song)) {
-            stats.never_heard.emplace_back(songs[song], shows);
+    return stats;
+}
+
+std::vector<song_plays>
+get_missed_songs(const std::set<std::string>& attended, std::chrono::sys_seconds now, bool include_spoilers,
+                 const std::set<ConcertSeries>& without)
+{
+    std::map<song_index, std::size_t> played;
+    std::set<song_index> heard;
+    for (const auto& [show, was_there, songs_played] : all_started_shows(attended, now)) {
+        if (was_there) {
+            heard.insert_range(songs_played);
+        }
+        const auto concert = lookup_concert(show.tour);
+        if ((concert && without.contains(concert->series)) ||
+            (!include_spoilers && !is_past_spoiler_window(SetlistTrack{.concert_short_name = show.tour}))) {
+            continue;
+        }
+        for (const auto song : songs_played) {
+            ++played[song];
         }
     }
-    std::ranges::stable_sort(stats.never_heard, std::greater{}, &song_plays::shows);
-    return stats;
+    std::vector<song_plays> missed;
+    for (const auto& [song, shows] : played) {
+        if (!heard.contains(song)) {
+            missed.emplace_back(songs[song], shows);
+        }
+    }
+    std::ranges::stable_sort(missed, std::greater{}, &song_plays::shows);
+    return missed;
 }
 
 std::vector<live_debut>

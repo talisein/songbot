@@ -233,6 +233,8 @@ export [[nodiscard]] bool played_at(const SetlistTrack& track, const live_event&
 /* In the order of the table, which isn't always that of the positions */
 export [[nodiscard]] std::vector<SetlistTrack> get_setlist(const live_event& show);
 
+/* For people, e.g. "Miku Expo" */
+export [[nodiscard]] std::string_view series_title(ConcertSeries series);
 /* For people, e.g. "Miku Expo 2025" */
 export [[nodiscard]] std::string_view tour_title(ConcertTour tour);
 /* The same, with the cities if other tours have the same title: "MikuPa 2011, Tokyo" */
@@ -269,12 +271,6 @@ export [[nodiscard]] std::optional<live_event> lookup_show(std::string_view key)
  * each was a show of its own. Keeps the keys that no show has. */
 export [[nodiscard]] std::set<std::string> merge_airings(const std::set<std::string>& keys);
 
-export struct song_plays
-{
-    Song song;
-    std::size_t shows;
-};
-
 /* What somebody heard at the shows they attended. A song counts once for each show
  * that played it, and only if it has a virtual singer. */
 export struct attendance_stats
@@ -290,8 +286,6 @@ export struct attendance_stats
     /* A duet counts for each singer. Whoever was heard most is first, and who
      * wasn't heard is left out. */
     std::vector<std::pair<Singer, std::size_t>> singers;
-    /* Those played at the most shows first */
-    std::vector<song_plays> never_heard;
     /* Attended, but left out of all of the above as spoilers */
     std::size_t spoiler_shows = 0;
 };
@@ -300,6 +294,20 @@ export struct attendance_stats
  * leaves out tours that are still running. */
 export [[nodiscard]] attendance_stats
 get_attendance_stats(const std::set<std::string>& attended, std::chrono::sys_seconds now, bool include_spoilers);
+
+export struct song_plays
+{
+    Song song;
+    std::size_t shows;
+};
+
+/* The songs heard at none of these shows, those played at the most shows first. Only
+ * songs with a virtual singer. Shows of the series in `without` don't count as playing a
+ * song, but a song heard there was heard. Without spoilers, the same goes for tours
+ * that are still running. */
+export [[nodiscard]] std::vector<song_plays>
+get_missed_songs(const std::set<std::string>& attended, std::chrono::sys_seconds now, bool include_spoilers,
+                 const std::set<ConcertSeries>& without = {});
 
 export struct live_debut
 {
