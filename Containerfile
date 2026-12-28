@@ -11,7 +11,8 @@ WORKDIR /scratch
 # few sources that import :setlists, while everything else, the bot's own
 # sources included, builds and gets cached in this layer. `-k 0` lets it keep
 # going; that keeps the target list from needing upkeep, at the cost of a
-# deliberately "failing" ninja run.
+# deliberately "failing" ninja run. The grep shows only ninja's progress, not the
+# errors, which are expected.
 #
 # They are a static_assert and not an #error because Meson preprocesses every
 # source for its imports before compiling any of a target, and an #error would
@@ -30,7 +31,7 @@ RUN placeholder='static_assert(false, "placeholder: the real file is copied in a
     printf '%s\n' 'module concerts;' 'import std;' "$placeholder" \
       > src/concerts-schedule.cpp && \
     meson-with-modules setup build --prefix /app -Dcpp_std=c++26 --buildtype=release && \
-    (ninja -C build -k 0 > /dev/null 2>&1 || true)
+    (ninja -C build -k 0 2>&1 | grep --line-buffered '^\[' || true)
 
 # Stage two. The touch makes the real files newer than everything in the
 # cached build/ whatever mtime COPY gave them, so ninja rebuilds them and
