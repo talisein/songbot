@@ -3,6 +3,7 @@ import boost.ut;
 import nlohmann.json;
 import songs;
 import concerts;
+import costumes;
 import games;
 
 #include "export_json.hpp"
@@ -24,8 +25,8 @@ int main()
     }
 
     "Every file parses and carries the schema version"_test = [&] {
-        expect(eq(6UZ, files.size()));
-        expect(eq(5UZ, parsed.size()));
+        expect(eq(7UZ, files.size()));
+        expect(eq(6UZ, parsed.size()));
         for (const auto& [name, j] : parsed) {
             expect(eq(export_json::schema_version, j.at("schema_version").get<int>())) << name;
             expect(j.at("data").is_array()) << name;
@@ -42,6 +43,7 @@ int main()
         expect(eq(songs.size(), parsed["songs.json"]["data"].size()));
         expect(eq(concerts.size(), parsed["concerts.json"]["data"].size()));
         expect(eq(get_live_events().size(), parsed["events.json"]["data"].size()));
+        expect(eq(costumes.size(), parsed["costumes.json"]["data"].size()));
         expect(eq(diva_tracks.size(), parsed["diva.json"]["data"].size()));
         expect(eq(sekai_tracks.size(), parsed["sekai.json"]["data"].size()));
 
@@ -110,6 +112,65 @@ int main()
         const auto& first = me14in->at("setlist").at(0);
         expect(eq(1, first.at("pos").get<int>()));
         expect(first.contains("song_vocadb_id"));
+    };
+
+    "Tracks say who wore what"_test = [&] {
+        std::set<std::string> ids;
+        for (const auto& c : parsed["costumes.json"]["data"]) {
+            const auto id = c.at("id").get<std::string>();
+            expect(!id.empty() && ids.insert(id).second) << id;
+        }
+
+        std::size_t worn = 0;
+        for (const auto& c : parsed["concerts.json"]["data"]) {
+            for (const auto& t : c.at("setlist")) {
+                /* Left out rather than empty, like the other optional fields */
+                if (!t.contains("costumes"))
+                    continue;
+                expect(!t.at("costumes").empty());
+                for (const auto& id : t.at("costumes")) {
+                    ++worn;
+                    expect(ids.contains(id.get<std::string>())) << id.dump();
+                }
+            }
+        }
+        std::size_t expected = 0;
+        for (const auto& t : setlists)
+            expected += t.costumes.size();
+        expect(eq(expected, worn));
+        expect(gt(worn, 0UZ));
+    };
+
+    "Costumes"_test = [&] {
+        const auto& c = parsed["costumes.json"]["data"];
+        auto honey_whip = std::ranges::find_if(c, [](const json& j) { return j.at("name") == "Honey Whip"; });
+        expect(fatal(honey_whip != c.end()));
+        expect(eq("MIKU_HONEY_WHIP"s, honey_whip->at("id").get<std::string>()));
+        expect(eq("Miku"s, honey_whip->at("singer").get<std::string>()));
+        expect(eq("ハニーウィップ"s, honey_whip->at("jp_name").get<std::string>()));
+        expect(eq("PROJECT_DIVA"s, honey_whip->at("origin").get<std::string>()));
+        expect(honey_whip->at("page_url").get<std::string>().starts_with("https://"));
+    };
+
+    "The pictures are those that costumes.json refers to"_test = [&] {
+        std::set<std::string> pictures;
+        for (const auto& p : export_json::export_pictures())
+            expect(!p.data.empty() && pictures.insert(p.name).second) << p.name;
+
+        std::set<std::string> used;
+        for (const auto& c : parsed["costumes.json"]["data"]) {
+            if (!c.contains("picture"))
+                continue;
+            const auto name = c.at("picture").get<std::string>();
+            used.insert(name);
+            /* The server tells the type by the extension */
+            expect(std::ranges::any_of(std::array{".webp"sv, ".jpeg"sv, ".png"sv},
+                                       [&](auto ext) { return name.ends_with(ext); })) << name;
+            const auto width = c.value("picture_width", 0), height = c.value("picture_height", 0);
+            expect(width > 50 && width < 5000 && height > 50 && height < 5000) << name;
+        }
+        expect(used == pictures);
+        expect(gt(used.size(), 0UZ));
     };
 
     "Singers are an array of names"_test = [&] {

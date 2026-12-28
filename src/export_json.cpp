@@ -21,6 +21,8 @@ import nlohmann.json;
 import magic_enum;
 import songs;
 import concerts;
+import costumes;
+import costumes.pictures;
 import games;
 import vocadb;
 
@@ -110,6 +112,8 @@ json export_concerts()
             auto song = std::ranges::find_if(songs, [&t](const Song& s) { return exact_song_track_match(s, t); });
             if (song != std::ranges::end(songs))
                 set_opt(track, "song_vocadb_id", song->vocadb_id);
+            for (const auto costume : t.costumes)
+                track["costumes"].push_back(magic_enum::enum_name(costume));
             setlist.push_back(std::move(track));
         }
         j["setlist"] = std::move(setlist);
@@ -250,6 +254,81 @@ json export_sekai()
     return wrap(std::move(arr));
 }
 
+struct image_size
+{
+    unsigned width;
+    unsigned height;
+};
+
+/* From the header of a WebP, JPEG or PNG, so that a page can reserve the space
+ * before the picture has loaded. Nothing if it isn't understood. */
+std::optional<image_size> picture_size(std::span<const std::uint8_t> data)
+{
+    const auto has = [&](std::size_t pos, std::string_view text) {
+        return pos + text.size() <= data.size()
+            && std::ranges::equal(data.subspan(pos, text.size()), text, {}, {},
+                                  [](char c) { return static_cast<std::uint8_t>(c); });
+    };
+    const auto big16 = [&](std::size_t pos) -> unsigned { return data[pos] << 8 | data[pos + 1]; };
+    const auto little16 = [&](std::size_t pos) -> unsigned { return data[pos] | data[pos + 1] << 8; };
+
+    if (data.size() < 30)
+        return std::nullopt;
+    if (has(0, "\x89PNG") && has(12, "IHDR"))
+        return image_size{big16(16) << 16 | big16(18), big16(20) << 16 | big16(22)};
+    if (has(0, "RIFF") && has(8, "WEBP")) {
+        if (has(12, "VP8X"))
+            return image_size{(little16(24) | data[26] << 16) + 1, (little16(27) | data[29] << 16) + 1};
+        if (has(12, "VP8L")) {
+            const auto bits = little16(21) | little16(23) << 16;
+            return image_size{(bits & 0x3fff) + 1, (bits >> 14 & 0x3fff) + 1};
+        }
+        if (has(12, "VP8 "))
+            return image_size{little16(26) & 0x3fff, little16(28) & 0x3fff};
+    }
+    if (has(0, "\xff\xd8")) {
+        for (std::size_t pos = 2; pos + 9 <= data.size() && data[pos] == 0xff; pos += 2 + big16(pos + 2)) {
+            const auto marker = data[pos + 1];
+            /* A start of frame. The other three in the range are tables. */
+            if (marker >= 0xc0 && marker <= 0xcf && marker != 0xc4 && marker != 0xc8 && marker != 0xcc)
+                return image_size{big16(pos + 7), big16(pos + 5)};
+        }
+    }
+    return std::nullopt;
+}
+
+/* The name is the hash of the URL that it is from, so another picture gets
+ * another address and the pictures can be cached for long */
+std::string picture_path(const costume_picture& picture)
+{
+    return std::format("costumes/{:016x}.{}", picture.key, picture.file_ext);
+}
+
+json export_costumes()
+{
+    auto arr = json::array();
+    for (const auto& c : costumes) {
+        json j;
+        j["id"] = magic_enum::enum_name(c.id);
+        j["singer"] = magic_enum::enum_name(c.singer);
+        j["name"] = c.name;
+        if (!c.name_ja.empty())
+            j["jp_name"] = c.name_ja;
+        j["origin"] = magic_enum::enum_name(c.origin);
+        j["page_url"] = c.page_url;
+        /* Only our own copy, so that nobody hotlinks the original */
+        if (const auto* picture = find_costume_picture(c.id)) {
+            j["picture"] = picture_path(*picture);
+            if (const auto size = picture_size(picture->data)) {
+                j["picture_width"] = size->width;
+                j["picture_height"] = size->height;
+            }
+        }
+        arr.push_back(std::move(j));
+    }
+    return wrap(std::move(arr));
+}
+
 std::string dump(const json& j)
 {
     return j.dump(1, '\t') + '\n';
@@ -265,10 +344,25 @@ std::vector<file> export_all()
         {"songs.json",    dump(export_songs())},
         {"concerts.json", dump(export_concerts())},
         {"events.json",   dump(export_events())},
+        {"costumes.json", dump(export_costumes())},
         {"diva.json",     dump(export_diva())},
         {"sekai.json",    dump(export_sekai())},
         {"shows.inc",     export_shows_inc()},
     };
+}
+
+std::vector<picture> export_pictures()
+{
+    /* A map because costumes may share a picture */
+    std::map<std::string, std::span<const std::uint8_t>> pictures;
+    for (const auto& c : costumes) {
+        if (const auto* p = find_costume_picture(c.id))
+            pictures.emplace(picture_path(*p), p->data);
+    }
+    std::vector<picture> out;
+    for (const auto& [name, data] : pictures)
+        out.emplace_back(name, data);
+    return out;
 }
 
 }

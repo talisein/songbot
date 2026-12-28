@@ -36,4 +36,14 @@ struct file
  * source data always produces byte-identical files. */
 std::vector<file> export_all();
 
+struct picture
+{
+    /* As in costumes.json, e.g. "costumes/c54c9909eee576be.webp" */
+    std::string name;
+    std::span<const std::uint8_t> data;
+};
+
+/* The pictures that costumes.json refers to */
+std::vector<picture> export_pictures();
+
 }

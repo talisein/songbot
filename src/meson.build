@@ -201,7 +201,7 @@ vocadb_queries_lib = static_library('vocadb_queries',
 # vocadb_lib: publish-data CI then skips the release_events and localvoid
 # compiles.
 export_json_exe = executable('songbot-export-json', ['export_json_main.cpp', 'export_json.cpp'],
-    link_with: [concerts_lib, vocadb_songs_lib, json_lib],
+    link_with: [concerts_lib, costume_pictures_lib, vocadb_songs_lib, json_lib],
     dependencies: [std_dep],
     link_args: ['-lstdc++exp'],
 )

@@ -28,7 +28,7 @@ project_diva_test = executable('project_diva_test', 'project_diva.cpp',
 test('project_diva', project_diva_test, args: [ut_args])
 
 export_json_test = executable('export_json_test', ['export_json.cpp', '../src/export_json.cpp'],
-                              link_with: [ut_lib, concerts_lib, json_lib, vocadb_songs_lib],
+                              link_with: [ut_lib, concerts_lib, costume_pictures_lib, json_lib, vocadb_songs_lib],
                               dependencies: [std_dep],
                               include_directories: include_directories('../src'),
                               install: get_option('install_tests'))

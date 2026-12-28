@@ -39,7 +39,7 @@
 </head>
 <body>
 <h1>Concert Data</h1>
-<p class="lede">This site stores static reference data about Hatsune Miku live concerts: songs, setlists, upcoming shows and rhythm-game track lists. It has no API, only the JSON files below, regenerated from <a href="https://github.com/talisein/songbot">songbot</a> whenever its data changes.</p>
+<p class="lede">This site stores static reference data about Hatsune Miku live concerts: songs, setlists, upcoming shows and rhythm-game track lists. It has no API, only the files below, regenerated from <a href="https://github.com/talisein/songbot">songbot</a> whenever its data changes.</p>
 
 <p>Every file has the same envelope:</p>
 <pre><code>{ "schema_version": 1, "data": [ ... ] }</code></pre>
@@ -87,6 +87,7 @@
   <tr><td><code>setlist[].remix</code></td><td>string <span class="opt">optional</span></td><td>e.g. <code>-Reloaded-</code></td></tr>
   <tr><td><code>setlist[].remix_id</code></td><td>integer <span class="opt">optional</span></td><td>VocaDB id of the remix</td></tr>
   <tr><td><code>setlist[].song_vocadb_id</code></td><td>integer <span class="opt">optional</span></td><td>The matched song's <code>vocadb_id</code>, for joining</td></tr>
+  <tr><td><code>setlist[].costumes</code></td><td>string[] <span class="opt">optional</span></td><td>What was worn, as <a href="#costumes">costumes</a>' <code>id</code>. A singer without one was in the default costume, or it isn't known.</td></tr>
 </table>
 <pre><code>{
   "date": "2026-04-12",
@@ -101,6 +102,31 @@
     { "pos": 2, "song": "Kimagure Mercy", "song_vocadb_id": 121935, "variant": "Set A" },
     { "pos": 2, "song": "2D Dream Fever", "song_vocadb_id": 9376, "variant": "Set B" }
   ]
+}</code></pre>
+
+<h2 id="costumes"><a href="costumes.json">/costumes.json</a></h2>
+<p>The costumes that the singers wore at the concerts, apart from the default ones. Mostly from the <a href="https://w.atwiki.jp/hmiku/pages/72881.html">初音ミク Wiki</a>, which is made by fans. Some have not been worn yet.</p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+  <tr><td><code>id</code></td><td>string</td><td>Unique key, e.g. <code>MIKU_HONEY_WHIP</code>. Used by <a href="#concerts">setlists</a>.</td></tr>
+  <tr><td><code>singer</code></td><td>string</td><td>One, as in <code>songs[].singers</code></td></tr>
+  <tr><td><code>name</code></td><td>string</td><td>English name. Two singers can have costumes of the same name.</td></tr>
+  <tr><td><code>jp_name</code></td><td>string <span class="opt">optional</span></td><td>Japanese name, if there is another</td></tr>
+  <tr><td><code>origin</code></td><td>string</td><td><code>PROJECT_DIVA</code> (a module of the games), <code>KEY_VISUAL</code>, <code>MUSIC_VIDEO</code>, <code>CONCERT</code>, <code>CONTEST</code></td></tr>
+  <tr><td><code>page_url</code></td><td>string</td><td>A page about it, which credits the picture</td></tr>
+  <tr><td><code>picture</code></td><td>string <span class="opt">optional</span></td><td>Our copy of a picture, relative to this file. A changed picture gets another name. The pictures belong to their owners.</td></tr>
+  <tr><td><code>picture_width</code>, <code>picture_height</code></td><td>integer <span class="opt">optional</span></td><td>In pixels</td></tr>
+</table>
+<pre><code>{
+  "id": "MIKU_HONEY_WHIP",
+  "jp_name": "ハニーウィップ",
+  "name": "Honey Whip",
+  "origin": "PROJECT_DIVA",
+  "page_url": "https://project-diva.fandom.com/wiki/Honey_Whip",
+  "picture": "costumes/894513fc22f00f30.webp",
+  "picture_height": 725,
+  "picture_width": 445,
+  "singer": "Miku"
 }</code></pre>
 
 <h2 id="events"><a href="events.json">/events.json</a></h2>

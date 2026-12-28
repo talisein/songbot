@@ -20,8 +20,22 @@ import std;
 
 #include "export_json.hpp"
 
-/* Writes the published JSON datasets (see site/static/index.html) into the
- * given directory, creating it if needed. */
+namespace {
+
+bool write_file(const std::filesystem::path& path, const char* data, std::size_t size)
+{
+    std::ofstream out{path, std::ios::binary};
+    out.write(data, static_cast<std::streamsize>(size));
+    if (out.flush())
+        return true;
+    std::println(std::cerr, "failed to write {}", path.string());
+    return false;
+}
+
+} // namespace
+
+/* Writes the published datasets (see site/static/index.html) and the pictures
+ * of the costumes into the given directory, creating it if needed. */
 int main(int argc, char** argv)
 {
     if (argc != 2) {
@@ -33,13 +47,18 @@ int main(int argc, char** argv)
 
     for (const auto& f : export_json::export_all()) {
         const auto path = outdir / f.name;
-        std::ofstream out{path, std::ios::binary};
-        out << f.contents;
-        if (!out.flush()) {
-            std::println(std::cerr, "failed to write {}", path.string());
+        if (!write_file(path, f.contents.data(), f.contents.size()))
             return 1;
-        }
         std::println("wrote {} ({} bytes)", path.string(), f.contents.size());
     }
+
+    const auto pictures = export_json::export_pictures();
+    for (const auto& p : pictures) {
+        const auto path = outdir / p.name;
+        std::filesystem::create_directories(path.parent_path());
+        if (!write_file(path, reinterpret_cast<const char*>(p.data.data()), p.data.size()))
+            return 1;
+    }
+    std::println("wrote {} pictures of costumes", pictures.size());
     return 0;
 }
