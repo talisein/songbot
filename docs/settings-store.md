@@ -316,5 +316,7 @@ operation; `db_metrics` is the bot's.
   threads, block every scrape if the database hangs, and could outlive the store.
 - Look each metric up once, at startup: `Family::Add` takes a lock that scrapes hold too.
 - Never use an ID or a free-form key as a label.
-- **Alerts, not set up yet:** the oldest operation is over 30 s old; any `CORRUPT`, `NOTADB`, `FULL`, `IOERR` or `READONLY`; the
-  check failed or is over two days old; the WAL stays above 64 MB for 30 minutes.
+- **Alerts:** the oldest operation is over 30 s old; any `CORRUPT`, `NOTADB`, `FULL`, `IOERR` or `READONLY`; the
+  check failed or is over two days old; the WAL stays above 64 MB for 30 minutes; the bot runs without its database.
+  They are the `SongbotDatabase*` rules in the repository `mksystem`, `luka/etc/prometheus/rules/39music.yml`. Change
+  them with the names here.
