@@ -247,34 +247,89 @@ constexpr std::array costume_pic_f46f4a90735b725b = std::to_array<std::uint8_t>(
     #embed "costume_pic_f46f4a90735b725b"
 });
 
-/* https://static.wikia.nocookie.net/project-diva/images/b/ba/Module_216.png/revision/latest */
-constexpr std::array costume_pic_d10c53c7d8c83b4e = std::to_array<std::uint8_t>({
-    #embed "costume_pic_d10c53c7d8c83b4e"
+/* https://static.wikia.nocookie.net/project-diva/images/2/21/Module_191.png/revision/latest */
+constexpr std::array costume_pic_f39f83f98aaa4e32 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_f39f83f98aaa4e32"
 });
 
-/* https://static.wikia.nocookie.net/project-diva/images/7/77/Module_223.png/revision/latest */
-constexpr std::array costume_pic_c3976e49738edef0 = std::to_array<std::uint8_t>({
-    #embed "costume_pic_c3976e49738edef0"
+/* https://snowmiku.com/images/about/design_2012.jpg */
+constexpr std::array costume_pic_d24935e0506cb61d = std::to_array<std::uint8_t>({
+    #embed "costume_pic_d24935e0506cb61d"
 });
 
-/* https://static.wikia.nocookie.net/project-diva/images/c/c8/Module_226.png/revision/latest */
-constexpr std::array costume_pic_bd8e6bd7428c72e8 = std::to_array<std::uint8_t>({
-    #embed "costume_pic_bd8e6bd7428c72e8"
+/* https://snowmiku.com/images/about/design_2013.jpg */
+constexpr std::array costume_pic_a94b6cd25d2723ae = std::to_array<std::uint8_t>({
+    #embed "costume_pic_a94b6cd25d2723ae"
 });
 
-/* https://static.wikia.nocookie.net/project-diva/images/b/bd/Module_228.png/revision/latest */
-constexpr std::array costume_pic_8faf4b07a342440a = std::to_array<std::uint8_t>({
-    #embed "costume_pic_8faf4b07a342440a"
+/* https://snowmiku.com/images/about/design_2014.jpg */
+constexpr std::array costume_pic_623946a95921eac3 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_623946a95921eac3"
 });
 
-/* https://static.wikia.nocookie.net/project-diva/images/c/c4/Module_234.png/revision/latest */
-constexpr std::array costume_pic_831377cb335ff8e7 = std::to_array<std::uint8_t>({
-    #embed "costume_pic_831377cb335ff8e7"
+/* https://snowmiku.com/images/about/design_2015.jpg */
+constexpr std::array costume_pic_17a8ffb3b6281694 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_17a8ffb3b6281694"
 });
 
-/* https://static.wikia.nocookie.net/project-diva/images/a/a7/Module_233.png/revision/latest */
-constexpr std::array costume_pic_dbd504c929354ff5 = std::to_array<std::uint8_t>({
-    #embed "costume_pic_dbd504c929354ff5"
+/* https://snowmiku.com/images/about/design_2016.jpg */
+constexpr std::array costume_pic_cd4ceacf1b660ce9 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_cd4ceacf1b660ce9"
+});
+
+/* https://snowmiku.com/images/about/design_2017.jpg */
+constexpr std::array costume_pic_dc3aa3d492f3e4da = std::to_array<std::uint8_t>({
+    #embed "costume_pic_dc3aa3d492f3e4da"
+});
+
+/* https://snowmiku.com/images/about/design_2018.jpg */
+constexpr std::array costume_pic_c8874b03b886713f = std::to_array<std::uint8_t>({
+    #embed "costume_pic_c8874b03b886713f"
+});
+
+/* https://snowmiku.com/images/about/design_2019.jpg */
+constexpr std::array costume_pic_0aaea40e65dad2f0 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_0aaea40e65dad2f0"
+});
+
+/* https://snowmiku.com/images/about/design_2020.jpg */
+constexpr std::array costume_pic_c762f6e1250a670c = std::to_array<std::uint8_t>({
+    #embed "costume_pic_c762f6e1250a670c"
+});
+
+/* https://snowmiku.com/images/about/design_2021.jpg */
+constexpr std::array costume_pic_0ef97dd6c57c9ddb = std::to_array<std::uint8_t>({
+    #embed "costume_pic_0ef97dd6c57c9ddb"
+});
+
+/* https://snowmiku.com/images/about/design_2022.jpg */
+constexpr std::array costume_pic_b63297e2e5e05692 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_b63297e2e5e05692"
+});
+
+/* https://snowmiku.com/images/about/design_2023.jpg */
+constexpr std::array costume_pic_527820f088d6a341 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_527820f088d6a341"
+});
+
+/* https://snowmiku.com/images/about/design_2024.jpg */
+constexpr std::array costume_pic_91c9c40a0a1bee60 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_91c9c40a0a1bee60"
+});
+
+/* https://snowmiku.com/images/about/design_2025.jpg */
+constexpr std::array costume_pic_a767a8ec44c8e5af = std::to_array<std::uint8_t>({
+    #embed "costume_pic_a767a8ec44c8e5af"
+});
+
+/* https://snowmiku.com/images/about/design_2026.jpg */
+constexpr std::array costume_pic_02806404b4081f26 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_02806404b4081f26"
+});
+
+/* https://snowmiku.com/images/about/design_2027.webp */
+constexpr std::array costume_pic_21f4623ef8a34154 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_21f4623ef8a34154"
 });
 
 /* https://static.wikia.nocookie.net/project-diva/images/7/76/Module_13.png/revision/latest */
@@ -320,6 +375,201 @@ constexpr std::array costume_pic_401604c3e9560ce9 = std::to_array<std::uint8_t>(
 /* https://static.wikia.nocookie.net/project-diva/images/9/97/Yellow_MegaMix.png/revision/latest */
 constexpr std::array costume_pic_90e0e2236df0d6ad = std::to_array<std::uint8_t>({
     #embed "costume_pic_90e0e2236df0d6ad"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2026/01/b26012326.jpg */
+constexpr std::array costume_pic_c7cd715087d2ba0c = std::to_array<std::uint8_t>({
+    #embed "costume_pic_c7cd715087d2ba0c"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/7/78/Mmm2016concept.jpg/revision/latest/scale-to-width-down/1200 */
+constexpr std::array costume_pic_fb0822105501d785 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_fb0822105501d785"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/6/61/Sp_gallery_iximaconcept.png/revision/latest */
+constexpr std::array costume_pic_d1b730d5950b7ff6 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_d1b730d5950b7ff6"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2018/04/IM1804131-2.jpg */
+constexpr std::array costume_pic_62613da90084c943 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_62613da90084c943"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2019/04/NK1904191-3.jpg */
+constexpr std::array costume_pic_58fe045802d0093d = std::to_array<std::uint8_t>({
+    #embed "costume_pic_58fe045802d0093d"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/7/71/MM2020_main_visual_conceptart_summer_festival_1.jpg/revision/latest */
+constexpr std::array costume_pic_05a3b63a4a3f912b = std::to_array<std::uint8_t>({
+    #embed "costume_pic_05a3b63a4a3f912b"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2020/08/nk2008312.jpg */
+constexpr std::array costume_pic_a0cff9f95d26d576 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_a0cff9f95d26d576"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2021/06/b2106212.jpg */
+constexpr std::array costume_pic_96d0385512e2b380 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_96d0385512e2b380"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2022/03/b2203094.jpg */
+constexpr std::array costume_pic_fbf4af72c94d17a2 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_fbf4af72c94d17a2"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2023/03/magicalmirai2023_main.jpg */
+constexpr std::array costume_pic_6b72a78a8aa91ba2 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_6b72a78a8aa91ba2"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2024/03/b2403072.jpg */
+constexpr std::array costume_pic_6f41afa9f592be02 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_6f41afa9f592be02"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2025/03/design_mm25_blog.jpg */
+constexpr std::array costume_pic_678440f41e920a2a = std::to_array<std::uint8_t>({
+    #embed "costume_pic_678440f41e920a2a"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2026/03/b2603053.jpg */
+constexpr std::array costume_pic_dcf9f9572056aee3 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_dcf9f9572056aee3"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2019/11/FM1911291-1.jpg */
+constexpr std::array costume_pic_c814f28d2dfbf1b0 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_c814f28d2dfbf1b0"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/d/dc/Miku_Expo_2021_Online.png/revision/latest */
+constexpr std::array costume_pic_2d845211db7be692 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_2d845211db7be692"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2023/02/o2302062.jpg */
+constexpr std::array costume_pic_64d60151cb8b33bc = std::to_array<std::uint8_t>({
+    #embed "costume_pic_64d60151cb8b33bc"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2023/09/j202309132.jpg */
+constexpr std::array costume_pic_b5f7174c48de5e81 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_b5f7174c48de5e81"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/2/2d/Miku_Expo_2024_Europe.jpg/revision/latest */
+constexpr std::array costume_pic_8ef84e2c707c66f7 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_8ef84e2c707c66f7"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2024/07/j2407262.jpg */
+constexpr std::array costume_pic_acb1efaeddd0c8c9 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_acb1efaeddd0c8c9"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2025/06/j2506242.jpg */
+constexpr std::array costume_pic_dd1771ef27b87a45 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_dd1771ef27b87a45"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2025/10/ft2510081_mainvisual.jpg */
+constexpr std::array costume_pic_9b429198380778cc = std::to_array<std::uint8_t>({
+    #embed "costume_pic_9b429198380778cc"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2026/11/ft26111311.jpg */
+constexpr std::array costume_pic_b6f32d3daf64d9b5 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_b6f32d3daf64d9b5"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2020/09/a2009031-2.jpg */
+constexpr std::array costume_pic_6ff398a321dbf22f = std::to_array<std::uint8_t>({
+    #embed "costume_pic_6ff398a321dbf22f"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/3/30/Galaxy_Live_2021_Main_Concept.png/revision/latest */
+constexpr std::array costume_pic_26e1b6450767ca52 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_26e1b6450767ca52"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2025/06/mon2406041-19.jpg */
+constexpr std::array costume_pic_0f4b8a90fb7e3bb6 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_0f4b8a90fb7e3bb6"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2025/09/ni25092301.jpg */
+constexpr std::array costume_pic_71457b9bfd6e11f6 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_71457b9bfd6e11f6"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/2/21/VOLTAGE_LIVE_Miku_costume_concept.jpg/revision/latest */
+constexpr std::array costume_pic_fe50400898e01171 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_fe50400898e01171"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2026/04/A260402124.jpg */
+constexpr std::array costume_pic_9b83dc18a5fff3c3 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_9b83dc18a5fff3c3"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2023/08/w230831_img_01.jpg */
+constexpr std::array costume_pic_7ddf5f9ca5c9c07e = std::to_array<std::uint8_t>({
+    #embed "costume_pic_7ddf5f9ca5c9c07e"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2024/10/w241015_metaKV.jpg */
+constexpr std::array costume_pic_09e13aa230ea08c9 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_09e13aa230ea08c9"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2016/12/P1612272-31.jpg */
+constexpr std::array costume_pic_2f87fa0d992470ad = std::to_array<std::uint8_t>({
+    #embed "costume_pic_2f87fa0d992470ad"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2019/08/FM1908081-14.jpg */
+constexpr std::array costume_pic_5462010437fdfe3b = std::to_array<std::uint8_t>({
+    #embed "costume_pic_5462010437fdfe3b"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/e/eb/Miku_Japan_Tour_2025_-_Psi.webp/revision/latest */
+constexpr std::array costume_pic_99ddbad341b6a11c = std::to_array<std::uint8_t>({
+    #embed "costume_pic_99ddbad341b6a11c"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/c/c1/CONNECT_COMMUNE_character_design_sheet.jpg/revision/latest/scale-to-width-down/1200 */
+constexpr std::array costume_pic_de59b2b34ca24190 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_de59b2b34ca24190"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2018/10/FM1810291-2.jpg */
+constexpr std::array costume_pic_ab063400f05c0973 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_ab063400f05c0973"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2018/06/1806124_s001.jpg */
+constexpr std::array costume_pic_cfbe97018f10a37b = std::to_array<std::uint8_t>({
+    #embed "costume_pic_cfbe97018f10a37b"
+});
+
+/* https://blog.piapro.net/wp-content/uploads/2021/06/ta21061412.jpg */
+constexpr std::array costume_pic_67ff382837e8bbc0 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_67ff382837e8bbc0"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/8/8c/My_Stage_With_You.jpg/revision/latest */
+constexpr std::array costume_pic_fc7d581414a8a8c9 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_fc7d581414a8a8c9"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/3/3a/MIKUEXPO2025_Magical_Cure_Love_Shot_LIVE.jpg/revision/latest */
+constexpr std::array costume_pic_66e9454bbbfa2a2a = std::to_array<std::uint8_t>({
+    #embed "costume_pic_66e9454bbbfa2a2a"
 });
 
 /* https://static.wikia.nocookie.net/project-diva/images/c/c1/Black_Star_MegaMix.png/revision/latest */
@@ -372,6 +622,21 @@ constexpr std::array costume_pic_4bbf50453b58e69c = std::to_array<std::uint8_t>(
     #embed "costume_pic_4bbf50453b58e69c"
 });
 
+/* https://blog.piapro.net/wp-content/uploads/2017/12/4I1A8769_credit.jpg */
+constexpr std::array costume_pic_eb1317a2ff7e2b15 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_eb1317a2ff7e2b15"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/5/5f/MM2026_Bad_Shark.png/revision/latest */
+constexpr std::array costume_pic_ed20fdac8a2c93ea = std::to_array<std::uint8_t>({
+    #embed "costume_pic_ed20fdac8a2c93ea"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/a/a5/MM2026_Tengaku_-Soukyou-.png/revision/latest */
+constexpr std::array costume_pic_6a43f56956d42313 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_6a43f56956d42313"
+});
+
 /* https://static.wikia.nocookie.net/project-diva/images/1/1a/Blue_Moon_MegaMix.png/revision/latest */
 constexpr std::array costume_pic_c4645d6111411ab9 = std::to_array<std::uint8_t>({
     #embed "costume_pic_c4645d6111411ab9"
@@ -395,6 +660,11 @@ constexpr std::array costume_pic_02af5a56fefd3505 = std::to_array<std::uint8_t>(
 /* https://static.wikia.nocookie.net/project-diva/images/0/00/Module_271.png/revision/latest */
 constexpr std::array costume_pic_aec2179356bcb83c = std::to_array<std::uint8_t>({
     #embed "costume_pic_aec2179356bcb83c"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/b/b2/MM2025_Flyway.jpeg/revision/latest */
+constexpr std::array costume_pic_45bdc6dc094bb2db = std::to_array<std::uint8_t>({
+    #embed "costume_pic_45bdc6dc094bb2db"
 });
 
 /* https://static.wikia.nocookie.net/project-diva/images/4/46/Module_102.png/revision/latest */
@@ -470,6 +740,11 @@ constexpr std::array costume_pic_d481ce026b4e335e = std::to_array<std::uint8_t>(
 /* https://static.wikia.nocookie.net/project-diva/images/3/35/Ultimate_MEIKO_X.jpg/revision/latest */
 constexpr std::array costume_pic_c7872d44faa1f440 = std::to_array<std::uint8_t>({
     #embed "costume_pic_c7872d44faa1f440"
+});
+
+/* https://static.wikia.nocookie.net/vocaloid/images/1/18/MM2025_Yomau_Silhouette.jpeg/revision/latest */
+constexpr std::array costume_pic_0ac6617ce05fe649 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_0ac6617ce05fe649"
 });
 
 /* https://static.wikia.nocookie.net/project-diva/images/6/6e/Module_119.png/revision/latest */
@@ -548,12 +823,23 @@ constexpr std::array costume_pictures_table = std::to_array<costume_picture>({
     { 0x090989f788c77933, "image/webp", "webp", costume_pic_090989f788c77933 },
     { 0x50eb578bd3c06f37, "image/webp", "webp", costume_pic_50eb578bd3c06f37 },
     { 0xf46f4a90735b725b, "image/webp", "webp", costume_pic_f46f4a90735b725b },
-    { 0xd10c53c7d8c83b4e, "image/webp", "webp", costume_pic_d10c53c7d8c83b4e },
-    { 0xc3976e49738edef0, "image/webp", "webp", costume_pic_c3976e49738edef0 },
-    { 0xbd8e6bd7428c72e8, "image/webp", "webp", costume_pic_bd8e6bd7428c72e8 },
-    { 0x8faf4b07a342440a, "image/webp", "webp", costume_pic_8faf4b07a342440a },
-    { 0x831377cb335ff8e7, "image/webp", "webp", costume_pic_831377cb335ff8e7 },
-    { 0xdbd504c929354ff5, "image/webp", "webp", costume_pic_dbd504c929354ff5 },
+    { 0xf39f83f98aaa4e32, "image/webp", "webp", costume_pic_f39f83f98aaa4e32 },
+    { 0xd24935e0506cb61d, "image/jpeg", "jpeg", costume_pic_d24935e0506cb61d },
+    { 0xa94b6cd25d2723ae, "image/jpeg", "jpeg", costume_pic_a94b6cd25d2723ae },
+    { 0x623946a95921eac3, "image/jpeg", "jpeg", costume_pic_623946a95921eac3 },
+    { 0x17a8ffb3b6281694, "image/jpeg", "jpeg", costume_pic_17a8ffb3b6281694 },
+    { 0xcd4ceacf1b660ce9, "image/jpeg", "jpeg", costume_pic_cd4ceacf1b660ce9 },
+    { 0xdc3aa3d492f3e4da, "image/jpeg", "jpeg", costume_pic_dc3aa3d492f3e4da },
+    { 0xc8874b03b886713f, "image/jpeg", "jpeg", costume_pic_c8874b03b886713f },
+    { 0x0aaea40e65dad2f0, "image/jpeg", "jpeg", costume_pic_0aaea40e65dad2f0 },
+    { 0xc762f6e1250a670c, "image/jpeg", "jpeg", costume_pic_c762f6e1250a670c },
+    { 0x0ef97dd6c57c9ddb, "image/jpeg", "jpeg", costume_pic_0ef97dd6c57c9ddb },
+    { 0xb63297e2e5e05692, "image/jpeg", "jpeg", costume_pic_b63297e2e5e05692 },
+    { 0x527820f088d6a341, "image/jpeg", "jpeg", costume_pic_527820f088d6a341 },
+    { 0x91c9c40a0a1bee60, "image/jpeg", "jpeg", costume_pic_91c9c40a0a1bee60 },
+    { 0xa767a8ec44c8e5af, "image/jpeg", "jpeg", costume_pic_a767a8ec44c8e5af },
+    { 0x02806404b4081f26, "image/jpeg", "jpeg", costume_pic_02806404b4081f26 },
+    { 0x21f4623ef8a34154, "image/webp", "webp", costume_pic_21f4623ef8a34154 },
     { 0x45775e4404977a7a, "image/webp", "webp", costume_pic_45775e4404977a7a },
     { 0x76220b1695aa6159, "image/webp", "webp", costume_pic_76220b1695aa6159 },
     { 0x7b88c20bded628f4, "image/webp", "webp", costume_pic_7b88c20bded628f4 },
@@ -563,6 +849,45 @@ constexpr std::array costume_pictures_table = std::to_array<costume_picture>({
     { 0x43dfb9a325fc9986, "image/webp", "webp", costume_pic_43dfb9a325fc9986 },
     { 0x401604c3e9560ce9, "image/webp", "webp", costume_pic_401604c3e9560ce9 },
     { 0x90e0e2236df0d6ad, "image/webp", "webp", costume_pic_90e0e2236df0d6ad },
+    { 0xc7cd715087d2ba0c, "image/jpeg", "jpeg", costume_pic_c7cd715087d2ba0c },
+    { 0xfb0822105501d785, "image/webp", "webp", costume_pic_fb0822105501d785 },
+    { 0xd1b730d5950b7ff6, "image/webp", "webp", costume_pic_d1b730d5950b7ff6 },
+    { 0x62613da90084c943, "image/jpeg", "jpeg", costume_pic_62613da90084c943 },
+    { 0x58fe045802d0093d, "image/jpeg", "jpeg", costume_pic_58fe045802d0093d },
+    { 0x05a3b63a4a3f912b, "image/webp", "webp", costume_pic_05a3b63a4a3f912b },
+    { 0xa0cff9f95d26d576, "image/jpeg", "jpeg", costume_pic_a0cff9f95d26d576 },
+    { 0x96d0385512e2b380, "image/jpeg", "jpeg", costume_pic_96d0385512e2b380 },
+    { 0xfbf4af72c94d17a2, "image/jpeg", "jpeg", costume_pic_fbf4af72c94d17a2 },
+    { 0x6b72a78a8aa91ba2, "image/jpeg", "jpeg", costume_pic_6b72a78a8aa91ba2 },
+    { 0x6f41afa9f592be02, "image/jpeg", "jpeg", costume_pic_6f41afa9f592be02 },
+    { 0x678440f41e920a2a, "image/jpeg", "jpeg", costume_pic_678440f41e920a2a },
+    { 0xdcf9f9572056aee3, "image/jpeg", "jpeg", costume_pic_dcf9f9572056aee3 },
+    { 0xc814f28d2dfbf1b0, "image/jpeg", "jpeg", costume_pic_c814f28d2dfbf1b0 },
+    { 0x2d845211db7be692, "image/webp", "webp", costume_pic_2d845211db7be692 },
+    { 0x64d60151cb8b33bc, "image/jpeg", "jpeg", costume_pic_64d60151cb8b33bc },
+    { 0xb5f7174c48de5e81, "image/jpeg", "jpeg", costume_pic_b5f7174c48de5e81 },
+    { 0x8ef84e2c707c66f7, "image/webp", "webp", costume_pic_8ef84e2c707c66f7 },
+    { 0xacb1efaeddd0c8c9, "image/jpeg", "jpeg", costume_pic_acb1efaeddd0c8c9 },
+    { 0xdd1771ef27b87a45, "image/jpeg", "jpeg", costume_pic_dd1771ef27b87a45 },
+    { 0x9b429198380778cc, "image/jpeg", "jpeg", costume_pic_9b429198380778cc },
+    { 0xb6f32d3daf64d9b5, "image/jpeg", "jpeg", costume_pic_b6f32d3daf64d9b5 },
+    { 0x6ff398a321dbf22f, "image/jpeg", "jpeg", costume_pic_6ff398a321dbf22f },
+    { 0x26e1b6450767ca52, "image/webp", "webp", costume_pic_26e1b6450767ca52 },
+    { 0x0f4b8a90fb7e3bb6, "image/jpeg", "jpeg", costume_pic_0f4b8a90fb7e3bb6 },
+    { 0x71457b9bfd6e11f6, "image/jpeg", "jpeg", costume_pic_71457b9bfd6e11f6 },
+    { 0xfe50400898e01171, "image/webp", "webp", costume_pic_fe50400898e01171 },
+    { 0x9b83dc18a5fff3c3, "image/jpeg", "jpeg", costume_pic_9b83dc18a5fff3c3 },
+    { 0x7ddf5f9ca5c9c07e, "image/jpeg", "jpeg", costume_pic_7ddf5f9ca5c9c07e },
+    { 0x09e13aa230ea08c9, "image/jpeg", "jpeg", costume_pic_09e13aa230ea08c9 },
+    { 0x2f87fa0d992470ad, "image/jpeg", "jpeg", costume_pic_2f87fa0d992470ad },
+    { 0x5462010437fdfe3b, "image/jpeg", "jpeg", costume_pic_5462010437fdfe3b },
+    { 0x99ddbad341b6a11c, "image/webp", "webp", costume_pic_99ddbad341b6a11c },
+    { 0xde59b2b34ca24190, "image/webp", "webp", costume_pic_de59b2b34ca24190 },
+    { 0xab063400f05c0973, "image/jpeg", "jpeg", costume_pic_ab063400f05c0973 },
+    { 0xcfbe97018f10a37b, "image/jpeg", "jpeg", costume_pic_cfbe97018f10a37b },
+    { 0x67ff382837e8bbc0, "image/jpeg", "jpeg", costume_pic_67ff382837e8bbc0 },
+    { 0xfc7d581414a8a8c9, "image/webp", "webp", costume_pic_fc7d581414a8a8c9 },
+    { 0x66e9454bbbfa2a2a, "image/webp", "webp", costume_pic_66e9454bbbfa2a2a },
     { 0xedd3de7d7c86e9a3, "image/webp", "webp", costume_pic_edd3de7d7c86e9a3 },
     { 0xb65a0dc5580f6465, "image/webp", "webp", costume_pic_b65a0dc5580f6465 },
     { 0xb57d71b32f807177, "image/webp", "webp", costume_pic_b57d71b32f807177 },
@@ -573,11 +898,15 @@ constexpr std::array costume_pictures_table = std::to_array<costume_picture>({
     { 0x60f9aaee52a728ba, "image/webp", "webp", costume_pic_60f9aaee52a728ba },
     { 0x609ec5cdd920ddb6, "image/webp", "webp", costume_pic_609ec5cdd920ddb6 },
     { 0x4bbf50453b58e69c, "image/webp", "webp", costume_pic_4bbf50453b58e69c },
+    { 0xeb1317a2ff7e2b15, "image/jpeg", "jpeg", costume_pic_eb1317a2ff7e2b15 },
+    { 0xed20fdac8a2c93ea, "image/webp", "webp", costume_pic_ed20fdac8a2c93ea },
+    { 0x6a43f56956d42313, "image/webp", "webp", costume_pic_6a43f56956d42313 },
     { 0xc4645d6111411ab9, "image/webp", "webp", costume_pic_c4645d6111411ab9 },
     { 0x30d444212fc96582, "image/webp", "webp", costume_pic_30d444212fc96582 },
     { 0x1fff2ddd8bdc9a6f, "image/webp", "webp", costume_pic_1fff2ddd8bdc9a6f },
     { 0x02af5a56fefd3505, "image/webp", "webp", costume_pic_02af5a56fefd3505 },
     { 0xaec2179356bcb83c, "image/webp", "webp", costume_pic_aec2179356bcb83c },
+    { 0x45bdc6dc094bb2db, "image/webp", "webp", costume_pic_45bdc6dc094bb2db },
     { 0xe89ddf2792b09371, "image/webp", "webp", costume_pic_e89ddf2792b09371 },
     { 0x1c6897cc05def542, "image/webp", "webp", costume_pic_1c6897cc05def542 },
     { 0x8311f3d44cf8f989, "image/webp", "webp", costume_pic_8311f3d44cf8f989 },
@@ -593,6 +922,7 @@ constexpr std::array costume_pictures_table = std::to_array<costume_picture>({
     { 0x3fd85226ffda8c73, "image/webp", "webp", costume_pic_3fd85226ffda8c73 },
     { 0xd481ce026b4e335e, "image/webp", "webp", costume_pic_d481ce026b4e335e },
     { 0xc7872d44faa1f440, "image/webp", "webp", costume_pic_c7872d44faa1f440 },
+    { 0x0ac6617ce05fe649, "image/webp", "webp", costume_pic_0ac6617ce05fe649 },
     { 0xed9c16c7cdefa85e, "image/webp", "webp", costume_pic_ed9c16c7cdefa85e },
     { 0x98408ecc6f0d6d5d, "image/webp", "webp", costume_pic_98408ecc6f0d6d5d },
     { 0xe43267675cb83d69, "image/webp", "webp", costume_pic_e43267675cb83d69 },

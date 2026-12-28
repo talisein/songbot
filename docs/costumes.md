@@ -1,8 +1,8 @@
 # Costumes at the concerts
 
-What the singers wore for which song, in [`costumes.tsv`](costumes.tsv). Collected on 28 December 2026. The bot has the
-modules: `src/costumes-table.cpp` is the list, with pictures, and the setlists say who wore what with `.wearing({...})`. No
-command shows them yet, and the costumes that are not from a game (`live`) are only here.
+What the singers wore for which song, in [`costumes.tsv`](costumes.tsv). Collected on 28 December 2026. The bot has all
+that are known: `src/costumes-table.cpp` is the list, with pictures, and the setlists say who wore what with
+`.wearing({...})`. No command shows them yet.
 
 ## Where it is from
 
@@ -16,6 +16,11 @@ command shows them yet, and the costumes that are not from a game (`live`) are o
 - **マジカルミライ全曲一覧**, the spreadsheet, says nothing about costumes.
 - Vocawiki has remarks on some songs, such as "in the Crypton 19 model", on its page of Miku With You 2024. That is about versions of the
   default models, which the 初音ミク Wiki doesn't tell apart. Not collected.
+
+- **The costumes made for the concerts** have no names of their own. In the bot a key visual is called after its concert, and a
+  music video's or a contest's after its song. Their pictures are, where there is one, the concept art on
+  [Crypton's blog](https://blog.piapro.net/), the [Vocaloid Wiki](https://vocaloid.fandom.com/) or the
+  [Snow Miku site](https://snowmiku.com/about.html), and otherwise the visual or a photo of the stage. Each was looked at.
 
 ## The file
 
@@ -42,6 +47,14 @@ One line for each song and concert that wasn't in the default costume: 768 lines
 - **Which shows** isn't in the file. If a song was played only at some, that is in our setlists.
 - `live` without a costume often is one that was first described at an earlier concert. The wiki repeats only that it was
   made for the concerts, so it wasn't filled in.
+- **Pokémon VOLTAGE Live**: the 初音ミク Wiki says that the key visual's costume was worn in every song with characters, but
+  the photos on the Vocaloid Wiki show it only in "Volt Tackle", "JUVENILE", "Spiral Melodies", "Electricity Forecast",
+  "After Epochs" and, in its white version, "Crossroad". The bot has those six. A photo shows only one moment of a song.
+- **The three Miku Expo 2024 tours** each had the costume of their own key visual.
+- **"Because You're Here" at Magical Mirai 2020**: the wiki says only "the main visual", of which there were two, Summer Festival for
+  Osaka and Winter Festival for Tokyo. The bot has both; which was worn where is not confirmed.
+- **"Lucky☆Orb" at Miku Expo 2021**, "Tell Your World" at Miku Expo 2018 and the happi have no picture yet.
+- **Snow Miku** 2011 to 2013, 2021, 2022 and 2024 to 2027 are in the bot's list ahead of use: no setlist has them so far.
 - For a duet, the wiki sometimes names one singer's module only.
 - Missing: Miku FES'09, whose page has no setlist table; Lady Gaga's artRAVE and DecoMiku Live, which weren't looked at; and Snow Miku 2027,
   whose page only lists past theme songs.

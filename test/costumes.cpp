@@ -15,6 +15,9 @@ int main()
         expect(cute.singer == Miku);
         expect(cute.name == "Cute"sv);
         expect(costume_info(Costume::RIN_CUTE).singer == Rin);
+        /* A module of the games and a key visual */
+        expect(costume_info(Costume::MIKU_MAGICAL_MIRAI).origin == CostumeOrigin::PROJECT_DIVA);
+        expect(costume_info(Costume::MIKU_MAGICAL_MIRAI_2018).origin == CostumeOrigin::KEY_VISUAL);
     };
 
     "Costumes can be told apart"_test = [] {

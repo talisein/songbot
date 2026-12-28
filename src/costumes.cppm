@@ -71,12 +71,23 @@ export enum class Costume : std::uint16_t
     MIKU_SILENT_VOICE,
     MIKU_SIREN,
     MIKU_SNOW_2010,
+    MIKU_SNOW_2011,
+    MIKU_SNOW_2012,
+    MIKU_SNOW_2013,
     MIKU_SNOW_2014,
     MIKU_SNOW_2015,
     MIKU_SNOW_2016,
     MIKU_SNOW_2017,
     MIKU_SNOW_2018,
     MIKU_SNOW_2019,
+    MIKU_SNOW_2020,
+    MIKU_SNOW_2021,
+    MIKU_SNOW_2022,
+    MIKU_SNOW_2023,
+    MIKU_SNOW_2024,
+    MIKU_SNOW_2025,
+    MIKU_SNOW_2026,
+    MIKU_SNOW_2027,
     MIKU_SPIRITUAL,
     MIKU_STAR_VOCALIST,
     MIKU_SUPREME,
@@ -86,6 +97,48 @@ export enum class Costume : std::uint16_t
     MIKU_WHITE_DRESS,
     MIKU_WHITE_GOWN,
     MIKU_YELLOW,
+    MIKU_MAGICAL_MIRAI_2013,
+    MIKU_MAGICAL_MIRAI_2016,
+    MIKU_MAGICAL_MIRAI_2017,
+    MIKU_MAGICAL_MIRAI_2018,
+    MIKU_MAGICAL_MIRAI_2019,
+    MIKU_MAGICAL_MIRAI_2020_SUMMER,
+    MIKU_MAGICAL_MIRAI_2020_WINTER,
+    MIKU_MAGICAL_MIRAI_2021,
+    MIKU_MAGICAL_MIRAI_10TH,
+    MIKU_MAGICAL_MIRAI_2023,
+    MIKU_MAGICAL_MIRAI_2024,
+    MIKU_MAGICAL_MIRAI_2025,
+    MIKU_MAGICAL_MIRAI_2026,
+    MIKU_EXPO_2020_USA_CANADA,
+    MIKU_EXPO_2021,
+    MIKU_EXPO_2023_VR,
+    MIKU_EXPO_2024_NA,
+    MIKU_EXPO_2024_EU,
+    MIKU_EXPO_2024_NZAU,
+    MIKU_EXPO_2025,
+    MIKU_WITH_YOU_2025,
+    MIKU_WITH_YOU_2026,
+    MIKU_GALAXY_LIVE_2020,
+    MIKU_GALAXY_LIVE_2021,
+    MIKU_BLOOMING,
+    MIKU_LAWSON,
+    MIKU_VOLTAGE,
+    MIKU_VOLTAGE_FULL,
+    MIKU_16TH_BIRTHDAY,
+    MIKU_GUNDAM,
+    MIKU_KIMAGURE_MERCY,
+    MIKU_TELL_YOUR_WORLD,
+    MIKU_LUCKY_ORB,
+    MIKU_LUCKY_ORB_2021,
+    MIKU_PSI,
+    MIKU_CONNECT_COMMUNE,
+    MIKU_NICOLAS_BUFFE,
+    MIKU_HAPPI,
+    MIKU_YUKATA,
+    MIKU_THOUSAND_LITTLE_VOICES,
+    MIKU_MY_STAGE_WITH_YOU,
+    MIKU_MAGICAL_CURE,
 
     RIN_BLACK_STAR,
     RIN_BURNING_STONE,
@@ -97,12 +150,18 @@ export enum class Costume : std::uint16_t
     RIN_REACTOR,
     RIN_SCISSORS,
     RIN_ULTIMATE,
+    RIN_8HIT,
+    RIN_BAD_SHARK,
+    RIN_TENGAKU,
 
     LEN_BLUE_MOON,
     LEN_LIGHTNING_STONE,
     LEN_PATISSIER_HANSEL,
     LEN_ULTIMATE,
     LEN_WHITE_EDGE,
+    LEN_8HIT,
+    LEN_TENGAKU,
+    LEN_FLYWAY,
 
     LUKA_AMOUR,
     LUKA_FRESH_STAR,
@@ -120,6 +179,7 @@ export enum class Costume : std::uint16_t
     MEIKO_SCARLET,
     MEIKO_STRAWBERRY_WITCH,
     MEIKO_ULTIMATE,
+    MEIKO_SILHOUETTE,
 
     KAITO_GUILTY,
     KAITO_V3,
@@ -127,15 +187,16 @@ export enum class Costume : std::uint16_t
     KAITO_PRINCE_BLANC,
     KAITO_REQUIEM,
     KAITO_SCHOOL_UNIFORM_PARKA,
+    KAITO_FLYWAY,
 };
 
 export enum class CostumeOrigin : std::uint8_t
 {
     PROJECT_DIVA, // A module of the games, Project mirai's included
-    KEY_VISUAL,   // Of the concert
+    KEY_VISUAL,   // Of a concert or another event
     MUSIC_VIDEO,
     CONCERT,      // Made for the concerts in another way
-    CONTEST,
+    CONTEST,      // Won one, such as those for Snow Miku
 };
 
 export struct CostumeInfo
@@ -143,7 +204,7 @@ export struct CostumeInfo
     Costume id;
     Singer singer; // One. For a duet a track has several costumes.
     std::string_view name;
-    std::string_view name_ja;
+    std::string_view name_ja; // Empty if there is none, or it is the same
     CostumeOrigin origin;
     std::string_view page_url; // For people: a wiki, a video, whatever tells about it
     /* `vocadb-scraper costumes` fetches it into res/. Empty if there is none. */
