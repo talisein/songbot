@@ -21,6 +21,7 @@ that are known: `src/costumes-table.cpp` is the list, with pictures, and the set
   music video's or a contest's after its song. Their pictures are, where there is one, the concept art on
   [Crypton's blog](https://blog.piapro.net/), the [Vocaloid Wiki](https://vocaloid.fandom.com/) or the
   [Snow Miku site](https://snowmiku.com/about.html), and otherwise the visual or a photo of the stage. Each was looked at.
+  A stage photo on the Vocaloid Wiki is cropped by its URL (`window-crop`).
 
 ## The file
 
@@ -50,10 +51,12 @@ One line for each song and concert that wasn't in the default costume: 768 lines
 - **Pokémon VOLTAGE Live**: the 初音ミク Wiki says that the key visual's costume was worn in every song with characters, but
   the photos on the Vocaloid Wiki show it only in "Volt Tackle", "JUVENILE", "Spiral Melodies", "Electricity Forecast",
   "After Epochs" and, in its white version, "Crossroad". The bot has those six. A photo shows only one moment of a song.
-- **The three Miku Expo 2024 tours** each had the costume of their own key visual.
+- **"Intergalactic Bound" at the three Miku Expo 2024 tours** was in the costume of Miku Expo's 10th anniversary, by you and a photo of
+  the New Zealand & Australia tour on Crypton's blog. The wiki says "the main visual", which isn't that of the tours.
 - **"Because You're Here" at Magical Mirai 2020**: the wiki says only "the main visual", of which there were two, Summer Festival for
   Osaka and Winter Festival for Tokyo. The bot has both; which was worn where is not confirmed.
-- **"Lucky☆Orb" at Miku Expo 2021**, "Tell Your World" at Miku Expo 2018 and the happi have no picture yet.
+- **"Lucky☆Orb" at Miku Expo 2021**, "Tell Your World" at Miku Expo 2018, "Thousand Little Voices" and the happi have no picture
+  yet. The page of the contest shows the one of "Thousand Little Voices".
 - **Snow Miku** 2011 to 2013, 2021, 2022 and 2024 to 2027 are in the bot's list ahead of use: no setlist has them so far.
 - For a duet, the wiki sometimes names one singer's module only.
 - Missing: Miku FES'09, whose page has no setlist table; Lady Gaga's artRAVE and DecoMiku Live, which weren't looked at; and Snow Miku 2027,
