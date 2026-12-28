@@ -32,7 +32,7 @@ namespace
     /* Songs on a page */
     constexpr std::size_t step = 10;
 
-    /* The songs that the user heard the first time they were played live */
+    /* The songs that the user heard on the tour that first played them */
     class mydebuts_command : public iface_command
     {
     public:
@@ -58,7 +58,7 @@ namespace
 }
 
 mydebuts_command::mydebuts_command(context& ctx) noexcept :
-    iface_command(ctx, "mydebuts", "Songs whose first live performance you attended")
+    iface_command(ctx, "mydebuts", "Songs you heard on the tour where they debuted")
 {
     success_counter = &ctx.slashcommand_counter->Add({{"command", "mydebuts"}, {"result", "success"}});
     failure_counter = &ctx.slashcommand_counter->Add({{"command", "mydebuts"}, {"result", "failure"}});
@@ -80,7 +80,7 @@ mydebuts_command::on_slashcommand(const dpp::slashcommand_t event)
     const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
     const auto debuts = get_attended_debuts(**attended, now);
     if (debuts.empty()) {
-        const auto msg = dpp::message("None of the shows you recorded was the first to play a song.")
+        const auto msg = dpp::message("None of the shows you recorded had a song that debuted on its tour.")
             .set_flags(dpp::message_flags::m_ephemeral);
         co_return co_await handle_reply(event.co_reply(msg), ctx, success_counter, failure_counter);
     }

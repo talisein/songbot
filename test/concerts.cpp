@@ -528,11 +528,41 @@ int main()
         }
         expect(std::ranges::is_sorted(debuts, std::greater{}, [](const auto& d) { return d.show.start_time.get_sys_time(); }));
 
-        /* Who missed only the first show missed its debuts, and gets no others for it */
-        const auto first = show_key(debuts.back().show);
-        const auto lost = std::ranges::count_if(debuts, [&](const auto& d) { return show_key(d.show) == first; });
-        keys.erase(first);
-        expect(eq(debuts.size() - static_cast<std::size_t>(lost), get_attended_debuts(keys, always).size()));
+    };
+
+    "A debut counts at any show of its tour"_test = [=] {
+        const auto shows = get_started_shows(MM2024, always);
+        std::set<std::pair<std::string_view, std::string_view>> before;
+        for (const auto& show : get_live_events()) {
+            if (show.start_time.get_sys_time() < shows.front().start_time.get_sys_time()) {
+                before.insert_range(sung_at(show));
+            }
+        }
+        /* The first show, the last, and both */
+        const auto first = show_key(shows.front()), last = show_key(shows.back());
+        for (const auto& keys : {std::set{first}, std::set{last}, std::set{first, last}}) {
+            std::set<std::pair<std::string_view, std::string_view>> expected;
+            for (const auto& key : keys) {
+                expected.insert_range(sung_at(*lookup_show(key)));
+            }
+            std::erase_if(expected, [&before](const auto& song) { return before.contains(song); });
+            expect(not expected.empty());
+
+            const auto debuts = get_attended_debuts(keys, always);
+            expect(eq(expected.size(), debuts.size()));
+            for (const auto& [song, show] : debuts) {
+                expect(expected.contains({song.name, song.producer})) << song.name;
+                expect(keys.contains(show_key(show))) << song.name;
+            }
+        }
+        /* Heard at both, it is listed with the first */
+        const auto both = get_attended_debuts({first, last}, always);
+        expect(std::ranges::any_of(both, [&](const auto& d) { return show_key(d.show) == first; }));
+
+        /* Not on a later tour */
+        for (const auto& debut : get_attended_debuts({show_key(get_started_shows(MM2025, always).front())}, always)) {
+            expect(not before.contains({debut.song.name, debut.song.producer})) << debut.song.name;
+        }
     };
 
     /* /attended offers them in menus, whose options can have 100 characters */

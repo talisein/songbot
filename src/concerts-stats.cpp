@@ -154,12 +154,14 @@ get_attended_debuts(const std::set<std::string>& attended, std::chrono::sys_seco
     auto shows = all_started_shows(attended, now);
     std::ranges::stable_sort(shows, {}, starts);
 
-    std::set<song_index> known;
+    std::map<song_index, ConcertTour> debut_tours;
+    std::set<song_index> heard;
     std::vector<std::vector<live_debut>> by_show;
     for (const auto& [show, was_there, songs_played] : shows) {
         std::vector<live_debut> debuts;
         for (const auto song : songs_played) {
-            if (known.insert(song).second && was_there) {
+            const auto debut_tour = debut_tours.try_emplace(song, show.tour).first->second;
+            if (was_there && debut_tour == show.tour && heard.insert(song).second) {
                 debuts.emplace_back(songs[song], show);
             }
         }

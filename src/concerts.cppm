@@ -304,11 +304,13 @@ get_attendance_stats(const std::set<std::string>& attended, std::chrono::sys_sec
 export struct live_debut
 {
     Song song;
+    /* The first of the attended shows on that tour that played it */
     live_event show;
 };
 
-/* The songs whose very first show is one of these, the latest first. Within a show, in
- * the order it played them. Only songs with a virtual singer. */
+/* The songs heard at these shows on the tour that first played them, at its first show
+ * or a later one. The latest show first, and within a show in the order it played them.
+ * Only songs with a virtual singer. */
 export [[nodiscard]] std::vector<live_debut>
 get_attended_debuts(const std::set<std::string>& attended, std::chrono::sys_seconds now);
 
