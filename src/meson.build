@@ -121,12 +121,18 @@ settings_lib = static_library('settings', 'dpp_sender.cppm', 'settings.cppm', 's
     dependencies: [std_dep],
 )
 
+# Doesn't know D++, for its test
+db_metrics_lib = static_library('db_metrics', 'db_metrics.cppm', 'db_metrics.cpp',
+    link_with: [db_worker_lib, settings_db_lib, prometheus_lib],
+    dependencies: [std_dep],
+)
+
 bot_lib = static_library('bot',
     'bot.cppm',
     'bot-command.cpp',
     'bot-context.cpp',
     link_with: [concerts_lib, dpp_module_lib, prometheus_lib, config_lib, netstat_lib, systemd_lib, settings_lib,
-                guild_settings_lib],
+                db_metrics_lib, guild_settings_lib],
     dependencies: [std_dep],
 )
 

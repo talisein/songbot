@@ -61,7 +61,7 @@ command -> settings_store -> as_task (dpp::task) -> db_worker::run (sender) -> s
 
 **Another query** goes in `settings_db` as an ordinary blocking function, and in `settings_store` as a `co_`
 function that passes it to `worker.run("name", checked([...] { ... }))`. The name is for metrics and isn't
-copied, so use a literal. Capture arguments by value.
+copied, so use a literal; in the store, `op("name")`, with the name added to `store_operations`. Capture arguments by value.
 
 **Other blocking work** can use `db_worker` and `as_task` without the settings:
 
@@ -98,7 +98,7 @@ The structs `..._row` in `settings_db.cpp` are the tables: sqlite_orm reads thei
 
 ## Tests
 
-`test/db_worker.cpp`, `test/db_worker_stdexec.cpp`, `test/settings_db.cpp`, `test/settings.cpp`,
+`test/db_metrics.cpp`, `test/db_worker.cpp`, `test/db_worker_stdexec.cpp`, `test/settings_db.cpp`, `test/settings.cpp`,
 `test/guild_settings.cpp` and `test/posts.cpp`. Await with the `wait()` in `test/settings.cpp` and not `dpp::task::sync_wait()`, which can miss its
 wakeup.
 
@@ -295,24 +295,26 @@ the database has to stay at `/data/songbot.db`.
 
 ### Metrics
 
-Not written yet.
-
-All with the prefix `songbot_db_`. The store takes a `db_observer`, which is told about every operation.
+All with the prefix `songbot_db_`, in the module `db_metrics`. The store takes a `db_observer`, which is told about every
+operation; `db_metrics` is the bot's.
 
 | Metric | Type | From |
 |---|---|---|
 | `operations_total{op,result}`, result = value, error, stopped | counter | observer |
-| `errors_total{code}`, SQLite's primary code | counter | observer |
+| `errors_total{code}`, SQLite's primary code, or `other` | counter | observer |
 | `queue_wait_seconds`, `execute_seconds{op}` | histogram | observer |
 | `oldest_operation_age_seconds`; the only one that shows a hung query | gauge | 5-second timer |
 | `file_bytes{file="main"\|"wal"}` | gauge | 5-second timer |
-| `settings{scope}`, `owners{scope}` | gauge | a query every few minutes |
-| `quick_check_ok`, `quick_check_timestamp_seconds` | gauge | a daily query |
+| `settings{scope}`, `owners{scope}` | gauge | a query every 5 minutes |
+| `quick_check_ok`, `quick_check_timestamp_seconds` | gauge | a query at startup and every day |
 
-- The timer is the one that calls `context::update_connection_metrics()`.
+- **If the database can't be opened, there are none of them**, rather than zeros that look healthy.
+- A new operation has to be in `store_operations` (`src/settings.cppm`), or `settings.cpp` doesn't compile. That is how
+  its counters are there from the start.
+- If a check can't be finished, the result of the last one stays and its timestamp gets old. The error is counted.
 - No SQL during a scrape, and no `prometheus::Collectable` of our own: it would run on prometheus-cpp's HTTP
   threads, block every scrape if the database hangs, and could outlive the store.
 - Look each metric up once, at startup: `Family::Add` takes a lock that scrapes hold too.
 - Never use an ID or a free-form key as a label.
-- **Alerts:** the oldest operation is over 30 s old; any `CORRUPT`, `NOTADB`, `FULL`, `IOERR` or `READONLY`; the
+- **Alerts, not set up yet:** the oldest operation is over 30 s old; any `CORRUPT`, `NOTADB`, `FULL`, `IOERR` or `READONLY`; the
   check failed or is over two days old; the WAL stays above 64 MB for 30 minutes.

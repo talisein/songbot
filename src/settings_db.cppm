@@ -61,6 +61,19 @@ export struct attendance_changes
     int removed = 0;
 };
 
+/* How many settings are stored, and of how many users or servers */
+export struct scope_counts
+{
+    int settings = 0;
+    int owners = 0;
+};
+
+export struct settings_counts
+{
+    scope_counts user;
+    scope_counts guild;
+};
+
 export class settings_db
 {
 public:
@@ -131,6 +144,12 @@ public:
 
     /* Those with a pinned message, with all their messages */
     std::vector<post> pinned_posts();
+
+    settings_counts count_settings();
+
+    /* What SQLite finds wrong with the file: nothing, if it is intact. Reads all
+     * of it. */
+    std::vector<std::string> quick_check();
 
 private:
     struct impl;

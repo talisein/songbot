@@ -36,6 +36,13 @@ export constexpr std::chrono::days setting_change_retention{30};
  * data back. */
 export constexpr std::chrono::days erasure_retention{400};
 
+/* What the store calls its operations when it tells the observer */
+export constexpr auto store_operations = std::to_array<std::string_view>({
+    "get", "get_all", "set", "erase", "change", "expire_changes", "attended", "set_attended",
+    "stored_about", "erase_user", "expire_erasures", "set_pins", "set_content_hash",
+    "erase_message", "posts_in", "pinned_posts", "count_settings", "quick_check",
+});
+
 export class settings_store
 {
     template <class T>
@@ -84,6 +91,10 @@ public:
     result<bool> co_erase_message(dpp::snowflake message_id);
     result<std::vector<post>> co_posts_in(dpp::snowflake channel_id);
     result<std::vector<post>> co_pinned_posts();
+
+    /* For metrics, as in settings_db */
+    result<settings_counts> co_count_settings();
+    result<std::vector<std::string>> co_quick_check();
 
     /* Finishes what is queued and refuses the rest. Call it when the bot has
      * stopped, while the threads that resume runs on still exist. */

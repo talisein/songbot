@@ -70,6 +70,13 @@ settings_test = executable('settings_test', 'settings.cpp',
                            install: get_option('install_tests'))
 test('settings', settings_test, args: [ut_args])
 
+db_metrics_test = executable('db_metrics_test', 'db_metrics.cpp',
+                             link_with: [ut_lib, db_metrics_lib, temp_dir_lib],
+                             dependencies: [std_dep],
+                             link_args: ['-lstdc++exp'],
+                             install: get_option('install_tests'))
+test('db_metrics', db_metrics_test, args: [ut_args])
+
 posts_test = executable('posts_test', 'posts.cpp',
                         link_with: [ut_lib, posts_lib],
                         dependencies: [std_dep],

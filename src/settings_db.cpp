@@ -102,6 +102,10 @@ namespace
 
     constexpr int synchronous_full = 2;
 
+    /* SQLITE_CORRUPT and SQLITE_NOTADB, which are macros */
+    constexpr int sqlite_corrupt = 11;
+    constexpr int sqlite_notadb = 26;
+
     auto open_storage(const std::string& path)
     {
         return make_storage(path, connection_control{.open_forever = true},
@@ -425,4 +429,34 @@ settings_db::pinned_posts()
     auto posts = read_posts(p->storage);
     std::erase_if(posts, [](const post& r) { return !std::ranges::contains(r.messages, true, &post_message::pinned); });
     return posts;
+}
+
+settings_counts
+settings_db::count_settings()
+{
+    const auto count_scope = [this](setting_scope scope) {
+        const auto in_scope = where(c(&setting_row::scope) == std::to_underlying(scope));
+        return scope_counts{
+            .settings = p->storage.count<setting_row>(in_scope),
+            .owners = p->storage.select(count(distinct(&setting_row::owner_id)), in_scope).at(0)};
+    };
+    return {.user = count_scope(setting_scope::user), .guild = count_scope(setting_scope::guild)};
+}
+
+std::vector<std::string>
+settings_db::quick_check()
+{
+    try {
+        auto found = p->storage.pragma.quick_check();
+        if (found == std::vector<std::string>{"ok"}) {
+            found.clear();
+        }
+        return found;
+    } catch (const std::system_error& e) {
+        /* With enough damage, the check itself fails */
+        if (e.code() == sqlite_errc(sqlite_corrupt) || e.code() == sqlite_errc(sqlite_notadb)) {
+            return {e.what()};
+        }
+        throw;
+    }
 }

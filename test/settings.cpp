@@ -227,6 +227,22 @@ int main()
         expect(wait(store.co_posts_in(channel))->empty());
     };
 
+    "The store counts, checks itself, and tells the observer its operations"_test = [] {
+        struct recorder : db_observer
+        {
+            std::vector<std::string_view> ops;
+            void on_finished(const db_report& r) noexcept override { ops.push_back(r.op); }
+        };
+        temp_dir dir;
+        executor pool;
+        recorder seen;
+        settings_store store{dir.path / "t.db", pool.resume(), &seen};
+        expect(eq(0, wait(store.co_count_settings())->guild.settings));
+        expect(wait(store.co_quick_check())->empty());
+        store.close();
+        expect(seen.ops == std::vector{"count_settings"sv, "quick_check"sv});
+    };
+
     "The store keeps and erases who attended what"_test = [] {
         temp_dir dir;
         executor pool;

@@ -25,6 +25,7 @@ import prometheus;
 import config;
 import songbot.errors;
 import settings;
+import db_metrics;
 export import posts;
 export import guild_settings;
 
@@ -156,6 +157,9 @@ public:
      * to try the same again. Only for update_pins(). */
     std::map<std::uint64_t, std::uint64_t> refused_edits;
 
+    /* Of the store, if there is one. Before it, because it has to outlive it. */
+    std::unique_ptr<db_metrics> store_metrics;
+
     /* If a database is configured and usable. Before bot, because the bot's
      * threads use it until they are gone. */
     std::optional<settings_store> store;
@@ -197,6 +201,7 @@ private:
     void setup_bot();
     void setup_store();
     void update_connection_metrics();
+    void update_store_metrics();
 
     dpp::task<void> on_ready(const dpp::ready_t& event);
     dpp::task<void> on_slashcommand(const dpp::slashcommand_t& event);
@@ -208,6 +213,8 @@ private:
     dpp::task<void> forget_message(dpp::snowflake id);
     dpp::job update_pins();
     dpp::job expire_records();
+    dpp::job count_settings();
+    dpp::job check_database();
     dpp::task<bool> update_message(dpp::message message, const post_message& sent, dpp::snowflake channel_id);
 
 public:

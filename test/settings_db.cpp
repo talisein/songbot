@@ -600,6 +600,38 @@ int main()
         expect(eq(1, db.erase_erasures_before(at(301))));
     };
 
+    "Settings and their owners are counted by scope"_test = [] {
+        temp_dir dir;
+        settings_db db{dir.path / "t.db"};
+        db.set(user, 1, "a", "v");
+        db.set(guild, 1, "a", "v");
+        db.set(guild, 1, "b", "v");
+        db.set(guild, 2, "a", "v");
+        const auto counts = db.count_settings();
+        expect(eq(1, counts.user.settings) and eq(1, counts.user.owners));
+        expect(eq(3, counts.guild.settings) and eq(2, counts.guild.owners));
+    };
+
+    "The check finds a damaged page"_test = [] {
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        {
+            settings_db db{path};
+            for (int i = 0; i < 200; ++i) {
+                db.set(guild, static_cast<std::uint64_t>(i), "k", std::string(1000, 'v'));
+            }
+            expect(db.quick_check().empty());
+        }
+        const auto middle = std::filesystem::file_size(path) / 4096 / 2 * 4096;
+        {
+            std::fstream file{path, std::ios::in | std::ios::out | std::ios::binary};
+            file.seekp(static_cast<std::streamoff>(middle));
+            file << std::string(4096, 'x');
+        }
+        settings_db db{path};
+        expect(not db.quick_check().empty());
+    };
+
     /* So that the version before a new table can still use the file */
     "A table that this version doesn't know is left alone"_test = [] {
         temp_dir dir;

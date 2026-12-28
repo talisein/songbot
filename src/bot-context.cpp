@@ -27,6 +27,7 @@ import config;
 import netstat;
 import systemd;
 import settings;
+import db_metrics;
 
 namespace
 {
@@ -38,6 +39,10 @@ namespace
     constexpr std::chrono::seconds update_pins_interval = std::chrono::hours{1};
 
     constexpr std::chrono::seconds expire_records_interval = std::chrono::hours{1};
+
+    constexpr std::chrono::seconds count_settings_interval = std::chrono::minutes{5};
+
+    constexpr std::chrono::seconds check_database_interval = std::chrono::days{1};
 
     /* For a message whose post has become shorter */
     dpp::message
@@ -139,6 +144,12 @@ dpp::task<void> context::on_ready(const dpp::ready_t& event)
         bot->start_timer([this](dpp::timer) { update_connection_metrics(); }, 5 /* Seconds */);
 
         if (store) {
+            update_store_metrics();
+            bot->start_timer([this](dpp::timer) { update_store_metrics(); }, 5 /* Seconds */);
+            count_settings();
+            bot->start_timer([this](dpp::timer) { count_settings(); }, count_settings_interval.count());
+            check_database();
+            bot->start_timer([this](dpp::timer) { check_database(); }, check_database_interval.count());
             update_pins();
             bot->start_timer([this](dpp::timer) { update_pins(); }, update_pins_interval.count());
             expire_records();
@@ -388,6 +399,39 @@ dpp::job context::expire_records()
     }
 }
 
+dpp::job context::count_settings()
+{
+    try {
+        const auto counts = co_await store->co_count_settings();
+        if (!counts) {
+            log_error("Couldn't count the settings: {}", counts.error().message());
+        } else {
+            store_metrics->set_counts(*counts);
+        }
+    } catch (const dpp::task_cancelled_exception&) {
+        /* As in on_slashcommand */
+    }
+}
+
+dpp::job context::check_database()
+{
+    try {
+        const auto problems = co_await store->co_quick_check();
+        if (!problems) {
+            /* Not a finished check, so the last one's result stays, and an alert
+             * comes when that is too old. The error itself is counted. */
+            log_error("Couldn't check the database: {}", problems.error().message());
+            co_return;
+        }
+        for (const auto& problem : *problems) {
+            log_error("The database is damaged: {}", problem);
+        }
+        store_metrics->set_quick_check(problems->empty(), std::chrono::system_clock::now());
+    } catch (const dpp::task_cancelled_exception&) {
+        /* As in on_slashcommand */
+    }
+}
+
 /* Whether it needed an edit and got it */
 dpp::task<bool>
 context::update_message(dpp::message message, const post_message& sent, dpp::snowflake channel_id)
@@ -493,13 +537,16 @@ context::setup_store()
         return;
     }
     try {
-        store.emplace(*config.database, [this](std::function<void()> fn) { bot->queue_work(1, std::move(fn)); });
+        store_metrics = std::make_unique<db_metrics>(store_operations);
+        store.emplace(*config.database, [this](std::function<void()> fn) { bot->queue_work(1, std::move(fn)); },
+                      store_metrics.get());
     } catch (const std::exception& e) {
         /* The setlists don't need it */
         log_error("Going on without the database {}: {}", config.database->string(), e.what());
         return;
     }
     log_info("Using the database {}", config.database->string());
+    metric_exposer->RegisterCollectable(store_metrics->registry());
 
     bot->on_channel_pins_update(std::bind_front<&context::on_channel_pins_update>(this));
     bot->on_message_delete(std::bind_front<&context::on_message_delete>(this));
@@ -556,6 +603,15 @@ context::setup_metrics()
         .Help("D++ connection_diagnostics() per shard: heartbeat state, TCP_INFO, queue depths, OpenSSL state, "
               "and peer close_notify and refused SSL_write counts (*_total fields: all shards since start)")
         .Register(*metric_registry);
+}
+
+/* On a timer and not during a scrape. Doesn't wait for the database, so it
+ * notices when that hangs. */
+void
+context::update_store_metrics()
+{
+    store_metrics->set_oldest_operation_age(store->oldest_operation_age());
+    store_metrics->update_file_sizes(*config.database);
 }
 
 /* Runs on the cluster's event loop, as does every close and reconnect, so
