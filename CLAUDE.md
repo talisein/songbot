@@ -104,6 +104,7 @@ The privacy policy makes promises, so **it has to be live before a change that s
 
 - `docs/settings-store.md` — the SQLite settings store
 - `docs/setlist-conflicts.md` — where our concert data and VocaDB disagree, and what is still unknown
+- `docs/costumes.md`, `docs/costumes.tsv` — which costume was worn for which song, and the English names of the modules. Not used by the bot yet
 - `docs/dpp-compile-time.md` — why files that use D++ compile slowly
 
 ## Testing

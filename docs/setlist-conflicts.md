@@ -78,6 +78,17 @@ This is マジカルミライ全曲一覧, a Japanese spreadsheet with the songs
 
 ## Open
 
+### The 初音ミク Wiki has other songs
+
+Found while collecting the [costumes](costumes.md). Not looked into, and ours is unchanged.
+
+- [ ] **Miku Expo 2014 US, position 27**: [the wiki](https://w.atwiki.jp/hmiku/pages/67131.html) ends with "letter song", we
+  with "Starduster".
+- [ ] **Miku Expo 2016 NA, positions 8 and 9**: [the wiki](https://w.atwiki.jp/hmiku/pages/67134.html) has "Common World
+  Domination" and "Deep-Sea Girl", we have "Deep-Sea Girl" and "Glass Wall".
+- [ ] **Miku Expo 2016 Taiwan, positions 8 and 12**: by [the wiki](https://w.atwiki.jp/hmiku/pages/67135.html) the matinee had
+  "Deep-Sea Girl" and "Tokyo Teddy Bear" instead of "Love is War" and "Meltdown". We have the latter two at every show.
+
 ### How many shows a day
 
 VocaDB often gives only the dates. All of these are settled. Before anybody can register attendance, a missing show can still be
