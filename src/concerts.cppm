@@ -20,6 +20,7 @@
 export module concerts;
 
 import std;
+import costumes;
 import songs;
 
 export enum ConcertSeries
@@ -175,6 +176,19 @@ export struct SetlistTrack
     std::optional<std::string_view> remix; // E.g. -Reloaded-
     std::optional<std::uint64_t> remix_id; // vocadb id for reloaded
     std::optional<std::string_view> emoji_override; // Darkness
+    /* What the singers wore. A singer without one here wore the default
+       costume, or we don't know. From docs/costumes.tsv. */
+    std::span<const Costume> costumes = {};
+
+    /* For the table: SetlistTrack{ ... }.wearing({MIKU_CUTE, RIN_CUTE}) */
+    [[nodiscard]] consteval SetlistTrack
+    wearing(std::initializer_list<Costume> worn) const
+    {
+        auto track = *this;
+        /* The list is a temporary, so a span of it would dangle */
+        track.costumes = std::define_static_array(worn);
+        return track;
+    }
 };
 
 export struct song_frequency

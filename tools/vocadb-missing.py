@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""List the VocaDB data that res/ lacks for the songs and concerts in src/.
+"""List the data that res/ lacks for the songs, concerts and costumes in src/.
 
-Prints one line per gap, "json song 123" or "picture song_pic_orig_123", and
-nothing when everything is there. It reads the C++ sources as text, so that
+Prints one line per gap, "json song 123", "picture song_pic_orig_123" or
+"picture costume_pic_0123456789abcdef", and nothing when everything is there. It reads the C++ sources as text, so that
 vocadb-data.yml can tell in seconds whether the scraper has to be built.
 
 An entry it cannot read is an error (exit 1), never a silent skip.
@@ -25,6 +25,10 @@ SONG = re.compile(
 CONCERT = re.compile(
     rf'\{{\s*\w+\s*,\s*(?P<name>{STRING})\s*,\s*\w+\s*,\s*\d+y/\d+/\d+\s*,'
     r'\s*(?:nullopt|\d+y/\d+/\d+)\s*(?:,\s*(?P<id>\d+|nullopt)\s*)?\}')
+
+COSTUME = re.compile(
+    rf'\{{\s*\w+\s*,\s*\w+\s*,\s*{STRING}\s*,\s*{STRING}\s*,\s*\w+\s*,'
+    rf'\s*{STRING}\s*,\s*"(?P<url>[^"\\]*)"\s*\}}')
 
 # The scraper's pic_key_filename_map
 PICTURES = {
@@ -74,6 +78,14 @@ def missing(res, kind, prefix, vocadb_id):
             yield f'picture {name}'
 
 
+def costume_picture_key(url):
+    """The same as in src/costumes.cppm"""
+    key = 0xcbf29ce484222325
+    for byte in url.encode():
+        key = (key ^ byte) * 0x100000001b3 % 2**64
+    return key
+
+
 def main():
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
     res = root / 'res'
@@ -93,7 +105,15 @@ def main():
         if m['id'] not in (None, 'nullopt'):
             gaps += missing(res, 'event', 'release_event', int(m['id']))
 
-    for gap in gaps:
+    costumes = root / 'src/costumes-table.cpp'
+    generated = (root / 'src/gen/costume_pictures.cpp').read_text(encoding='utf-8')
+    for m in entries(costumes, 'std::to_array<CostumeInfo>({', '\n});', COSTUME):
+        name = f'costume_pic_{costume_picture_key(m["url"]):016x}'
+        if m['url'] and not ((res / name).exists() and f'"{name}"' in generated):
+            gaps.append(f'picture {name}')
+
+    # Costumes may share a picture
+    for gap in dict.fromkeys(gaps):
         print(gap)
 
 

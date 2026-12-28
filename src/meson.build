@@ -62,6 +62,22 @@ markup_lib = static_library('markup', 'markup.cppm', 'markup.cpp',
     dependencies: [std_dep],
 )
 
+costumes_lib = static_library('costumes', 'costumes.cppm', 'costumes-table.cpp',
+    link_with: [data_lib],
+    dependencies: [std_dep],
+)
+
+# Nothing in the bot shows them yet. Before it does, consider what vocadb_lib
+# does to stay out of the container layer that changes with every commit.
+costume_pictures_lib = static_library('costume_pictures',
+    'costumes-pictures.cppm',
+    'costumes-pictures.cpp',
+    'gen/costume_pictures.cpp',
+    link_with: [costumes_lib],
+    dependencies: [std_dep],
+    override_options: data_options,
+)
+
 concerts_lib = static_library('concerts',
     'concerts.cppm',
     'concerts-setlists.cpp',
@@ -71,7 +87,7 @@ concerts_lib = static_library('concerts',
     'concerts-shows.cpp',
     'concerts-stats.cpp',
     cpp_internal_partitions: ['concerts-setlists.cpp'],
-    link_with: [data_lib],
+    link_with: [data_lib, costumes_lib],
     dependencies: [std_dep],
     override_options: data_options,
 )

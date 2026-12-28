@@ -1,5 +1,6 @@
 # Scrape VocaDB for songs and concerts that are new in songs-table.cppm and
-# concerts-setlists.cpp, and commit the data to the same branch. On a pull
+# concerts-setlists.cpp, fetch the pictures of costumes that are new or changed
+# in costumes-table.cpp, and commit the data to the same branch. On a pull
 # request the data is there before the merge; on main it follows the push
 # that added the song.
 #
@@ -17,6 +18,7 @@ on:
     paths:
       - 'src/songs-table.cppm'
       - 'src/concerts-setlists.cpp'
+      - 'src/costumes-table.cpp'
   # Hardly any paths here. What matters is whether data is missing, and the
   # check job answers that however the branch got to its current state. Only a
   # pull request that changes nothing but notes is skipped.
@@ -104,6 +106,7 @@ jobs:
           for try in 1 2 3; do
             rc=0
             build/src/vocadb-scraper vocadb || rc=$?
+            build/src/vocadb-scraper costumes || rc=$?
             missing=$(tools/vocadb-missing.py)
             [ "$rc" -ne 0 ] || [ -n "$missing" ] || break
             echo "Try $try: the scraper exited with $rc. Still missing:"

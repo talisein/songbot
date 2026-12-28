@@ -17,6 +17,7 @@
 */
 
 import concerts;
+import costumes;
 import songs;
 import songbot.errors;
 import vocadb;
@@ -1135,6 +1136,101 @@ scraper::download(const cpr::Url& url, std::ofstream &os, const cpr::Parameters&
     }
 }
 
+
+bool
+scraper::fetch_costume_picture(std::string_view url, const std::filesystem::path& path)
+{
+    using namespace std::literals;
+
+    if (std::filesystem::exists(path)) return true;
+
+    const auto e_url = sanitize_url(std::string{url});
+    if (!e_url) {
+        std::println(std::cerr, "Error: Failed to sanitize url {}: {}", url, e_url.error().message());
+        return false;
+    }
+    /* The session keeps what the last picture had set */
+    if (auto res = cpr::set_ifmodsince(session, {}); !res) {
+        std::println(std::cerr, "Warning: Failed to reset If-Modified-Since: {}", res.error().message());
+    }
+
+    const auto tmppath = std::filesystem::path{path}.replace_extension(".tmp");
+    std::ofstream ofs { tmppath, std::ios::binary | std::ios::out | std::ios::trunc };
+    if (!ofs) {
+        std::println(std::cerr, "Error: Failed to open {}", tmppath.native());
+        return false;
+    }
+    const auto res = download(e_url.value(), ofs);
+    ofs.close();
+    if (!res) {
+        std::println(std::cerr, "Error: Failed to download {}: {}", url, res.error().message());
+        std::filesystem::remove(tmppath);
+        return false;
+    }
+    /* A site may answer with a web page instead, and still say 200 */
+    const auto mime = magic::get_mime(tmppath);
+    if (!ofs || !mime || !mime->starts_with("image/")) {
+        std::println(std::cerr, "Error: {} is not a picture but {}", url, mime ? *mime : "unknown"s);
+        std::filesystem::remove(tmppath);
+        return false;
+    }
+    std::filesystem::rename(tmppath, path);
+    return true;
+}
+
+/* A file is named after the hash of the URL it is from. So a changed URL is
+   fetched like a new one, and the old file is one that no costume has. */
+std::expected<void, std::error_code>
+scraper::scrape_costumes(const std::filesystem::path& generated_src)
+{
+    constexpr std::string_view prefix { "costume_pic_" };
+    std::set<std::string> filenames;
+    std::stringstream data;
+    std::stringstream table;
+
+    for (const auto& costume : costumes) {
+        if (costume.picture_url.empty()) continue;
+        const auto key = costume_picture_key(costume.picture_url);
+        const auto filename = std::format("{}{:016x}", prefix, key);
+        /* Costumes may share a picture */
+        if (!filenames.insert(filename).second) continue;
+        if (!fetch_costume_picture(costume.picture_url, res_dir / filename)) continue;
+
+        const fetched_pic pic { res_dir, filename };
+        std::println(data, R"(/* {} */
+constexpr std::array {} = std::to_array<std::uint8_t>({{
+    #embed "{}"
+}});
+)", costume.picture_url, filename, filename);
+        std::println(table, R"(    {{ 0x{:016x}, "{}", "{}", {} }},)", key, pic.mime_type, pic.file_ext, filename);
+    }
+
+    std::vector<std::filesystem::path> unused;
+    for (const auto& entry : std::filesystem::directory_iterator{res_dir}) {
+        const auto name = entry.path().filename().string();
+        if (name.starts_with(prefix) && !filenames.contains(name)) unused.push_back(entry.path());
+    }
+    for (const auto& path : unused) {
+        std::println("Info: Removing {}, which no costume has any more", path.filename().native());
+        std::filesystem::remove(path);
+    }
+
+    std::println("Writing to {}", generated_src.string());
+    std::ofstream file { generated_src, std::ios::out | std::ios::trunc };
+    std::print(file, R"({}
+module costumes.pictures;
+
+import std;
+
+{}constexpr std::array costume_pictures_table = std::to_array<costume_picture>({{
+{}}});
+
+constinit const std::span<const costume_picture> costume_pictures {{ costume_pictures_table }};
+)", preamble, data.view(), table.view());
+    file.close();
+    if (!file) return std::unexpected(std::make_error_code(std::errc::io_error));
+    return {};
+}
 
 const std::error_category&
 cpr::cpr_error_category() noexcept

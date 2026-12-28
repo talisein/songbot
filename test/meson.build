@@ -15,6 +15,12 @@ concerts_test =  executable('concerts_test', 'concerts.cpp',
                             install: get_option('install_tests'))
 test('concerts', concerts_test, args: [ut_args])
 
+costumes_test = executable('costumes_test', 'costumes.cpp',
+                           link_with: [ut_lib, costume_pictures_lib],
+                           dependencies: [std_dep],
+                           install: get_option('install_tests'))
+test('costumes', costumes_test, args: [ut_args])
+
 project_diva_test = executable('project_diva_test', 'project_diva.cpp',
                                link_with: [ut_lib, data_lib],
                                dependencies: [std_dep],

@@ -2,6 +2,7 @@ import std;
 import boost.ut;
 import songs;
 import concerts;
+import costumes;
 import songbot.errors;
 import tables;
 import magic_enum;
@@ -575,6 +576,29 @@ int main()
             expect(eq(setlist.size(), 26uz));
             expect(has("Deep-Sea Girl") == day && has("Tokyo Teddy Bear") == day);
             expect(has("Love is War") != day && has("Meltdown") != day);
+        }
+    };
+
+    "Costumes"_test = [] {
+        const auto worn = [](ConcertTour tour, std::string_view song) {
+            const auto setlist = get_setlist(tour);
+            const auto it = std::ranges::find(setlist, song, &SetlistTrack::song);
+            return it == setlist.end() ? std::vector<Costume>{} : it->costumes | std::ranges::to<std::vector>();
+        };
+        using enum Costume;
+        expect(std::ranges::equal(worn(MP2011Tokyo, "Colorful × Melody"),
+                                  std::array{MIKU_COLORFUL_GUMDROP, RIN_CHEERFUL_CANDY}));
+        expect(worn(MIKUFES09, "Dear").empty());
+
+        /* Any number of them, and the rest of the track stays */
+        constexpr auto track = SetlistTrack{ MM2024, 3, "Song", "Producer", "Set A" }
+            .wearing({MIKU_CUTE, RIN_CUTE, LEN_ULTIMATE, LUKA_V4X, MEIKO_V3, KAITO_V3});
+        static_assert(track.costumes.size() == 6 && track.costumes[1] == RIN_CUTE);
+        static_assert(track.pos == 3 && track.variant == "Set A");
+
+        for (const auto& t : get_setlists()) {
+            const std::set<Costume> different { std::from_range, t.costumes };
+            expect(eq(different.size(), t.costumes.size())) << t.song;
         }
     };
 

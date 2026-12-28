@@ -46,6 +46,7 @@ An interface declares each table as a `std::span` and an implementation unit def
 - **Shows**: `src/concerts-schedule.cpp`, every one since 2009: when, where, and which variants of the setlist it played. `src/concerts-shows.cpp` has what is asked about them, such as `get_setlist(show)`. A new tour also needs a name in its `tour_title()`.
 - **Which show played what**: a track with a `variant` ("Set A", "Osaka", "Day 2&3") was played only at the shows that list the same text. Several are joined with `&` and no spaces ("London&Paris&Berlin"); if it was every show but one, "Except Beijing Night". When a setlist with variants is added, add them to its shows. `test/concerts.cpp` checks that every show has one song at each position.
 - `show_key()` is made to be stored. Don't change dates or `ConcertTour` names, or add an earlier show to a day, without converting what is stored.
+- **Costumes**: `src/costumes-table.cpp`, in the order of `enum class Costume` in `src/costumes.cppm`. A track says who wore what with `SetlistTrack{ ... }.wearing({MIKU_CUTE, RIN_CUTE})`; without one it was the default costume, or we don't know. The pictures are `res/costume_pic_*`, named after a hash of their URL, so that a changed URL is fetched again; `find_costume_picture()` in the module `costumes.pictures` finds them.
 - **Project DIVA and SEKAI**: `src/games-diva.cpp`, `src/games-sekai.cpp`.
 
 `Containerfile` holds the setlists and the schedule back to its second stage, and its placeholders repeat their module declarations and imports. Keep the two in step.
@@ -66,11 +67,11 @@ A command posts in public with `post_publicly()`, not `reply_and_followup()`, so
 
 ### Data Pipeline
 
-The scraper tool (`src/scraper*`) fetches from the VocaDB API and lvchart.com into `res/`, and generates the `.cpp` files in `src/gen/`. The generated data is committed to avoid scraping on every build. `vocadb-scraper vocadb` and `vocadb-scraper lvchart` do one half each; without an argument it does both.
+The scraper tool (`src/scraper*`) fetches from the VocaDB API and lvchart.com into `res/`, and generates the `.cpp` files in `src/gen/`. The generated data is committed to avoid scraping on every build. `vocadb-scraper vocadb` and `vocadb-scraper lvchart` do one half each, and `vocadb-scraper costumes` fetches the pictures of costumes that are new or have a new URL, and removes those that no costume has any more; without an argument it does all.
 
 CI runs it, so there is no need to build it to add a song or concert:
 
-- `vocadb-data.yml` commits the VocaDB data of a new song or concert to its pull request's branch, or to `main` if it was pushed there. After pushing a new song to `main`, expect that extra commit: `git pull --rebase` before the next push. `tools/vocadb-missing.py` lists what has not been scraped yet.
+- `vocadb-data.yml` commits the VocaDB data of a new song or concert, or the picture of a costume, to its pull request's branch, or to `main` if it was pushed there. After pushing a new song to `main`, expect that extra commit: `git pull --rebase` before the next push. `tools/vocadb-missing.py` lists what has not been scraped yet.
 - `lvchart_update.yml` commits new weekly charts to `main`.
 
 ### Dependencies
@@ -104,7 +105,7 @@ The privacy policy makes promises, so **it has to be live before a change that s
 
 - `docs/settings-store.md` — the SQLite settings store
 - `docs/setlist-conflicts.md` — where our concert data and VocaDB disagree, and what is still unknown
-- `docs/costumes.md`, `docs/costumes.tsv` — which costume was worn for which song, and the English names of the modules. Not used by the bot yet
+- `docs/costumes.md`, `docs/costumes.tsv` — which costume was worn for which song, and where that is from. The bot has the modules (see "Costumes"), but not the costumes made for the concerts
 - `docs/dpp-compile-time.md` — why files that use D++ compile slowly
 
 ## Testing

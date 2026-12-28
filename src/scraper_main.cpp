@@ -27,19 +27,22 @@ int main(int argc, char *argv[])
 
     /* No argument scrapes everything */
     const std::string_view what { argc > 1 ? argv[1] : "all" };
-    if (argc > 2 || !std::ranges::contains(std::array{"all"sv, "vocadb"sv, "lvchart"sv}, what)) {
-        std::println(std::cerr, "Usage: {} [all|vocadb|lvchart]", argv[0]);
+    if (argc > 2 || !std::ranges::contains(std::array{"all"sv, "vocadb"sv, "lvchart"sv, "costumes"sv}, what)) {
+        std::println(std::cerr, "Usage: {} [all|vocadb|lvchart|costumes]", argv[0]);
         return 2;
     }
 
     scraper scraper { RES_DIR } ;
     const std::filesystem::path gen_dir { GEN_DIR };
-    if (what != "lvchart"sv) {
+    if (what == "all"sv || what == "vocadb"sv) {
         if (auto scrape_result = scraper.scrape_events(gen_dir / "release_events.cpp"); !scrape_result) return 1;
         if (auto scrape_result = scraper.scrape_songs(gen_dir / "vocadb_songs.cpp"); !scrape_result) return 1;
     }
-    if (what != "vocadb"sv) {
+    if (what == "all"sv || what == "lvchart"sv) {
         if (auto scrape_result = scraper.scrape_localvoid(gen_dir / "localvoid_charts.cpp"); !scrape_result) return 1;
+    }
+    if (what == "all"sv || what == "costumes"sv) {
+        if (auto scrape_result = scraper.scrape_costumes(gen_dir / "costume_pictures.cpp"); !scrape_result) return 1;
     }
     return 0;
 }

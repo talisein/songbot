@@ -26,7 +26,7 @@ WORKDIR /scratch
 # anyway, so .git arrives in stage two.
 COPY --exclude=src/concerts-setlists.cpp --exclude=src/concerts-schedule.cpp --exclude=.git . .
 RUN placeholder='static_assert(false, "placeholder: the real file is copied in a later layer");' && \
-    printf '%s\n' 'module concerts:setlists;' 'import std;' 'import concerts;' "$placeholder" \
+    printf '%s\n' 'module concerts:setlists;' 'import std;' 'import concerts;' 'import costumes;' "$placeholder" \
       > src/concerts-setlists.cpp && \
     printf '%s\n' 'module concerts;' 'import std;' "$placeholder" \
       > src/concerts-schedule.cpp && \

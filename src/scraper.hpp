@@ -54,6 +54,7 @@ public:
     std::expected<void, std::error_code> scrape_events(const std::filesystem::path& generated_src); // gen/release_events.cpp
     std::expected<void, std::error_code> scrape_songs(const std::filesystem::path& generated_src); // gen/vocadb_songs.cpp
     std::expected<void, std::error_code> scrape_localvoid(const std::filesystem::path& generated_src); // gen/localvoid_charts.cpp
+    std::expected<void, std::error_code> scrape_costumes(const std::filesystem::path& generated_src); // gen/costume_pictures.cpp
 
 private:
     cpr::Session session;
@@ -71,6 +72,9 @@ private:
                                                         const nlohmann::json& pic,
                                                         const std::string_view id_namespace,
                                                         std::uint64_t id);
+
+    /* Does nothing if it is there */
+    bool fetch_costume_picture(std::string_view url, const std::filesystem::path& path);
 
     struct fetched_pic
     {
