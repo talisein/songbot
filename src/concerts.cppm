@@ -269,6 +269,49 @@ export [[nodiscard]] std::optional<live_event> lookup_show(std::string_view key)
  * each was a show of its own. Keeps the keys that no show has. */
 export [[nodiscard]] std::set<std::string> merge_airings(const std::set<std::string>& keys);
 
+export struct song_plays
+{
+    Song song;
+    std::size_t shows;
+};
+
+/* What somebody heard at the shows they attended. A song counts once for each show
+ * that played it, and only if it has a virtual singer. */
+export struct attendance_stats
+{
+    std::size_t shows = 0;
+    std::size_t tours = 0;
+    /* Of the shows with an audience */
+    std::size_t cities = 0;
+    std::size_t songs_heard = 0;
+    std::size_t different_songs = 0;
+    /* Different songs at all shows that have started, attended or not */
+    std::size_t songs_ever_played = 0;
+    /* A duet counts for each singer. Whoever was heard most is first, and who
+     * wasn't heard is left out. */
+    std::vector<std::pair<Singer, std::size_t>> singers;
+    /* Those played at the most shows first */
+    std::vector<song_plays> never_heard;
+    /* Attended, but left out of all of the above as spoilers */
+    std::size_t spoiler_shows = 0;
+};
+
+/* From keys of show_key(). Those that no show has are ignored. Without spoilers, it
+ * leaves out tours that are still running. */
+export [[nodiscard]] attendance_stats
+get_attendance_stats(const std::set<std::string>& attended, std::chrono::sys_seconds now, bool include_spoilers);
+
+export struct live_debut
+{
+    Song song;
+    live_event show;
+};
+
+/* The songs whose very first show is one of these, the latest first. Within a show, in
+ * the order it played them. Only songs with a virtual singer. */
+export [[nodiscard]] std::vector<live_debut>
+get_attended_debuts(const std::set<std::string>& attended, std::chrono::sys_seconds now);
+
 /* The day this interface was compiled, which in the container can be earlier
  * than the day the concert data was. */
 export consteval std::chrono::year_month_day

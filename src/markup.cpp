@@ -27,36 +27,6 @@ import uni_algo;
 namespace {
     using namespace std::literals;
 
-    std::string singer_to_emoji(Singer s)
-    {
-        std::ostringstream ss;
-        if (magic_enum::enum_flags_test(s, Miku)) {
-            ss << "<:miku:235217471982927874>";
-        }
-        if (magic_enum::enum_flags_test(s, Rin)) {
-            ss << "<:rin:235215581278633984>";
-        }
-        if (magic_enum::enum_flags_test(s, Len)) {
-            ss << "<:len:235217877446295553>";
-        }
-        if (magic_enum::enum_flags_test(s, Luka)) {
-            ss << "<:luka:235216119403773952>";
-        }
-        if (magic_enum::enum_flags_test(s, MEIKO)) {
-            ss << "<:meikolove:314486872317493260>";
-        }
-        if (magic_enum::enum_flags_test(s, KAITO)) {
-            ss << "<:kaito:254038928921722880>";
-        }
-        if (magic_enum::enum_flags_test(s, Teto)) {
-            ss << "<:tetolove:519149276907962388>";
-        }
-        if (magic_enum::enum_flags_test(s, Gumi)) {
-           ss << "<:gumiblush:602030455671488522>";
-        }
-        return ss.str();
-    }
-
     /* Returns the longest prefix of s that is at most max_bytes bytes and ends on a grapheme cluster boundary. */
     std::string_view utf8_truncate(std::string_view s, std::size_t max_bytes)
     {
@@ -68,6 +38,37 @@ namespace {
         }
         return s.substr(0, safe_len);
     }
+}
+
+std::string
+singer_to_emoji(Singer s)
+{
+    std::ostringstream ss;
+    if (magic_enum::enum_flags_test(s, Miku)) {
+        ss << "<:miku:235217471982927874>";
+    }
+    if (magic_enum::enum_flags_test(s, Rin)) {
+        ss << "<:rin:235215581278633984>";
+    }
+    if (magic_enum::enum_flags_test(s, Len)) {
+        ss << "<:len:235217877446295553>";
+    }
+    if (magic_enum::enum_flags_test(s, Luka)) {
+        ss << "<:luka:235216119403773952>";
+    }
+    if (magic_enum::enum_flags_test(s, MEIKO)) {
+        ss << "<:meikolove:314486872317493260>";
+    }
+    if (magic_enum::enum_flags_test(s, KAITO)) {
+        ss << "<:kaito:254038928921722880>";
+    }
+    if (magic_enum::enum_flags_test(s, Teto)) {
+        ss << "<:tetolove:519149276907962388>";
+    }
+    if (magic_enum::enum_flags_test(s, Gumi)) {
+       ss << "<:gumiblush:602030455671488522>";
+    }
+    return ss.str();
 }
 
 void

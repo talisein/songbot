@@ -1,0 +1,169 @@
+/*
+    Songbot: Hatsune Miku Concert Database for Discord
+    Copyright (C) 2025  Andrew Potter
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+/* What somebody heard at the shows they attended */
+module concerts;
+
+import std;
+import magic_enum;
+import songs;
+
+namespace {
+    /* An index in `songs` */
+    using song_index = std::size_t;
+
+    struct played_track
+    {
+        const SetlistTrack* track;
+        song_index song;
+    };
+
+    /* The tracks with a virtual singer, by tour and in the order they were played */
+    const std::map<ConcertTour, std::vector<played_track>>&
+    sung_tracks()
+    {
+        /* Finding the songs is a linear search for each track */
+        static const auto by_tour = [] {
+            std::map<ConcertTour, std::vector<played_track>> tracks;
+            for (const auto& track : setlists) {
+                const auto song = find_song_for_track(track);
+                if (!song || song->singer == NO_VIRTUAL_SINGER) {
+                    continue;
+                }
+                const auto it = std::ranges::find_if(songs, [&song](const Song& other) {
+                    return other.name == song->name && other.producer == song->producer;
+                });
+                tracks[track.concert_short_name].emplace_back(&track, static_cast<song_index>(it - songs.begin()));
+            }
+            for (auto& some : tracks | std::views::values) {
+                std::ranges::stable_sort(some, {}, [](const auto& played) { return played.track->pos; });
+            }
+            return tracks;
+        }();
+        return by_tour;
+    }
+
+    struct started_show
+    {
+        live_event show;
+        bool attended;
+        /* Each once, in the order they were played */
+        std::vector<song_index> songs;
+    };
+
+    /* Of all tours, in no particular order */
+    std::vector<started_show>
+    all_started_shows(const std::set<std::string>& attended, std::chrono::sys_seconds now)
+    {
+        const auto keys = merge_airings(attended);
+        std::vector<started_show> shows;
+        for (const auto tour : magic_enum::enum_values<ConcertTour>()) {
+            const auto tracks = sung_tracks().find(tour);
+            for (auto& show : get_started_shows(tour, now)) {
+                std::vector<song_index> played;
+                if (tracks != sung_tracks().end()) {
+                    for (const auto& [track, song] : tracks->second) {
+                        if (played_at(*track, show) && !std::ranges::contains(played, song)) {
+                            played.push_back(song);
+                        }
+                    }
+                }
+                const bool was_there = keys.contains(show_key(show));
+                shows.emplace_back(std::move(show), was_there, std::move(played));
+            }
+        }
+        return shows;
+    }
+}
+
+attendance_stats
+get_attendance_stats(const std::set<std::string>& attended, std::chrono::sys_seconds now, bool include_spoilers)
+{
+    attendance_stats stats;
+    std::set<ConcertTour> tours;
+    std::set<std::string_view> cities;
+    std::map<song_index, std::size_t> played, heard;
+    for (const auto& [show, was_there, songs_played] : all_started_shows(attended, now)) {
+        if (!include_spoilers && !is_past_spoiler_window(SetlistTrack{.concert_short_name = show.tour})) {
+            stats.spoiler_shows += was_there;
+            continue;
+        }
+        for (const auto song : songs_played) {
+            ++played[song];
+        }
+        if (!was_there) {
+            continue;
+        }
+        ++stats.shows;
+        tours.insert(show.tour);
+        if (!show.online && !show.city.empty()) {
+            cities.insert(show.city);
+        }
+        for (const auto song : songs_played) {
+            ++heard[song];
+        }
+    }
+    stats.tours = tours.size();
+    stats.cities = cities.size();
+    stats.different_songs = heard.size();
+    stats.songs_ever_played = played.size();
+
+    for (const auto singer : {Miku, Rin, Len, Luka, MEIKO, KAITO, Teto, Gumi}) {
+        std::size_t count = 0;
+        for (const auto& [song, shows] : heard) {
+            if (songs[song].singer & singer) {
+                count += shows;
+            }
+        }
+        if (count) {
+            stats.singers.emplace_back(singer, count);
+        }
+    }
+    std::ranges::stable_sort(stats.singers, std::greater{}, &std::pair<Singer, std::size_t>::second);
+
+    for (const auto& [song, shows] : heard) {
+        stats.songs_heard += shows;
+    }
+    for (const auto& [song, shows] : played) {
+        if (!heard.contains(song)) {
+            stats.never_heard.emplace_back(songs[song], shows);
+        }
+    }
+    std::ranges::stable_sort(stats.never_heard, std::greater{}, &song_plays::shows);
+    return stats;
+}
+
+std::vector<live_debut>
+get_attended_debuts(const std::set<std::string>& attended, std::chrono::sys_seconds now)
+{
+    const auto starts = [](const started_show& show) { return show.show.start_time.get_sys_time(); };
+    auto shows = all_started_shows(attended, now);
+    std::ranges::stable_sort(shows, {}, starts);
+
+    std::set<song_index> known;
+    std::vector<std::vector<live_debut>> by_show;
+    for (const auto& [show, was_there, songs_played] : shows) {
+        std::vector<live_debut> debuts;
+        for (const auto song : songs_played) {
+            if (known.insert(song).second && was_there) {
+                debuts.emplace_back(songs[song], show);
+            }
+        }
+        by_show.push_back(std::move(debuts));
+    }
+    return by_show | std::views::reverse | std::views::join | std::ranges::to<std::vector>();
+}

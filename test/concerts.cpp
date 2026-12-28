@@ -405,6 +405,136 @@ int main()
         expect(merge_airings({}).empty());
     };
 
+    /* What the statistics should be made of, found another way */
+    const auto sung_at = [](const live_event& show) {
+        std::set<std::pair<std::string_view, std::string_view>> sung;
+        for (const auto& track : get_setlist(show)) {
+            const auto song = find_song_for_track(track);
+            expect(fatal(song.has_value())) << track.song;
+            if (song->singer != NO_VIRTUAL_SINGER) {
+                sung.emplace(song->name, song->producer);
+            }
+        }
+        return sung;
+    };
+    constexpr auto always = std::chrono::sys_seconds::max();
+
+    "Statistics of no shows"_test = [=] {
+        for (const auto& keys : {std::set<std::string>{}, std::set{"nonsense"s}}) {
+            const auto stats = get_attendance_stats(keys, always, true);
+            expect(eq(0UZ, stats.shows));
+            expect(eq(0UZ, stats.tours));
+            expect(eq(0UZ, stats.cities));
+            expect(eq(0UZ, stats.songs_heard));
+            expect(eq(0UZ, stats.different_songs));
+            expect(stats.singers.empty());
+            expect(gt(stats.songs_ever_played, 0UZ));
+            expect(eq(stats.songs_ever_played, stats.never_heard.size()));
+            expect(get_attended_debuts(keys, always).empty());
+        }
+    };
+
+    "Statistics of some shows"_test = [=] {
+        const auto shows = get_started_shows(MM2024, always);
+        const auto& show = shows.front();
+        const auto sung = sung_at(show);
+        const auto one = get_attendance_stats({show_key(show)}, always, true);
+        expect(eq(1UZ, one.shows));
+        expect(eq(1UZ, one.tours));
+        expect(eq(1UZ, one.cities));
+        expect(eq(sung.size(), one.songs_heard));
+        expect(eq(sung.size(), one.different_songs));
+        expect(eq(one.songs_ever_played, one.different_songs + one.never_heard.size()));
+        expect(std::ranges::is_sorted(one.never_heard, std::greater{}, &song_plays::shows));
+        expect(std::ranges::is_sorted(one.singers, std::greater{}, &std::pair<Singer, std::size_t>::second));
+
+        /* A duet is there for each singer */
+        std::size_t parts = 0, counted = 0;
+        for (const auto& [name, producer] : sung) {
+            parts += static_cast<std::size_t>(std::popcount(std::to_underlying(lookup_song_strict(name, producer)->singer)));
+        }
+        for (const auto& [singer, count] : one.singers) {
+            counted += count;
+        }
+        expect(eq(parts, counted));
+
+        /* Two shows of the same setlist */
+        const auto other = std::ranges::find_if(shows | std::views::drop(1), [&](const auto& s) { return sung_at(s) == sung; });
+        expect(fatal(other != shows.end()));
+        const auto two = get_attendance_stats({show_key(show), show_key(*other)}, always, true);
+        expect(eq(2UZ, two.shows));
+        expect(eq(1UZ, two.tours));
+        expect(eq(2 * sung.size(), two.songs_heard));
+        expect(eq(sung.size(), two.different_songs));
+
+        /* Not before it starts */
+        const auto early = get_attendance_stats({show_key(show)}, show.start_time.get_sys_time() - 1s, true);
+        expect(eq(0UZ, early.shows));
+    };
+
+    "Songs count once a show, and only with a virtual singer"_test = [=] {
+        /* Has a reprise */
+        const auto festival = get_started_shows(MIKUFES09, always).front();
+        expect(eq(sung_at(festival).size(), get_attendance_stats({show_key(festival)}, always, true).songs_heard));
+        expect(lt(sung_at(festival).size(), get_setlist(festival).size()));
+
+        /* Has pieces of Kodo's own */
+        const auto kodo = get_started_shows(KODO2018, always).front();
+        const auto stats = get_attendance_stats({show_key(kodo)}, always, true);
+        expect(eq(sung_at(kodo).size(), stats.songs_heard));
+        expect(lt(stats.songs_heard, get_setlist(kodo).size()));
+        expect(std::ranges::none_of(stats.never_heard, [](const auto& p) { return p.song.singer == NO_VIRTUAL_SINGER; }));
+
+        /* One show, aired three times */
+        const auto online = get_attendance_stats({"ME2021/2021-06-06/1", "ME2021/2021-06-06/3"}, always, true);
+        expect(eq(1UZ, online.shows));
+        expect(eq(0UZ, online.cities));
+    };
+
+    "Singers are listed only if they were heard"_test = [=] {
+        const auto listed = [](const attendance_stats& stats, Singer singer) {
+            return std::ranges::contains(stats.singers, singer, &std::pair<Singer, std::size_t>::first);
+        };
+        for (const auto tour : magic_enum::enum_values<ConcertTour>()) {
+            for (const auto& show : get_started_shows(tour, always)) {
+                const auto stats = get_attendance_stats({show_key(show)}, always, true);
+                for (const auto singer : {Teto, Gumi}) {
+                    const bool sang = std::ranges::any_of(sung_at(show), [singer](const auto& song) {
+                        return (lookup_song_strict(song.first, song.second)->singer & singer) != 0;
+                    });
+                    expect(eq(sang, listed(stats, singer))) << show_key(show);
+                }
+            }
+        }
+        const auto blooming = get_attendance_stats({show_key(get_started_shows(Blooming, always).front())}, always, true);
+        expect(listed(blooming, Teto));
+        expect(std::ranges::all_of(blooming.singers, [](const auto& s) { return s.second > 0; }));
+    };
+
+    "Whoever attended every show heard it all"_test = [=] {
+        std::set<std::string> keys;
+        for (const auto& show : get_live_events()) {
+            keys.insert(show_key(show));
+        }
+        const auto stats = get_attendance_stats(keys, always, true);
+        expect(eq(stats.songs_ever_played, stats.different_songs));
+        expect(stats.never_heard.empty());
+
+        const auto debuts = get_attended_debuts(keys, always);
+        expect(eq(stats.songs_ever_played, debuts.size()));
+        std::set<std::pair<std::string_view, std::string_view>> names;
+        for (const auto& [song, show] : debuts) {
+            expect(names.emplace(song.name, song.producer).second) << song.name;
+        }
+        expect(std::ranges::is_sorted(debuts, std::greater{}, [](const auto& d) { return d.show.start_time.get_sys_time(); }));
+
+        /* Who missed only the first show missed its debuts, and gets no others for it */
+        const auto first = show_key(debuts.back().show);
+        const auto lost = std::ranges::count_if(debuts, [&](const auto& d) { return show_key(d.show) == first; });
+        keys.erase(first);
+        expect(eq(debuts.size() - static_cast<std::size_t>(lost), get_attended_debuts(keys, always).size()));
+    };
+
     /* /attended offers them in menus, whose options can have 100 characters */
     "Tours and their shows can be told apart"_test = [] {
         std::set<std::string> labels;

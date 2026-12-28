@@ -37,6 +37,8 @@ make_commands(context& ctx)
     commands.emplace("producer", make_producer_command(ctx));
     commands.emplace("config", make_config_command(ctx));
     commands.emplace("attended", make_attended_command(ctx));
+    commands.emplace("mystats", make_mystats_command(ctx));
+    commands.emplace("mydebuts", make_mydebuts_command(ctx));
     commands.emplace("erase-my-data", make_erase_command(ctx));
     return commands;
 }

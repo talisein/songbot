@@ -33,4 +33,6 @@ std::unique_ptr<iface_command> make_lvchart_command(context& ctx);
 std::unique_ptr<iface_command> make_producer_command(context& ctx);
 std::unique_ptr<iface_command> make_config_command(context& ctx);
 std::unique_ptr<iface_command> make_attended_command(context& ctx);
+std::unique_ptr<iface_command> make_mystats_command(context& ctx);
+std::unique_ptr<iface_command> make_mydebuts_command(context& ctx);
 std::unique_ptr<iface_command> make_erase_command(context& ctx);

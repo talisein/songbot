@@ -21,6 +21,7 @@ import std;
 import :history;
 import bot;
 import dpp;
+import prometheus;
 import settings;
 import songs;
 import markup;
@@ -76,6 +77,40 @@ co_attendance(const dpp::interaction_create_t& event, context* ctx)
         co_return std::nullopt;
     }
     co_return attendance{user.get_mention(), merge_airings(*stored)};
+}
+
+dpp::task<std::expected<std::optional<std::set<std::string>>, std::error_code>>
+co_attended_or_reply(const dpp::slashcommand_t& event, context* ctx, std::string_view command,
+                     prometheus::Counter* success_counter, prometheus::Counter* failure_counter)
+{
+    const auto refusal = [](std::string text) {
+        return dpp::message(std::move(text)).set_flags(dpp::message_flags::m_ephemeral);
+    };
+    if (!ctx->has_settings()) {
+        const auto msg = refusal("I'm sorry, I can't look up what you attended right now.");
+        const auto sent = co_await handle_reply(event.co_reply(msg), ctx, nullptr, nullptr);
+        failure_counter->Increment();
+        if (!sent) {
+            co_return std::unexpected(sent.error());
+        }
+        co_return std::nullopt;
+    }
+    const auto stored = co_await ctx->store->co_attended(event.command.usr.id);
+    if (!stored) {
+        const auto msg = refusal("I'm sorry, I couldn't read your list of shows.");
+        co_await handle_reply(event.co_reply(msg), ctx, nullptr, nullptr);
+        failure_counter->Increment();
+        co_return std::unexpected(stored.error());
+    }
+    if (stored->empty()) {
+        const auto msg = refusal(std::format("I don't know of any shows you attended. Record some with `/attended`, "
+                                             "then try `/{}` again.", command));
+        if (const auto sent = co_await handle_reply(event.co_reply(msg), ctx, success_counter, failure_counter); !sent) {
+            co_return std::unexpected(sent.error());
+        }
+        co_return std::nullopt;
+    }
+    co_return merge_airings(*stored);
 }
 
 concert_history

@@ -371,7 +371,8 @@ run_paged_widget(
                 .set_id(next_key));
         msg.add_component_v2(dpp::component().set_type(dpp::cot_text_display)
             .set_content(std::string(make_page(start_idx))));
-        if (include_buttons)
+        /* Discord refuses an empty row */
+        if (include_buttons && !action_row.components.empty())
             msg.add_component_v2(action_row);
         return msg;
     };

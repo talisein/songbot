@@ -21,6 +21,7 @@ module commands:history;
 import std;
 import bot;
 import dpp;
+import prometheus;
 import songs;
 
 struct concert_history
@@ -39,6 +40,12 @@ struct attendance
 
 /* Of who used the command. Nothing if they recorded no shows, or it can't be read. */
 dpp::task<std::optional<attendance>> co_attendance(const dpp::interaction_create_t& event, context* ctx);
+
+/* The same shows, for a command that is about nothing else. If there are none, or they
+ * can't be read, it tells the user so and returns nullopt. */
+dpp::task<std::expected<std::optional<std::set<std::string>>, std::error_code>>
+co_attended_or_reply(const dpp::slashcommand_t& event, context* ctx, std::string_view command,
+                     prometheus::Counter* success_counter, prometheus::Counter* failure_counter);
 
 /* Without spoilers, it leaves out tours that are still running. With somebody's
  * attendance, it says at how many shows they heard the song, and has those tours in bold. */

@@ -25,6 +25,9 @@ import songs;
 /* The singers as emoji */
 export void song_singer_emoji(std::ostream& os, const Song& song);
 
+/* One emoji for each singer in it */
+export [[nodiscard]] std::string singer_to_emoji(Singer singer);
+
 /* A markdown line about the song. {:e} spells the singers out instead of using
  * emoji. */
 template <>
