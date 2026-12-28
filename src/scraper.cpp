@@ -1143,6 +1143,10 @@ scraper::fetch_costume_picture(std::string_view url, const std::filesystem::path
     using namespace std::literals;
 
     if (std::filesystem::exists(path)) return true;
+    if (url.starts_with("file:")) {
+        std::println(std::cerr, "Error: {} can't be fetched. Save it as {}", url, path.native());
+        return false;
+    }
 
     const auto e_url = sanitize_url(std::string{url});
     if (!e_url) {

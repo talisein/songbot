@@ -46,7 +46,7 @@ An interface declares each table as a `std::span` and an implementation unit def
 - **Shows**: `src/concerts-schedule.cpp`, every one since 2009: when, where, and which variants of the setlist it played. `src/concerts-shows.cpp` has what is asked about them, such as `get_setlist(show)`. A new tour also needs a name in its `tour_title()`.
 - **Which show played what**: a track with a `variant` ("Set A", "Osaka", "Day 2&3") was played only at the shows that list the same text. Several are joined with `&` and no spaces ("London&Paris&Berlin"); if it was every show but one, "Except Beijing Night". When a setlist with variants is added, add them to its shows. `test/concerts.cpp` checks that every show has one song at each position.
 - `show_key()` is made to be stored. Don't change dates or `ConcertTour` names, or add an earlier show to a day, without converting what is stored.
-- **Costumes**: `src/costumes-table.cpp`, in the order of `enum class Costume` in `src/costumes.cppm`. A track says who wore what with `SetlistTrack{ ... }.wearing({MIKU_CUTE, RIN_CUTE})`; without one it was the default costume, or we don't know. The pictures are `res/costume_pic_*`, named after a hash of their URL, so that a changed URL is fetched again; `find_costume_picture()` in the module `costumes.pictures` finds them.
+- **Costumes**: `src/costumes-table.cpp`, in the order of `enum class Costume` in `src/costumes.cppm`. A track says who wore what with `SetlistTrack{ ... }.wearing({MIKU_CUTE, RIN_CUTE})`; without one it was the default costume, or we don't know. The pictures are `res/costume_pic_*`, named after a hash of their URL, so that a changed URL is fetched again (a picture that isn't online has a "file:" name instead, and is put there by hand); `find_costume_picture()` in the module `costumes.pictures` finds them.
 - **Project DIVA and SEKAI**: `src/games-diva.cpp`, `src/games-sekai.cpp`.
 
 `Containerfile` holds the setlists and the schedule back to its second stage, and its placeholders repeat their module declarations and imports. Keep the two in step.
@@ -96,6 +96,7 @@ mikutime.link has pages about the bot that describe what this code does. They ar
 | `content/bot.md`, /bot/ | a command is added, removed or renamed, or its options change; who sees or may post an answer changes; the spoiler rules, `/config`, or the permissions that the bot needs change |
 | `content/bot-privacy.md`, /bot/privacy/ | the bot stores, logs or sends anything new, above all about users; how long something is kept, or what is in the backups, changes; the hosting changes |
 | `content/bot-terms.md`, /bot/terms/ | the license or the data sources change |
+| `content/modules.md`, /modules/ | what `costumes.json` has changes. New costumes and pictures get there by themselves |
 
 The privacy policy makes promises, so **it has to be live before a change that stores something new about users is deployed**. A push to `main` deploys, here and there. Change the "In effect from" date at the top of the policy or the terms with each change. What it promises about `/config` is in `docs/settings-store.md`, "Who changed what".
 
@@ -106,6 +107,7 @@ The privacy policy makes promises, so **it has to be live before a change that s
 - `docs/settings-store.md` — the SQLite settings store
 - `docs/setlist-conflicts.md` — where our concert data and VocaDB disagree, and what is still unknown
 - `docs/costumes.md`, `docs/costumes.tsv` — which costume was worn for which song, where that is from, and what is uncertain. What the bot has of it: see "Costumes"
+- `docs/costume-pictures-todo.md` — which pictures of costumes should be replaced by better ones, and how
 - `docs/dpp-compile-time.md` — why files that use D++ compile slowly
 
 ## Testing

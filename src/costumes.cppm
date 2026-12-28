@@ -54,6 +54,7 @@ export enum class Costume : std::uint16_t
     MIKU_MAGICAL_MIRAI,
     MIKU_MAGICIAN,
     MIKU_METEORITE,
+    MIKU_NATSUKAZE,
     MIKU_NATURAL,
     MIKU_PANSY,
     MIKU_PIERRETTA,
@@ -128,7 +129,6 @@ export enum class Costume : std::uint16_t
     MIKU_KIMAGURE_MERCY,
     MIKU_TELL_YOUR_WORLD,
     MIKU_LUCKY_ORB,
-    MIKU_LUCKY_ORB_2021,
     MIKU_PSI,
     MIKU_CONNECT_COMMUNE,
     MIKU_NICOLAS_BUFFE,
@@ -190,7 +190,7 @@ export enum class Costume : std::uint16_t
 
 export enum class CostumeOrigin : std::uint8_t
 {
-    PROJECT_DIVA, // A module of the games, Project mirai's included
+    PROJECT_DIVA, // A module of the games, also Project mirai's and Music Girl's
     KEY_VISUAL,   // Of a concert or another event
     MUSIC_VIDEO,
     CONCERT,      // Made for the concerts in another way
@@ -205,7 +205,9 @@ export struct CostumeInfo
     std::string_view name_ja; // Empty if there is none, or it is the same
     CostumeOrigin origin;
     std::string_view page_url; // For people: a wiki, a video, whatever tells about it
-    /* `vocadb-scraper costumes` fetches it into res/. Empty if there is none. */
+    /* `vocadb-scraper costumes` fetches it into res/. Empty if there is none.
+       A picture that we have from elsewhere is "file:" and a name of our own; the
+       scraper says what to call it in res/. Another picture needs another name. */
     std::string_view picture_url;
 };
 
