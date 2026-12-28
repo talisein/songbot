@@ -187,7 +187,8 @@ settings_db::settings_db(const std::filesystem::path& path) :
     p(new impl{open_storage(path.string())})
 {
     auto& storage = p->storage;
-    storage.pragma.busy_timeout(busy_timeout_ms);
+    /* Not the pragma: sqlite_orm writes its number in the global locale, as "5,000" */
+    storage.busy_timeout(busy_timeout_ms);
 
     for (const auto& [table, result] : storage.sync_schema_simulate(true)) {
         if (!keeps_data(result)) {

@@ -632,6 +632,44 @@ int main()
         expect(not db.quick_check().empty());
     };
 
+    /* The bot sets the global locale to the user's, and sqlite_orm writes some
+     * numbers with it */
+    "Digit grouping in the global locale does no harm"_test = [] {
+        struct grouping : std::numpunct<char>
+        {
+            char do_thousands_sep() const override { return ','; }
+            std::string do_grouping() const override { return "\3"; }
+        };
+        struct restore_locale
+        {
+            std::locale previous = std::locale::global(std::locale{std::locale::classic(), new grouping});
+            ~restore_locale() { std::locale::global(previous); }
+        } restore;
+        std::ostringstream probe;
+        probe << 5000;
+        expect(fatal(eq("5,000"s, probe.str())));
+
+        temp_dir dir;
+        const auto path = dir.path / "t.db";
+        const std::uint64_t id = 1234567890123456789;
+        {
+            settings_db db{path};
+            db.change(user, id, "k", "v", {id, "miku", id}, at(1700000000));
+            db.set_attended(id, {"show"}, {});
+            db.set_pins(id, {id + 1}, {make_post(id, {id + 1})});
+        }
+        /* Again, which compares the tables with those in the file */
+        settings_db db{path};
+        expect(db.get(user, id, "k") == "v"s);
+        expect(db.get_all(user, id).size() == 1UZ);
+        expect(counts(db.stored_about(id, std::nullopt)) == "1 1 0"s);
+        expect(eq(1UZ, db.posts_in(id).size()));
+        expect(eq(0, db.erase_changes_before(at(1700000000))));
+        expect(eq(1, db.erase_changes_before(at(1700000001))));
+        expect(eq(1, db.count_settings().user.owners));
+        expect(db.quick_check().empty());
+    };
+
     /* So that the version before a new table can still use the file */
     "A table that this version doesn't know is left alone"_test = [] {
         temp_dir dir;
