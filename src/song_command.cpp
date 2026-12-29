@@ -42,8 +42,6 @@ namespace {
         std::expected<dpp::interaction_response, std::error_code> on_autocomplete(const dpp::autocomplete_t& event) override;
 
     private:
-        std::expected<dpp::interaction_response, std::error_code> on_autocomplete_impl(const dpp::autocomplete_t& event);
-
         prometheus::Counter* song_success_counter;
         prometheus::Counter* song_failure_counter;
 
@@ -53,12 +51,6 @@ namespace {
 
         prometheus::Histogram* autocomplete_latency;
     };
-}
-
-namespace
-{
-    using namespace std::literals;
-    constexpr std::string_view INDEX_PREFIX {"idx:"sv};
 }
 
 song_command::song_command(context &ctx) noexcept :
@@ -94,19 +86,7 @@ song_command::on_slashcommand(const dpp::slashcommand_t event)
 
     auto param = std::get<std::string>(event.get_parameter("song"));
 
-    auto song_result = resolve_song_from_param(param, ctx,
-        [](std::string_view p) -> std::expected<Song, std::string> {
-            if (auto s = lookup_song(p)) return *s;
-            auto matches = match_songs(p);
-            if (matches.size() == 1) return matches.front();
-            if (matches.empty()) return std::unexpected("I'm sorry, I don't know a song by that name"s);
-            std::ostringstream ss;
-            std::print(ss, "{} songs match '{}', including {}", matches.size(), p, matches.front().name);
-            for (const auto& s : matches | std::views::drop(1) | std::views::take(5))
-                std::print(ss, ", {}", s.name);
-            ss << "...";
-            return std::unexpected(ss.str());
-        });
+    auto song_result = resolve_song_from_param(param, ctx, find_song_by_name);
 
     if (!song_result) {
         auto msg = dpp::message(song_result.error()).set_flags(dpp::message_flags::m_ephemeral);
@@ -202,39 +182,10 @@ song_command::on_slashcommand(const dpp::slashcommand_t event)
 }
 
 std::expected<dpp::interaction_response, std::error_code>
-song_command::on_autocomplete_impl(const dpp::autocomplete_t& event)
-{
-    for (auto & opt : event.options | std::views::filter(&dpp::command_option::focused)) {
-        try {
-            std::string uservalue = std::get<std::string>(opt.value);
-
-            auto matches = match_songs_indexed(uservalue);
-            if (matches.empty()) {
-                return std::unexpected(songbot_error::autocomplete_no_match);
-            }
-
-            auto resp = dpp::interaction_response(dpp::ir_autocomplete_reply);
-            for (const auto& song : matches | std::views::take(AUTOCOMPLETE_MAX_CHOICES)) {
-                auto n = get_autocomplete_text_for_song(std::get<1>(song));
-                auto c = std::format("{}{}", INDEX_PREFIX, std::get<0>(song));
-                resp.add_autocomplete_choice(dpp::command_option_choice(n, c));
-            }
-
-            return resp;
-        } catch (std::bad_variant_access &e) {
-            ctx->bot->log(dpp::ll_error, std::format("/song: autocomplete error: {}", e.what()));
-            return std::unexpected(std::make_error_code(std::errc::invalid_argument));
-        }
-    }
-
-    return std::unexpected(songbot_error::autocomplete_no_focused_option);
-}
-
-std::expected<dpp::interaction_response, std::error_code>
 song_command::on_autocomplete(const dpp::autocomplete_t& event)
 {
     const auto start = std::chrono::high_resolution_clock::now();
-    auto res = on_autocomplete_impl(event);
+    auto res = suggest_songs(event, ctx, cmd_name);
     const auto end = std::chrono::high_resolution_clock::now();
     autocomplete_latency->Observe(std::chrono::duration_cast<std::chrono::duration<double>>(end - start).count());
     if (res) {

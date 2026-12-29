@@ -336,6 +336,11 @@ export struct live_debut
 export [[nodiscard]] std::vector<live_debut>
 get_attended_debuts(const std::set<std::string>& attended, std::chrono::sys_seconds now);
 
+/* Those of the attended shows that played the song, the latest first. An online show is
+ * there once, as its first airing. */
+export [[nodiscard]] std::vector<live_event>
+get_attended_plays(const Song& song, const std::set<std::string>& attended, std::chrono::sys_seconds now);
+
 /* The day this interface was compiled, which in the container can be earlier
  * than the day the concert data was. */
 export consteval std::chrono::year_month_day

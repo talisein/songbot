@@ -763,6 +763,45 @@ int main()
         }
     };
 
+    "Attended shows that played a song"_test = [=] {
+        const auto keys_of = [](std::span<const live_event> shows) {
+            return shows | std::views::transform(show_key) | std::ranges::to<std::vector>();
+        };
+        const auto song_of = [](const SetlistTrack& track) { return find_song_for_track(track).value(); };
+
+        /* Any song that both tours played at every show */
+        const auto earlier = get_started_shows(MM2024, always).front();
+        const auto later = get_started_shows(MM2025, always).front();
+        const auto before = get_setlist(earlier), after = get_setlist(later);
+        const auto both = std::ranges::find_if(after, [&](const auto& track) {
+            return std::ranges::any_of(before, [&](const auto& t) { return exact_song_track_match(song_of(track), t); });
+        });
+        expect(fatal(both != after.end()));
+        const auto song = song_of(*both);
+        const auto first = show_key(earlier), last = show_key(later);
+
+        expect(get_attended_plays(song, {}, always).empty());
+        expect(get_attended_plays(song, {"nonsense"s}, always).empty());
+        expect(keys_of(get_attended_plays(song, {first}, always)) == std::vector{first});
+        expect(keys_of(get_attended_plays(song, {first, last}, always)) == std::vector{last, first});
+        /* Not before it starts */
+        expect(keys_of(get_attended_plays(song, {first, last}, later.start_time.get_sys_time() - 1s)) == std::vector{first});
+
+        /* Only the matinee had it */
+        const auto taiwan = get_shows(ME2016TW);
+        const auto matinee = get_setlist(taiwan[1]);
+        const auto girl = std::ranges::find(matinee, "Deep-Sea Girl"sv, &SetlistTrack::song);
+        expect(fatal(girl != matinee.end()));
+        expect(get_attended_plays(song_of(*girl), {show_key(taiwan[0]), show_key(taiwan[2])}, always).empty());
+        expect(keys_of(get_attended_plays(song_of(*girl), {show_key(taiwan[0]), show_key(taiwan[1])}, always)) ==
+               std::vector{show_key(taiwan[1])});
+
+        /* One show, aired three times */
+        const auto online = song_of(get_setlist(ME2021).front());
+        expect(keys_of(get_attended_plays(online, {"ME2021/2021-06-06/1", "ME2021/2021-06-06/3"}, always)) ==
+               std::vector{"ME2021/2021-06-06/1"s});
+    };
+
     /* /attended offers them in menus, whose options can have 100 characters */
     "Tours and their shows can be told apart"_test = [] {
         std::set<std::string> labels;

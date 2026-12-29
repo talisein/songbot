@@ -41,6 +41,14 @@ std::expected<Song, std::string>
 resolve_song_from_param(std::string_view param, context* ctx,
                         std::function<std::expected<Song, std::string>(std::string_view)> name_fallback);
 
+/* The name_fallback of commands that take the name of a song. The error is what to tell
+ * the user. */
+std::expected<Song, std::string> find_song_by_name(std::string_view name);
+
+/* The autocompletion of those commands, with values for resolve_song_from_param() */
+std::expected<dpp::interaction_response, std::error_code>
+suggest_songs(const dpp::autocomplete_t& event, context* ctx, std::string_view command);
+
 /* For post_publicly(). Not what the user typed: that could find another song once
  * there are more. */
 post_parameters song_parameters(const Song& song);

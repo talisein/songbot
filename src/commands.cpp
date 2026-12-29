@@ -42,6 +42,7 @@ make_commands(context& ctx)
     commands.emplace("mystats", make_mystats_command(ctx));
     commands.emplace("mydebuts", make_mydebuts_command(ctx));
     commands.emplace("mymisses", make_mymisses_command(ctx));
+    commands.emplace("mylast", make_mylast_command(ctx));
     commands.emplace("erase-my-data", make_erase_command(ctx));
     return commands;
 }

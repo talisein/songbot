@@ -192,3 +192,16 @@ get_attended_debuts(const std::set<std::string>& attended, std::chrono::sys_seco
     }
     return by_show | std::views::reverse | std::views::join | std::ranges::to<std::vector>();
 }
+
+std::vector<live_event>
+get_attended_plays(const Song& song, const std::set<std::string>& attended, std::chrono::sys_seconds now)
+{
+    const auto tracks = setlists
+        | std::views::filter([&song](const auto& track) { return exact_song_track_match(song, track); })
+        | std::ranges::to<std::vector>();
+    const auto keys = merge_airings(attended);
+    auto shows = get_shows_played(tracks, now);
+    std::erase_if(shows, [&keys](const auto& show) { return !keys.contains(show_key(show)); });
+    std::ranges::stable_sort(shows, std::greater{}, [](const auto& show) { return show.start_time.get_sys_time(); });
+    return shows;
+}

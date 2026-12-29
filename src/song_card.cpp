@@ -25,6 +25,8 @@ import songs;
 import costumes;
 import text;
 import games;
+import markup;
+import songbot.errors;
 import vocadb;
 import localvoid;
 
@@ -62,6 +64,45 @@ resolve_song_from_param(std::string_view param, context* ctx,
         return std::unexpected("I know about ODDS&ENDS, but not overflows off ends. Hahaha..."s);
     else
         return *std::ranges::begin(remaining);
+}
+
+std::expected<Song, std::string>
+find_song_by_name(std::string_view name)
+{
+    if (auto song = lookup_song(name)) return *song;
+    const auto matches = match_songs(name);
+    if (matches.size() == 1) return matches.front();
+    if (matches.empty()) return std::unexpected("I'm sorry, I don't know a song by that name"s);
+    auto text = std::format("{} songs match '{}', including {}", matches.size(), name, matches.front().name);
+    for (const auto& song : matches | std::views::drop(1) | std::views::take(5)) {
+        text += std::format(", {}", song.name);
+    }
+    text += "...";
+    return std::unexpected(std::move(text));
+}
+
+std::expected<dpp::interaction_response, std::error_code>
+suggest_songs(const dpp::autocomplete_t& event, context* ctx, std::string_view command)
+{
+    for (const auto& opt : event.options | std::views::filter(&dpp::command_option::focused)) {
+        try {
+            const auto matches = match_songs_indexed(std::get<std::string>(opt.value));
+            if (matches.empty()) {
+                return std::unexpected(songbot_error::autocomplete_no_match);
+            }
+
+            auto resp = dpp::interaction_response(dpp::ir_autocomplete_reply);
+            for (const auto& [index, song] : matches | std::views::take(AUTOCOMPLETE_MAX_CHOICES)) {
+                resp.add_autocomplete_choice(dpp::command_option_choice(get_autocomplete_text_for_song(song),
+                                                                        std::format("{}{}", INDEX_PREFIX, index)));
+            }
+            return resp;
+        } catch (const std::bad_variant_access& e) {
+            ctx->log_error("/{}: autocomplete error: {}", command, e.what());
+            return std::unexpected(std::make_error_code(std::errc::invalid_argument));
+        }
+    }
+    return std::unexpected(songbot_error::autocomplete_no_focused_option);
 }
 
 post_parameters
