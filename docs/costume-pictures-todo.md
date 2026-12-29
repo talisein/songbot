@@ -29,7 +29,7 @@ Mostly crops from photos of the stage.
 | `MIKU_NICOLAS_BUFFE` | [Nicolas Buffe](https://blog.piapro.net/2018/10/fm1810291-1.html) | Miku | [300x424](../res/costume_pic_ab063400f05c0973) | Miku is tiny in the artwork. The [report](https://blog.piapro.net/2018/12/n181219-1.html) has a photo of the stage, N181219_13.jpg, where she is a little bigger |
 | `MIKU_KIMAGURE_MERCY` | [Kimagure Mercy](https://www.youtube.com/watch?v=o1iz4L-5zkQ) | Miku | [500x750](../res/costume_pic_2f87fa0d992470ad) | Dark. There is a Nendoroid of it |
 | `MIKU_MY_STAGE_WITH_YOU` | [My Stage With You](https://www.youtube.com/watch?v=OBhRRKbTD_w) | Miku | [1146x716](../res/costume_pic_fc7d581414a8a8c9) | Only the upper half. The design by 梨伊荼 won a contest, so there should be a sheet |
-| `MIKU_EXPO_2020_USA_CANADA` | [Miku Expo 2020 USA & Canada](https://vocaloid.fandom.com/wiki/HATSUNE_MIKU_EXPO_2020_USA_%26_CANADA) | Miku | [500x750](../res/costume_pic_6a7ea031022d79b6) | Clear, but with blurred glowsticks at the edges |
+| `MIKU_EXPO_2020_USCA` | [Miku Expo 2020 USCA](https://vocaloid.fandom.com/wiki/HATSUNE_MIKU_EXPO_2020_USA_%26_CANADA) | Miku | [500x750](../res/costume_pic_6a7ea031022d79b6) | Clear, but with blurred glowsticks at the edges |
 
 ## Good design sheets in a low resolution
 
