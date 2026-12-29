@@ -60,23 +60,6 @@ namespace
         prometheus::Histogram* autocomplete_latency;
     };
 
-    /* A ) in the URL would end the link */
-    std::string
-    link_to_costume(const CostumeInfo& info)
-    {
-        std::string url;
-        for (const char c : info.page_url) {
-            if (c == '(') {
-                url += "%28";
-            } else if (c == ')') {
-                url += "%29";
-            } else {
-                url += c;
-            }
-        }
-        return std::format("[{}]({})", text::escape_markdown(info.name, true), url);
-    }
-
     std::string
     describe_use(const costume_use& use, Singer singer)
     {

@@ -19,8 +19,10 @@ module commands;
 
 import std;
 import :setlist_message;
+import :song_card;
 import dpp;
 import concerts;
+import costumes;
 import vocadb;
 import markup;
 import uni_algo;
@@ -102,8 +104,76 @@ namespace {
     }
 }
 
+std::string
+credited_song(const Concert&, const SetlistTrack& track, const Song& song)
+{
+    std::ostringstream ss;
+    if (song.vocadb_id || track.remix_id) {
+        auto id = track.remix_id.or_else([&] { return song.vocadb_id; });
+        ss << '[' << text::escape_markdown(song.name, true);
+        if (track.remix) {
+            ss << ' ' << text::escape_markdown(*track.remix, true);
+        }
+        ss << "](https://vocadb.net/S/" << *id << ')';
+    } else {
+        ss << text::escape_markdown(song.name);
+        if (track.remix) {
+            ss << ' ' << text::escape_markdown(*track.remix);
+        }
+    }
+
+    if (song.singer != NO_VIRTUAL_SINGER) {
+        ss << " ";
+        track_singer_emoji(ss, track, song);
+    }
+    ss << " by " << text::escape_markdown(song.producer);
+    return ss.str();
+}
+
+std::string
+song_with_modules(const Concert&, const SetlistTrack& track, const Song& song)
+{
+    std::ostringstream ss;
+    ss << text::escape_markdown(song.name);
+    if (track.remix) {
+        ss << ' ' << text::escape_markdown(*track.remix);
+    }
+    if (track.costumes.empty()) {
+        if (song.singer != NO_VIRTUAL_SINGER) {
+            ss << ' ';
+            track_singer_emoji(ss, track, song);
+        }
+        return ss.str();
+    }
+
+    std::vector<Singer> dressed;
+    for (const auto costume : track.costumes) {
+        const auto singer = costume_info(costume).singer;
+        if (std::ranges::contains(dressed, singer)) {
+            continue;
+        }
+        dressed.push_back(singer);
+        ss << ' ' << singer_to_emoji(singer);
+        std::string_view separator = " ";
+        for (const auto& info : track.costumes | std::views::transform(costume_info)) {
+            if (info.singer == singer) {
+                ss << separator << link_to_costume(info);
+                separator = ", ";
+            }
+        }
+    }
+    /* A module before their emoji would look like theirs, but none comes after */
+    for (const auto singer : {Miku, Rin, Len, Luka, MEIKO, KAITO, Teto, Gumi}) {
+        const bool sings = (song.singer & singer) || (song.minor_roles && (*song.minor_roles & singer));
+        if (sings && !std::ranges::contains(dressed, singer)) {
+            ss << ' ' << singer_to_emoji(singer);
+        }
+    }
+    return ss.str();
+}
+
 std::vector<std::string>
-get_setlist_lines(const Concert& concert, line_suffix suffix)
+get_setlist_lines(const Concert& concert, song_text text)
 {
     std::vector<std::string> lines;
     auto setlist = get_setlist(concert.short_name);
@@ -127,28 +197,7 @@ get_setlist_lines(const Concert& concert, line_suffix suffix)
         ss << std::format("- {}. {}",
                           track.pos,
                           track.variant.transform([](const auto& v) { return std::format("`{}` ", v); }).value_or(""s));
-        if (song->vocadb_id || track.remix_id) {
-          auto id = track.remix_id.or_else([&] { return song->vocadb_id; });
-          ss << '[' << text::escape_markdown(song->name, true);
-          if (track.remix) {
-            ss << ' ' << text::escape_markdown(*track.remix, true);
-          }
-          ss << "](https://vocadb.net/S/" << *id << ')';
-        } else {
-            ss << text::escape_markdown(song->name);
-            if (track.remix) {
-              ss << ' ' << text::escape_markdown(*track.remix);
-            }
-        }
-
-        if (song->singer != NO_VIRTUAL_SINGER) {
-            ss << " ";
-            track_singer_emoji(ss, track, *song);
-        }
-        ss << " by " << text::escape_markdown(song->producer);
-        if (suffix) {
-            ss << suffix(concert, track, *song);
-        }
+        ss << text(concert, track, *song);
         ss << "\n";
         lines.push_back(ss.str());
     }

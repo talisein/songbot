@@ -15,13 +15,14 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-/* What /song, /last and /lastp share: finding the song and showing it */
+/* What /song, /last, /lastp and /module share: finding the song and showing it */
 module commands:song_card;
 
 import std;
 import bot;
 import dpp;
 import songs;
+import costumes;
 
 struct pic_details
 {
@@ -45,6 +46,9 @@ resolve_song_from_param(std::string_view param, context* ctx,
 post_parameters song_parameters(const Song& song);
 
 vocadb_enrichment enrich_from_vocadb(const Song& song, context* ctx);
+
+/* Its name in markdown, linked to its page */
+std::string link_to_costume(const CostumeInfo& info);
 
 class song_card_component : public dpp::component
 {

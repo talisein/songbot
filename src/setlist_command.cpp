@@ -16,11 +16,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 /* /setlist, /setlistlast, which adds when each song was last played, and
- * /setlistmodules, which adds what was worn for it */
+ * /setlistmodules, which has what was worn for it */
 module commands;
 
 import std;
-import magic_enum;
 import :factories;
 import :setlist_message;
 import bot;
@@ -28,14 +27,12 @@ import dpp;
 import prometheus;
 import songs;
 import concerts;
-import costumes;
-import text;
 import songbot.errors;
 
 namespace {
     class setlist_command : public iface_command {
     public:
-        setlist_command(context& ctx, std::string_view cmd_name, std::string_view cmd_desc, line_suffix suffix) noexcept;
+        setlist_command(context& ctx, std::string_view cmd_name, std::string_view cmd_desc, song_text text) noexcept;
 
         dpp::slashcommand get_command() override;
         dpp::task<std::expected<void, std::error_code>> on_slashcommand(const dpp::slashcommand_t event) override;
@@ -46,7 +43,7 @@ namespace {
         std::expected<dpp::interaction_response, std::error_code> on_autocomplete_impl(const dpp::autocomplete_t& event);
         dpp::task<std::expected<void, std::error_code>> reply_multimessage(const dpp::slashcommand_t& event, const Concert& concert);
 
-        const line_suffix suffix;
+        const song_text text;
 
         prometheus::Counter* success_counter;
         prometheus::Counter* failure_counter;
@@ -57,9 +54,10 @@ namespace {
         prometheus::Counter* ac_failure_counter;
     };
 
-    /* The song's last appearance before this concert */
-    std::string previous_appearance(const Concert& concert, const SetlistTrack&, const Song& song)
+    /* With its last appearance before this concert */
+    std::string song_with_previous(const Concert& concert, const SetlistTrack& track, const Song& song)
     {
+        const auto credited = credited_song(concert, track, song);
         /* Drop the concerts that occurred after the requested concert... */
         auto rng = std::views::drop_while(std::views::reverse(setlists), [&](const auto &track)
         {
@@ -75,32 +73,15 @@ namespace {
         });
 
         if (std::ranges::empty(rng)) {
-            return " **LIVE DEBUT**";
+            return credited + " **LIVE DEBUT**";
         }
-        return std::format(" *Previous: {}*", tour_to_string(std::ranges::begin(rng)->concert_short_name));
-    }
-
-    /* Says whose they are, unless only the one singing it changed */
-    std::string modules_worn(const Concert&, const SetlistTrack& track, const Song& song)
-    {
-        const bool say_whose = std::ranges::any_of(track.costumes, [&song](Costume costume) {
-            return costume_info(costume).singer != song.singer;
-        });
-        std::string worn;
-        for (const auto costume : track.costumes) {
-            const auto& info = costume_info(costume);
-            worn += std::format("{}*{}*", worn.empty() ? " — " : ", ", text::escape_markdown(info.name));
-            if (say_whose) {
-                worn += std::format(" ({})", magic_enum::enum_name(info.singer));
-            }
-        }
-        return worn;
+        return std::format("{} *Previous: {}*", credited, tour_to_string(std::ranges::begin(rng)->concert_short_name));
     }
 }
 
-setlist_command::setlist_command(context& ctx, std::string_view cmd_name, std::string_view cmd_desc, line_suffix suffix) noexcept :
+setlist_command::setlist_command(context& ctx, std::string_view cmd_name, std::string_view cmd_desc, song_text text) noexcept :
     iface_command(ctx, cmd_name, cmd_desc),
-    suffix(suffix)
+    text(text)
 {
     success_counter        = &ctx.slashcommand_counter->Add({{"command", std::string(cmd_name)}, {"result", "success"}, {"visibility", "ephemeral"}});
     failure_counter        = &ctx.slashcommand_counter->Add({{"command", std::string(cmd_name)}, {"result", "failure"}, {"visibility", "ephemeral"}});
@@ -135,7 +116,7 @@ setlist_command::reply_multimessage(const dpp::slashcommand_t& event,
         ? std::make_optional<std::string>(ctx->keygen())
         : std::nullopt;
     auto headers = get_header_lines(concert);
-    auto body_lines = get_setlist_lines(concert, suffix);
+    auto body_lines = get_setlist_lines(concert, text);
 
     auto first_msgs = setlist_message::build_messages(concert, headers, body_lines, true, reveal_click_key, other_cover_click_key, spoilers_ok);
     if (auto res = co_await reply_and_followup(event, first_msgs, ctx); !res) {
@@ -210,7 +191,7 @@ setlist_command::render_post(const post_parameters& parameters, std::size_t max_
     }
     const auto cover = parameters.find("spoiler_cover");
     const bool suppress_spoiler = cover != parameters.end() && cover->second == "false";
-    return setlist_message::build_messages(*concert, get_header_lines(*concert), get_setlist_lines(*concert, suffix),
+    return setlist_message::build_messages(*concert, get_header_lines(*concert), get_setlist_lines(*concert, text),
                                            false, std::nullopt, std::nullopt, suppress_spoiler, max_messages);
 }
 
@@ -303,18 +284,18 @@ setlist_command::on_autocomplete(const dpp::autocomplete_t& event)
 std::unique_ptr<iface_command>
 make_setlist_command(context& ctx)
 {
-    return std::make_unique<setlist_command>(ctx, "setlist", "Full Concert Setlist", nullptr);
+    return std::make_unique<setlist_command>(ctx, "setlist", "Full Concert Setlist", credited_song);
 }
 
 std::unique_ptr<iface_command>
 make_setlistlast_command(context& ctx)
 {
-    return std::make_unique<setlist_command>(ctx, "setlistlast", "Full Concert Setlist with each song's previous appearance", previous_appearance);
+    return std::make_unique<setlist_command>(ctx, "setlistlast", "Full Concert Setlist with each song's previous appearance", song_with_previous);
 }
 
 std::unique_ptr<iface_command>
 make_setlistmodules_command(context& ctx)
 {
     return std::make_unique<setlist_command>(ctx, "setlistmodules", "Full Concert Setlist with the modules that were worn",
-                                             modules_worn);
+                                             song_with_modules);
 }

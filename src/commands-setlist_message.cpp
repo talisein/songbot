@@ -25,9 +25,15 @@ import songs;
 
 std::vector<std::string> get_header_lines(const Concert& concert);
 
-/* What to add to a song's line */
-using line_suffix = std::string (*)(const Concert& concert, const SetlistTrack& track, const Song& song);
-std::vector<std::string> get_setlist_lines(const Concert& concert, line_suffix suffix = nullptr);
+/* What a song's line says after its position */
+using song_text = std::string (*)(const Concert& concert, const SetlistTrack& track, const Song& song);
+
+/* The name with a link, the singers and the producer */
+std::string credited_song(const Concert& concert, const SetlistTrack& track, const Song& song);
+/* The name, and each singer with what they wore. Those where we don't know are last. */
+std::string song_with_modules(const Concert& concert, const SetlistTrack& track, const Song& song);
+
+std::vector<std::string> get_setlist_lines(const Concert& concert, song_text text = credited_song);
 
 /* Builder for a setlist Discord reply. Inherits dpp::component (the body
  * cot_container) and tracks character count so build_messages() can split

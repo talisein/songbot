@@ -22,6 +22,8 @@ import :song_card;
 import bot;
 import dpp;
 import songs;
+import costumes;
+import text;
 import games;
 import vocadb;
 import localvoid;
@@ -169,6 +171,23 @@ vocadb_enrichment enrich_from_vocadb(const Song& song, context* ctx)
     }
 
     return result;
+}
+
+/* A ) in the URL would end the link */
+std::string
+link_to_costume(const CostumeInfo& info)
+{
+    std::string url;
+    for (const char c : info.page_url) {
+        if (c == '(') {
+            url += "%28";
+        } else if (c == ')') {
+            url += "%29";
+        } else {
+            url += c;
+        }
+    }
+    return std::format("[{}]({})", text::escape_markdown(info.name, true), url);
 }
 
 song_card_component::song_card_component()
