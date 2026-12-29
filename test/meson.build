@@ -50,6 +50,12 @@ temp_dir_lib = static_library('temp_dir', 'temp_dir.cppm',
     dependencies: [std_dep],
 )
 
+# Not a test: prints what a command would answer
+executable('preview_commands', 'preview_commands.cpp',
+           link_with: [commands_lib, vocadb_lib, temp_dir_lib],
+           dependencies: [std_dep],
+           link_args: ['-lstdc++exp'])
+
 db_worker_test = executable('db_worker_test', 'db_worker.cpp',
                             link_with: [ut_lib, db_worker_lib],
                             dependencies: [std_dep],

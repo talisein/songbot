@@ -114,6 +114,8 @@ The privacy policy makes promises, so **it has to be live before a change that s
 
 Tests live in `test/` and use Boost.UT. Tests exercise the constexpr data structures (songs, concerts) and can validate compile-time correctness. Add new test files to `test/meson.build`.
 
+`build/test/preview_commands` prints what a command would answer, without Discord: `preview_commands setlistmodules event=MM2017` for one that has a `render_post()`, and `preview_commands module popipo` for what it suggests after typing that. It shows the text, not how Discord lays it out.
+
 ## C++ Style Notes
 
 - C++26 standard; use modules (`import`) rather than headers where possible
