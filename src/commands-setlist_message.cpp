@@ -26,7 +26,7 @@ import songs;
 std::vector<std::string> get_header_lines(const Concert& concert);
 
 /* What to add to a song's line */
-using line_suffix = std::string (*)(const Concert& concert, const Song& song);
+using line_suffix = std::string (*)(const Concert& concert, const SetlistTrack& track, const Song& song);
 std::vector<std::string> get_setlist_lines(const Concert& concert, line_suffix suffix = nullptr);
 
 /* Builder for a setlist Discord reply. Inherits dpp::component (the body

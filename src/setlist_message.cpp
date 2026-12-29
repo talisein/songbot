@@ -147,7 +147,7 @@ get_setlist_lines(const Concert& concert, line_suffix suffix)
         }
         ss << " by " << text::escape_markdown(song->producer);
         if (suffix) {
-            ss << suffix(concert, *song);
+            ss << suffix(concert, track, *song);
         }
         ss << "\n";
         lines.push_back(ss.str());

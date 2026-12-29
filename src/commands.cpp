@@ -30,6 +30,7 @@ make_commands(context& ctx)
     commands.emplace("last", make_last_command(ctx));
     commands.emplace("lastp", make_lastp_command(ctx));
     commands.emplace("setlistlast", make_setlistlast_command(ctx));
+    commands.emplace("setlistmodules", make_setlistmodules_command(ctx));
     commands.emplace("freq", make_freq_command(ctx));
     commands.emplace("freqtour", make_freqtour_command(ctx));
     commands.emplace("nextlive", make_nextlive_command(ctx));

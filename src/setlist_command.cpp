@@ -15,10 +15,12 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
-/* /setlist, and /setlistlast, which adds when each song was last played */
+/* /setlist, /setlistlast, which adds when each song was last played, and
+ * /setlistmodules, which adds what was worn for it */
 module commands;
 
 import std;
+import magic_enum;
 import :factories;
 import :setlist_message;
 import bot;
@@ -26,6 +28,8 @@ import dpp;
 import prometheus;
 import songs;
 import concerts;
+import costumes;
+import text;
 import songbot.errors;
 
 namespace {
@@ -54,7 +58,7 @@ namespace {
     };
 
     /* The song's last appearance before this concert */
-    std::string previous_appearance(const Concert& concert, const Song& song)
+    std::string previous_appearance(const Concert& concert, const SetlistTrack&, const Song& song)
     {
         /* Drop the concerts that occurred after the requested concert... */
         auto rng = std::views::drop_while(std::views::reverse(setlists), [&](const auto &track)
@@ -74,6 +78,23 @@ namespace {
             return " **LIVE DEBUT**";
         }
         return std::format(" *Previous: {}*", tour_to_string(std::ranges::begin(rng)->concert_short_name));
+    }
+
+    /* Says whose they are, unless only the one singing it changed */
+    std::string modules_worn(const Concert&, const SetlistTrack& track, const Song& song)
+    {
+        const bool say_whose = std::ranges::any_of(track.costumes, [&song](Costume costume) {
+            return costume_info(costume).singer != song.singer;
+        });
+        std::string worn;
+        for (const auto costume : track.costumes) {
+            const auto& info = costume_info(costume);
+            worn += std::format("{}*{}*", worn.empty() ? " — " : ", ", text::escape_markdown(info.name));
+            if (say_whose) {
+                worn += std::format(" ({})", magic_enum::enum_name(info.singer));
+            }
+        }
+        return worn;
     }
 }
 
@@ -289,4 +310,11 @@ std::unique_ptr<iface_command>
 make_setlistlast_command(context& ctx)
 {
     return std::make_unique<setlist_command>(ctx, "setlistlast", "Full Concert Setlist with each song's previous appearance", previous_appearance);
+}
+
+std::unique_ptr<iface_command>
+make_setlistmodules_command(context& ctx)
+{
+    return std::make_unique<setlist_command>(ctx, "setlistmodules", "Full Concert Setlist with the modules that were worn",
+                                             modules_worn);
 }

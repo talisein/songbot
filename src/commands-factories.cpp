@@ -26,6 +26,7 @@ std::unique_ptr<iface_command> make_song_command(context& ctx);
 std::unique_ptr<iface_command> make_last_command(context& ctx);
 std::unique_ptr<iface_command> make_lastp_command(context& ctx);
 std::unique_ptr<iface_command> make_setlistlast_command(context& ctx);
+std::unique_ptr<iface_command> make_setlistmodules_command(context& ctx);
 std::unique_ptr<iface_command> make_freq_command(context& ctx);
 std::unique_ptr<iface_command> make_freqtour_command(context& ctx);
 std::unique_ptr<iface_command> make_nextlive_command(context& ctx);

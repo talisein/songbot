@@ -269,7 +269,7 @@ the spoiler cover goes 36 hours after the last show. It has the command write ea
 `iface_command::render_post()`, and edits the messages whose hash isn't the stored one. **If nothing has changed, it asks
 Discord nothing**, so running it often costs nothing.
 
-- Only `/setlist` and `/setlistlast` have a `render_post()`. Another command only has to override it. The same data must
+- Only `/setlist`, `/setlistlast` and `/setlistmodules` have a `render_post()`. Another command only has to override it. The same data must
   give exactly what the command posts, or every pin gets an edit; and nothing in it may change by the hour, such as the
   days remaining in `/nextlive`.
 - **A change to the layout, or to the JSON that D++ makes, edits every pinned setlist once.** So does the first start
