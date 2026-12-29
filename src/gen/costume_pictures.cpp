@@ -422,19 +422,19 @@ constexpr std::array costume_pic_96d0385512e2b380 = std::to_array<std::uint8_t>(
     #embed "costume_pic_96d0385512e2b380"
 });
 
-/* https://blog.piapro.net/wp-content/uploads/2022/03/b2203094.jpg */
-constexpr std::array costume_pic_fbf4af72c94d17a2 = std::to_array<std::uint8_t>({
-    #embed "costume_pic_fbf4af72c94d17a2"
+/* https://magicalmirai.com/10th/images/special/costume/costume_miku.jpg */
+constexpr std::array costume_pic_9aab350f4b1af014 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_9aab350f4b1af014"
 });
 
-/* https://blog.piapro.net/wp-content/uploads/2023/03/magicalmirai2023_main.jpg */
-constexpr std::array costume_pic_6b72a78a8aa91ba2 = std::to_array<std::uint8_t>({
-    #embed "costume_pic_6b72a78a8aa91ba2"
+/* https://magicalmirai.com/2023/images/special/design/design_miku.jpg */
+constexpr std::array costume_pic_2cb5a8c9a3a07432 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_2cb5a8c9a3a07432"
 });
 
-/* https://blog.piapro.net/wp-content/uploads/2024/03/b2403072.jpg */
-constexpr std::array costume_pic_6f41afa9f592be02 = std::to_array<std::uint8_t>({
-    #embed "costume_pic_6f41afa9f592be02"
+/* https://magicalmirai.com/2024/images/special/gallery/design/design_miku.jpg */
+constexpr std::array costume_pic_9d737cd26843f080 = std::to_array<std::uint8_t>({
+    #embed "costume_pic_9d737cd26843f080"
 });
 
 /* https://blog.piapro.net/wp-content/uploads/2025/03/design_mm25_blog.jpg */
@@ -878,9 +878,9 @@ constexpr std::array costume_pictures_table = std::to_array<costume_picture>({
     { 0x05a3b63a4a3f912b, "image/webp", "webp", costume_pic_05a3b63a4a3f912b },
     { 0xa0cff9f95d26d576, "image/jpeg", "jpeg", costume_pic_a0cff9f95d26d576 },
     { 0x96d0385512e2b380, "image/jpeg", "jpeg", costume_pic_96d0385512e2b380 },
-    { 0xfbf4af72c94d17a2, "image/jpeg", "jpeg", costume_pic_fbf4af72c94d17a2 },
-    { 0x6b72a78a8aa91ba2, "image/jpeg", "jpeg", costume_pic_6b72a78a8aa91ba2 },
-    { 0x6f41afa9f592be02, "image/jpeg", "jpeg", costume_pic_6f41afa9f592be02 },
+    { 0x9aab350f4b1af014, "image/jpeg", "jpeg", costume_pic_9aab350f4b1af014 },
+    { 0x2cb5a8c9a3a07432, "image/jpeg", "jpeg", costume_pic_2cb5a8c9a3a07432 },
+    { 0x9d737cd26843f080, "image/jpeg", "jpeg", costume_pic_9d737cd26843f080 },
     { 0x678440f41e920a2a, "image/jpeg", "jpeg", costume_pic_678440f41e920a2a },
     { 0xdcf9f9572056aee3, "image/jpeg", "jpeg", costume_pic_dcf9f9572056aee3 },
     { 0x6a7ea031022d79b6, "image/jpeg", "jpeg", costume_pic_6a7ea031022d79b6 },

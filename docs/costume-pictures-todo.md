@@ -26,7 +26,7 @@ Mostly crops from photos of the stage.
 
 | Costume | Name | Singer | Picture now | |
 |---|---|---|---|---|
-| `MIKU_NICOLAS_BUFFE` | [Nicolas Buffe](https://blog.piapro.net/2018/10/fm1810291-1.html) | Miku | [300x424](../res/costume_pic_ab063400f05c0973) | Miku is tiny in the artwork |
+| `MIKU_NICOLAS_BUFFE` | [Nicolas Buffe](https://blog.piapro.net/2018/10/fm1810291-1.html) | Miku | [300x424](../res/costume_pic_ab063400f05c0973) | Miku is tiny in the artwork. The [report](https://blog.piapro.net/2018/12/n181219-1.html) has a photo of the stage, N181219_13.jpg, where she is a little bigger |
 | `MIKU_KIMAGURE_MERCY` | [Kimagure Mercy](https://www.youtube.com/watch?v=o1iz4L-5zkQ) | Miku | [500x750](../res/costume_pic_2f87fa0d992470ad) | Dark. There is a Nendoroid of it |
 | `MIKU_MY_STAGE_WITH_YOU` | [My Stage With You](https://www.youtube.com/watch?v=OBhRRKbTD_w) | Miku | [1146x716](../res/costume_pic_fc7d581414a8a8c9) | Only the upper half. The design by 梨伊荼 won a contest, so there should be a sheet |
 | `MIKU_EXPO_2020_USA_CANADA` | [Miku Expo 2020 USA & Canada](https://vocaloid.fandom.com/wiki/HATSUNE_MIKU_EXPO_2020_USA_%26_CANADA) | Miku | [500x750](../res/costume_pic_6a7ea031022d79b6) | Clear, but with blurred glowsticks at the edges |
@@ -36,8 +36,6 @@ Mostly crops from photos of the stage.
 | Costume | Name | Singer | Picture now | |
 |---|---|---|---|---|
 | `MIKU_MAGICAL_MIRAI_2018` | [Magical Mirai 2018](https://vocaloid.fandom.com/wiki/Hatsune_Miku_Magical_Mirai_2018) | Miku | [500x353](../res/costume_pic_62613da90084c943) |  |
-| `MIKU_MAGICAL_MIRAI_2024` | [Magical Mirai 2024](https://vocaloid.fandom.com/wiki/Hatsune_Miku_Magical_Mirai_2024) | Miku | [600x330](../res/costume_pic_6f41afa9f592be02) |  |
-| `MIKU_MAGICAL_MIRAI_10TH` | [Magical Mirai 10th Anniversary](https://vocaloid.fandom.com/wiki/Hatsune_Miku_Magical_Mirai_10th_Anniversary) | Miku | [650x379](../res/costume_pic_fbf4af72c94d17a2) |  |
 
 ## Where to look
 
@@ -45,6 +43,8 @@ Mostly crops from photos of the stage.
   announcements, which had the best pictures of the Kodo costumes. In the reports the text is sometimes below its photo.
 - The [Vocaloid Wiki](https://vocaloid.fandom.com/) has photos of many songs. They can be cropped by their URL, see `window-crop` in
   `src/costumes-table.cpp`.
+- The site of each Magical Mirai, such as [2023's](https://magicalmirai.com/2023/special_gallery.html), has the design sheets in its
+  gallery. They are backgrounds, so the URL is in the CSS. 2018's has no such page.
 - The posts of the artists, for the contests.
 
 ## How to replace one
@@ -52,5 +52,8 @@ Mostly crops from photos of the stage.
 - **It is online:** put its URL in `src/costumes-table.cpp` and push, or run `vocadb-scraper costumes`.
 - **It is a file:** put `file:` and a new name there, such as `file:psi_design_sheet`, and run `vocadb-scraper costumes`. It says what
   to call the file in `res/`. Run it again when it is there. A later picture needs another name, or browsers keep the old one.
+
+If the picture is wide, its card shows only a part of it. Which part is in the website's `assets/js/module-crops.js`, by the name of the
+file, so a new picture needs a new line there and the old one can go.
 
 Look at the result on the modules page with `script/serve-local` in the website's repository.
