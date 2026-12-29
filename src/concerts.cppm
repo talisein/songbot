@@ -385,3 +385,42 @@ get_build_date()
 
     return year_value / month_value / day_value;
 }
+
+/* WHO WORE WHAT. Without spoilers, tours whose setlist is still one don't count. */
+
+/* The song that somebody wore a costume for */
+export struct costume_use
+{
+    Song song;
+    /* The latest first */
+    std::vector<ConcertTour> tours;
+    /* What else was worn for it on these tours: by the others in a duet, or by
+     * the same singer, if they changed */
+    std::vector<Costume> others;
+};
+
+/* The song played last is first */
+export [[nodiscard]] std::vector<costume_use> get_costume_uses(Costume costume, bool include_spoilers);
+
+/* Whether a costume was only worn on tours whose setlist is still a spoiler */
+export [[nodiscard]] bool costume_is_spoiler(Costume costume);
+
+export struct costume_match
+{
+    Costume costume;
+    /* If it was found by the song it was worn for and not by its own name */
+    std::optional<Song> song;
+};
+
+/* Substring search in the names of costumes, and then as match_songs_indexed()
+ * does it in those of the songs. Each costume is there once. Without a needle
+ * it is all of them, the most worn first. */
+export [[nodiscard]] std::vector<costume_match> match_costumes(std::string_view needle, bool include_spoilers);
+
+/* What somebody means who typed all of this: if it is the full name of a costume
+ * or a song, nothing that only contains it */
+export [[nodiscard]] std::vector<costume_match> find_costumes(std::string_view name, bool include_spoilers);
+
+/* For people, e.g. "Vegetable Juice → Natural (Miku)" if it was found by the song,
+ * or "Natural (Miku) · 5 songs". At most 100 bytes, as Discord wants it. */
+export [[nodiscard]] std::string costume_match_label(const costume_match& match, bool include_spoilers);

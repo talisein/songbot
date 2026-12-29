@@ -7,6 +7,125 @@ import songbot.errors;
 import tables;
 import magic_enum;
 
+/* THE COSTUMES. Outside main(), because Boost.UT's operators there get in the way of
+ * comparing and combining anything else. */
+namespace {
+using namespace std::literals;
+
+void
+check(bool passed, std::string_view what = {}, std::source_location where = std::source_location::current())
+{
+    boost::ut::expect(passed) << "line" << where.line() << what;
+}
+
+void
+find_costumes_by_names()
+{
+    const auto labels = [](const std::vector<costume_match>& matches) {
+        return matches | std::views::transform([](const auto& match) { return costume_match_label(match, true); })
+            | std::ranges::to<std::vector>();
+    };
+    const auto found = [](const std::vector<costume_match>& matches) {
+        return matches | std::views::transform(&costume_match::costume) | std::ranges::to<std::set>();
+    };
+    using enum Costume;
+
+    /* By another name of the song, whatever its case */
+    const std::set popipo{MIKU_HEART_HUNTER, MIKU_NATURAL, MIKU_JERSEY, MIKU_AMERICANA};
+    for (const auto name : {"popipo"sv, "PoPiPo"sv, "vegetable juice"sv}) {
+        std::set<Costume> by_song;
+        for (const auto& match : match_costumes(name, true)) {
+            if (match.song && match.song->name == "Vegetable Juice") {
+                by_song.insert(match.costume);
+            }
+        }
+        check(by_song == popipo, name);
+        check(found(find_costumes(name, true)) == popipo, name);
+    }
+    check(std::ranges::contains(labels(match_costumes("popipo", true)), "Vegetable Juice → Natural (Miku)"s));
+
+    /* Its own name goes first, in any language */
+    check(match_costumes("natural", true).front().costume == MIKU_NATURAL);
+    check(!match_costumes("natural", true).front().song.has_value());
+    check(found(find_costumes("セレブレーション", true)) == std::set{MIKU_CELEBRATION});
+    check(found(find_costumes("cute", true)) == std::set{MIKU_CUTE, RIN_CUTE});
+
+    /* One that has the name of its song is there once, as itself */
+    check(std::ranges::count(match_costumes("highlight", true), MIKU_HIGHLIGHT, &costume_match::costume) == 1);
+    check(labels(find_costumes("highlight", true)).at(0) == "Highlight (Miku) · Highlight");
+
+    check(std::ranges::contains(labels(match_costumes("lucky orb", true)), "Lucky☆Orb (Miku) · Lucky☆Orb"s));
+
+    /* Not what was worn for "Meltdown" */
+    check(!found(find_costumes("Melt", true)).contains(RIN_REACTOR));
+    check(found(find_costumes("Meltdown", true)).contains(RIN_REACTOR));
+    check(find_costumes("", true).empty());
+    check(find_costumes("there is no such thing", true).empty());
+
+    /* Without a needle, all of them */
+    const auto all = match_costumes("", true);
+    check(all.size() == costumes.size());
+    const auto worn = [](const costume_match& match) {
+        return std::ranges::count_if(get_setlists(), [&match](const auto& track) {
+            return std::ranges::contains(track.costumes, match.costume); });
+    };
+    check(std::ranges::is_sorted(all, std::greater{}, worn));
+}
+
+void
+describe_costumes()
+{
+    using enum Costume;
+    std::size_t worn = 0;
+    for (const auto& info : costumes) {
+        const auto name = magic_enum::enum_name(info.id);
+        check(magic_enum::enum_cast<Costume>(name) == info.id, info.name);
+        check(costume_match_label({info.id, std::nullopt}, true).size() <= 100, name);
+        check(costume_is_spoiler(info.id) == (get_costume_uses(info.id, false).empty() && !get_costume_uses(info.id, true).empty()));
+        for (const auto& use : get_costume_uses(info.id, true)) {
+            check(costume_match_label({info.id, use.song}, true).size() <= 100, name);
+            check(!use.tours.empty() && !std::ranges::contains(use.others, info.id), name);
+            check(std::ranges::is_sorted(use.tours, std::greater{}, [](ConcertTour tour) {
+                return std::ranges::find(get_concerts(), tour, &Concert::short_name) - get_concerts().begin(); }), name);
+            for (const auto tour : use.tours) {
+                worn += std::ranges::any_of(get_setlist(tour), [&](const auto& track) {
+                    return track.song == use.song.name && std::ranges::contains(track.costumes, info.id); });
+            }
+        }
+    }
+    /* Each costume, song and tour in the setlists once */
+    std::set<std::tuple<Costume, std::string_view, std::string_view, ConcertTour>> expected;
+    for (const auto& track : get_setlists()) {
+        for (const auto costume : track.costumes) {
+            expected.emplace(costume, track.song, track.producer.value_or(""sv), track.concert_short_name);
+        }
+    }
+    check(worn == expected.size());
+
+    /* A duet: each names the other */
+    const auto gretel = get_costume_uses(RIN_PATISSIER_GRETEL, true);
+    check(std::ranges::any_of(gretel, [](const auto& use) { return std::ranges::contains(use.others, LEN_PATISSIER_HANSEL); }));
+}
+
+void
+hide_spoiler_costumes()
+{
+    /* Whatever is one now: nothing of it may be found without spoilers */
+    for (const auto& track : get_setlists()) {
+        if (track.costumes.empty() || is_past_spoiler_window(track)) {
+            continue;
+        }
+        for (const auto costume : track.costumes) {
+            check(std::ranges::none_of(get_costume_uses(costume, false), [&track](const auto& use) {
+                return std::ranges::contains(use.tours, track.concert_short_name); }));
+        }
+    }
+    for (const auto& match : match_costumes("", false)) {
+        check(!costume_is_spoiler(match.costume));
+    }
+}
+}
+
 int main()
 {
     using namespace boost::ut;
@@ -661,6 +780,12 @@ int main()
             }
         }
     };
+
+    "Finding costumes"_test = find_costumes_by_names;
+
+    "What costumes were worn for"_test = describe_costumes;
+
+    "Costumes on a tour that is a spoiler"_test = hide_spoiler_costumes;
 
     /* This was just used for some research
     "in out"_test = [] {

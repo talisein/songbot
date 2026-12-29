@@ -18,7 +18,7 @@
 
 /* THIS IS A GENERATED FILE, DO NOT EDIT DIRECTLY */
 
-module costumes.pictures;
+module costumes.picture_data;
 
 import std;
 

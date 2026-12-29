@@ -21,16 +21,7 @@ export module costumes.pictures;
 
 import std;
 import costumes;
-
-export struct costume_picture
-{
-    std::uint64_t key; // costume_picture_key() of the URL it was fetched from
-    std::string_view mime_type;
-    std::string_view file_ext;
-    std::span<const std::uint8_t> data;
-};
-
-export extern const std::span<const costume_picture> costume_pictures;
+export import costumes.picture_data;
 
 /* Null if there is none, or if it hasn't been fetched yet */
 export [[nodiscard]] const costume_picture* find_costume_picture(Costume costume);

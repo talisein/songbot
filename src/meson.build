@@ -67,15 +67,20 @@ costumes_lib = static_library('costumes', 'costumes.cppm', 'costumes-table.cpp',
     dependencies: [std_dep],
 )
 
-# Nothing in the bot shows them yet. Before it does, consider what vocadb_lib
-# does to stay out of the container layer that changes with every commit.
+# Shared for the same reason as vocadb_lib: 19 MB of pictures that seldom change
+costume_picture_data_lib = shared_library('songbot-costumes',
+    'costumes-picture-data.cppm',
+    'gen/costume_pictures.cpp',
+    dependencies: [std_dep],
+    override_options: data_options,
+    install: true,
+)
+
 costume_pictures_lib = static_library('costume_pictures',
     'costumes-pictures.cppm',
     'costumes-pictures.cpp',
-    'gen/costume_pictures.cpp',
-    link_with: [costumes_lib],
+    link_with: [costumes_lib, costume_picture_data_lib],
     dependencies: [std_dep],
-    override_options: data_options,
 )
 
 concerts_lib = static_library('concerts',
@@ -86,6 +91,7 @@ concerts_lib = static_library('concerts',
     'concerts-schedule.cpp',
     'concerts-shows.cpp',
     'concerts-stats.cpp',
+    'concerts-costumes.cpp',
     cpp_internal_partitions: ['concerts-setlists.cpp'],
     link_with: [data_lib, costumes_lib],
     dependencies: [std_dep],
@@ -226,6 +232,7 @@ commands_lib = static_library('commands',
     'last_command.cpp',
     'lastp_command.cpp',
     'lvchart_command.cpp',
+    'module_command.cpp',
     'mydebuts_command.cpp',
     'mymisses_command.cpp',
     'mystats_command.cpp',
@@ -239,7 +246,7 @@ commands_lib = static_library('commands',
         'commands-setlist_message.cpp',
         'commands-song_card.cpp',
     ],
-    link_with: [concerts_lib, markup_lib, bot_lib, vocadb_queries_lib],
+    link_with: [concerts_lib, costume_pictures_lib, markup_lib, bot_lib, vocadb_queries_lib],
     dependencies: [std_dep],
 )
 

@@ -34,6 +34,7 @@ make_commands(context& ctx)
     commands.emplace("freqtour", make_freqtour_command(ctx));
     commands.emplace("nextlive", make_nextlive_command(ctx));
     commands.emplace("lvchart", make_lvchart_command(ctx));
+    commands.emplace("module", make_module_command(ctx));
     commands.emplace("producer", make_producer_command(ctx));
     commands.emplace("config", make_config_command(ctx));
     commands.emplace("attended", make_attended_command(ctx));

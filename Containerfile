@@ -46,9 +46,12 @@ ARG RUN_BENCHMARKS
 RUN meson-with-modules compile -C build && meson-with-modules test -C build --suite songbot && meson-with-modules install -C build --skip-subprojects
 RUN if [ -n "$RUN_BENCHMARKS" ]; then meson-with-modules test -C build --benchmark -v; fi
 
-# The vocadb data library goes in its own image layer (see below), so move it
-# out of /app here, or the /app COPY would carry it a second time.
-RUN mkdir -p /out/vocadb/app/lib64 && mv /app/lib64/libsongbot-vocadb.so* /out/vocadb/app/lib64/
+# The vocadb data library and the one with the pictures of costumes go in their
+# own image layers (see below), so move them out of /app here, or the /app COPY
+# would carry them a second time.
+RUN mkdir -p /out/vocadb/app/lib64 /out/costumes/app/lib64 && \
+    mv /app/lib64/libsongbot-vocadb.so* /out/vocadb/app/lib64/ && \
+    mv /app/lib64/libsongbot-costumes.so* /out/costumes/app/lib64/
 
 FROM git.miku/talisein/songbot-runtime:latest
 
@@ -56,6 +59,8 @@ FROM git.miku/talisein/songbot-runtime:latest
 # layer cache gives it the same digest: the push skips the blob and 39music's
 # pull reports "already exists". Keep this COPY before the /app one.
 COPY --from=builder /out/vocadb/ /
+# The same for the 19 MB of pictures of costumes
+COPY --from=builder /out/costumes/ /
 COPY --from=builder /app /app
 
 RUN echo "/app/lib64" > /etc/ld.so.conf.d/app.conf && ldconfig

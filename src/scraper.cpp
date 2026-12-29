@@ -1222,7 +1222,7 @@ constexpr std::array {} = std::to_array<std::uint8_t>({{
     std::println("Writing to {}", generated_src.string());
     std::ofstream file { generated_src, std::ios::out | std::ios::trunc };
     std::print(file, R"({}
-module costumes.pictures;
+module costumes.picture_data;
 
 import std;
 
