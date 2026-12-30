@@ -1088,6 +1088,11 @@ constexpr std::array lv_data_2026_12_3 = std::to_array<char8_t>({
 });
 
 
+constexpr std::array lv_data_2026_12_4 = std::to_array<char8_t>({
+    #embed "localvoid/2026_12_4.json"
+});
+
+
 constexpr std::array chart_table = std::to_array<std::u8string_view>({
 
   std::u8string_view{lv_data_2022_12_1},
@@ -1302,6 +1307,7 @@ constexpr std::array chart_table = std::to_array<std::u8string_view>({
   std::u8string_view{lv_data_2026_12_1},
   std::u8string_view{lv_data_2026_12_2},
   std::u8string_view{lv_data_2026_12_3},
+  std::u8string_view{lv_data_2026_12_4},
 });
 constinit const std::span<const std::u8string_view> charts {chart_table};
 
